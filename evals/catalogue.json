@@ -249,7 +249,7 @@
   "cat": "service",
   "lang": "en",
   "turns": [
-   "Book a service for my Ertiga, registration XX99ZZ0000, in Pune Kothrud on {DATE1} at 11 AM, Sunil 9876512345"
+   "Book a general service for my Ertiga, registration XX99ZZ0000, in Pune Kothrud on {DATE1} at 11 AM, Sunil 9876512345"
   ],
   "intent": "book_service",
   "entities": "fake state code",

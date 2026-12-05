@@ -82,7 +82,9 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
     return R.text("SLOTS", R.SUCCESS, f"Free slots at {ctr}, {c} on {slots.pretty_date(d.isoformat())}: " + ", ".join(
         slots.pretty_time(t) for t in free
     ) + f". Earliest: {slots.pretty_time(free[0])}. Offer only these times, at most 3 aloud; "
-        "if the customer wants the earliest or any slot, offer just the earliest.")
+        "if the customer wants the earliest or any slot, offer just the earliest. If the customer "
+        "already chose one of these times and gave every other detail, call the prepare tool NOW "
+        "in this turn; do not ask 'Shall I book it?' yourself.")
 
 
 async def prepare(state: CallState, record: dict) -> str:

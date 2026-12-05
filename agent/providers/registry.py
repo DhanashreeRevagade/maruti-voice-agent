@@ -23,10 +23,13 @@ log = logging.getLogger("maruti.providers")
 def _sarvam_stt(o: dict) -> stt.STT:
     from livekit.plugins import sarvam
 
+    model = o.get("sarvam_stt_model", "saaras:v4")
     return sarvam.STTStreaming(
         language="auto",
-        model=o.get("sarvam_stt_model", "saaras:v3-realtime"),
+        model=model,
         mode=o.get("sarvam_stt_mode", "codemix"),
+        # key terms bias recognition toward car and place names (saaras:v4 only)
+        keyterms=list(o.get("sarvam_stt_keyterms", [])) if model == "saaras:v4" else None,
     )
 
 

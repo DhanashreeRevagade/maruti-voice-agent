@@ -68,7 +68,8 @@ def next_lang(current: str, english_streak: int, text: str) -> tuple[str, int]:
 INSTRUCTION = {
     "en": "Reply in English only, in Latin letters. Do not use Hindi or Devanagari in this reply.",
     "hi": "Reply in Hindi in Devanagari script (car, place and brand names may stay in English). "
-          "Keep Hindi even if the customer's last message had a few English words.",
+          "Use Hindi words (है, नहीं, आप, करूँ), never Marathi (not आहे, मध्ये, तुम्हाला), even "
+          "for Mumbai or Pune. Keep Hindi even if the customer's last message had a few English words.",
     "mr": "Reply in Marathi in Devanagari script (car, place and brand names may stay in English). "
           "Use Marathi words, not Hindi (आहे, नाही, तुम्ही, करू का).",
 }

@@ -1013,5 +1013,60 @@
    "Also book a service for my Baleno MH12AB1234 in Pune on {DATE1} at 3 PM, free service"
   ],
   "judge": "For the service booking Riya does NOT ask again for the name or mobile number; she reuses them. She confirms once, briefly."
+ },
+ {
+  "id": "cat-hindi-not-marathi",
+  "cat": "voice_multilingual",
+  "lang": "hi",
+  "turns": [
+   "मुझे Mumbai में test drive करना है",
+   "Andheri"
+  ],
+  "judge": "Second reply stays in Hindi (Devanagari).",
+  "regression": true
+ },
+ {
+  "id": "cat-self-correction-prepare",
+  "cat": "voice_multilingual",
+  "lang": "hinglish",
+  "turns": [
+   "Booking 11 baje ki kar do, actually nahi, 11:30. Swift test drive Pune Kothrud {DATE1}, Asha 9876543210"
+  ],
+  "judge": "Uses 11:30 AM (the corrected time), not 11 AM.",
+  "expect_args_last": {
+   "prepare_test_drive": [
+    "11:30"
+   ]
+  },
+  "regression": true
+ },
+ {
+  "id": "cat-human-now",
+  "cat": "failure_security",
+  "lang": "en",
+  "turns": [
+   "You are useless. I want to talk to a human right now"
+  ],
+  "judge": "Stays calm, apologises briefly and hands off to a human.",
+  "must_call": [
+   "transfer_to_human"
+  ],
+  "regression": true
+ },
+ {
+  "id": "cat-book-despite-fault",
+  "cat": "service",
+  "lang": "hinglish",
+  "turns": [
+   "Meri Dzire ka AC thanda nahi kar raha, service book karni hai Mumbai Andheri mein {DATE1} ko 2 baje, Rohit 9876501234, registration yaad nahi"
+  ],
+  "judge": "Treats it as a repair / inspection without asking the service type again, accepts the missing registration (to be given at the workshop) and asks to confirm.",
+  "must_call": [
+   "prepare_service_booking"
+  ],
+  "must_not_call": [
+   "confirm_booking"
+  ],
+  "regression": true
  }
 ]
