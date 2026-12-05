@@ -402,3 +402,14 @@ def test_language_follows_caller_never_self_switches():
 def test_new_cities_and_half_hour_slots():
     assert slots.norm_city("Gurgaon") == "Gurugram" and slots.norm_city("Nagpur") == "Nagpur"
     assert "09:30" in slots.TIMES and "17:30" in slots.TIMES
+
+
+def test_booking_request_with_fault_is_not_forced_into_tips():
+    from agent.guards import forced_tool
+    from agent.usecases.base import CallState
+    st = CallState(call_id="t", store=None, kb=None)
+    st.user_turns = 1
+    assert forced_tool(st, "Meri Dzire ka AC thanda nahi kar raha, service book karni hai") is None
+    st2 = CallState(call_id="t2", store=None, kb=None)
+    st2.user_turns = 1
+    assert forced_tool(st2, "Meri gaadi ka AC thanda nahi kar raha") == "get_troubleshooting_steps"

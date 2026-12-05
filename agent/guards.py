@@ -32,6 +32,10 @@ TOPICS = {
 }
 
 
+# "service book karni hai" with a fault: the caller asked to BOOK, so tips must not be forced first
+BOOK_INTENT = re.compile(r"\bbook|booking|appointment|बुक|अपॉइंटमेंट|अपॉइंटमेंट", re.I)
+
+
 def is_affirmation(text: str) -> bool:
     t = text.strip()
     return bool(t) and len(t.split()) <= 6 and bool(AFFIRM.search(t)) and not CHANGE_WORDS.search(t)
@@ -53,7 +57,7 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         pick = "confirm_booking"
     else:
         topic = troubleshooting_topic(user_text)
-        if topic and topic not in state.ts_forced:
+        if topic and topic not in state.ts_forced and not BOOK_INTENT.search(user_text):
             state.ts_forced.add(topic)
             pick = "get_troubleshooting_steps"
     if pick:
