@@ -1,0 +1,61 @@
+"""Deterministic guards that decide, in code, when the model MUST call a specific tool.
+
+Why: in testing, Sarvam 105B sometimes narrates ("let me check", "your booking is done") instead
+of calling the tool. For the few moments where a missed call is costly (a safety complaint, a
+caller saying yes to a read-back, a stuck car, a known troubleshooting topic), code forces the
+tool call for that turn. Everything else stays free-form.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .usecases.base import CallState
+from .usecases.troubleshooting import is_safety_issue, is_urgent_breakdown
+
+AFFIRM = re.compile(
+    r"^\W*(yes|yeah|yep|yup|sure|ok|okay|correct|right|confirm|confirmed|go ahead|book it|that'?s (right|correct)|"
+    r"haan|han|haa|ha|ji|ji haan|theek hai|thik hai|sahi hai|sahi|kar do|book kar do|bilkul|हाँ|हां|जी|ठीक है|सही है|कर दो|बुक कर दो)(?![A-Za-z0-9_])",
+    re.I,
+)
+CHANGE_WORDS = re.compile(
+    r"\b(no|nahi|nahin|not|wait|but|instead|change|actually|sorry|lekin|par|rukk?o|cancel|wrong|galat)\b|नहीं|रुको|लेकिन|बदल|गलत",
+    re.I,
+)
+
+TOPICS = {
+    "wont_start": re.compile(r"(won'?t|not|can'?t|doesn'?t) start|start nahi|स्टार्ट नहीं|clicking sound|dead battery", re.I),
+    "ac_not_cooling": re.compile(r"\bac\b|a/c|air ?con|cooling|thanda|एसी|ठंडा", re.I),
+    "low_mileage": re.compile(r"mileage|average (kam|low)|माइलेज|fuel efficiency", re.I),
+    "bluetooth_infotainment": re.compile(r"bluetooth|infotainment|touchscreen|ब्लूटूथ|carplay|android auto", re.I),
+    "overheating": re.compile(r"overheat|temperature (is )?high|engine (is )?hot|ओवरहीट|इंजन गर्म", re.I),
+}
+
+
+def is_affirmation(text: str) -> bool:
+    t = text.strip()
+    return bool(t) and len(t.split()) <= 6 and bool(AFFIRM.search(t)) and not CHANGE_WORDS.search(t)
+
+
+def troubleshooting_topic(text: str) -> str | None:
+    return next((k for k, rx in TOPICS.items() if rx.search(text)), None)
+
+
+def forced_tool(state: CallState, user_text: str) -> str | None:
+    """Name of the tool the model must call this turn, or None. At most once per user turn."""
+    if state.forced_at_turn == state.user_turns:
+        return None
+    state.last_user_text = user_text
+    pick = None
+    if (is_safety_issue(user_text) or is_urgent_breakdown(user_text)) and not state.handoff_done:
+        pick = "transfer_to_human"
+    elif state.pending and state.user_turns > state.pending_at_turn and is_affirmation(user_text):
+        pick = "confirm_booking"
+    else:
+        topic = troubleshooting_topic(user_text)
+        if topic and topic not in state.ts_forced:
+            state.ts_forced.add(topic)
+            pick = "get_troubleshooting_steps"
+    if pick:
+        state.forced_at_turn = state.user_turns
+    return pick

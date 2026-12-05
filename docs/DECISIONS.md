@@ -72,6 +72,12 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Trade-off:** text mode does not exercise speech recognition or timing, and a free-tier judge is noisy, so single runs are indicative only.
 - **Next:** 25 audio clips, 3 runs per case with medians, human review of failures.
 
+## 14. Code-forced tool calls at the moments that matter
+- **What:** `agent/guards.py` decides, in code, when the model must call a specific tool this turn: a safety or stuck-car complaint forces the human callback, a short "yes" after a read-back forces `confirm_booking`, and a known troubleshooting topic (AC, won't start, mileage, Bluetooth, overheating) forces the steps tool once. At most one forced call per user turn, so it cannot loop. Callback priority is set from the caller's own words, not the model's choice.
+- **Why:** the first full Sarvam 105B run (40 of 55) showed it sometimes narrates ("your booking is done") without calling the tool. A missed call at these moments is costly, so code guarantees it; everything else stays free-form.
+- **Trade-off:** keyword and phrase lists can misfire (a "yes" that means something else); a change word like "but" or "wait" cancels the force.
+- **At scale:** replace the lists with a small intent classifier trained on logged calls.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

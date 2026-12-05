@@ -125,13 +125,14 @@ class MarutiAgent(Agent):
                 content="The customer is speaking English. Reply in English only, in Latin letters. "
                 "Do not use Hindi or Devanagari in this reply.",
             )
-        # Safety limit enforced in code: a safety complaint always creates the human callback,
-        # whatever the model would have chosen. Once logged, the model replies normally.
-        if last_user and not self.session.userdata.handoff_done:
-            from .usecases.troubleshooting import is_safety_issue
+        # Code-level guards: where a missed tool call is costly, the call is forced for this turn
+        # (safety or stuck car -> human callback, yes to a read-back -> confirm, known topic -> steps).
+        if last_user:
+            from .guards import forced_tool
 
-            if is_safety_issue(last_user.text_content or ""):
-                model_settings.tool_choice = {"type": "function", "function": {"name": "transfer_to_human"}}
+            name = forced_tool(self.session.userdata, last_user.text_content or "")
+            if name:
+                model_settings.tool_choice = {"type": "function", "function": {"name": name}}
         return Agent.default.llm_node(self, chat_ctx, tools, model_settings)
 
 

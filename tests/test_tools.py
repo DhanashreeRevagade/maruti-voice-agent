@@ -147,3 +147,23 @@ def test_urgent_breakdown_is_separate_from_routine(tmp_path):
     assert urgent.startswith("URGENT_BREAKDOWN") and "1800-102-1800" in urgent
     routine = call(troubleshooting.get_troubleshooting_steps, c, "wont_start", "car won't start in the morning, clicking sound")
     assert routine.startswith("Steps")
+
+
+def test_guards_force_the_right_tool(tmp_path):
+    from agent.guards import forced_tool, is_affirmation
+
+    assert is_affirmation("Yes, that's correct.") and is_affirmation("haan sahi hai") and is_affirmation("हाँ")
+    assert not is_affirmation("yes but make it 3 PM") and not is_affirmation("no wait, change the time")
+    c = ctx(tmp_path).userdata
+    c.user_turns = 1
+    assert forced_tool(c, "my brakes feel soft") == "transfer_to_human"
+    assert forced_tool(c, "my brakes feel soft") is None  # once per user turn
+    c.user_turns = 2
+    c.handoff_done = True
+    assert forced_tool(c, "the AC is not cooling") == "get_troubleshooting_steps"
+    c.user_turns = 3
+    assert forced_tool(c, "the AC is still not cooling") is None  # topic only forced once
+    c.user_turns, c.pending, c.pending_at_turn = 4, {"x": 1}, 3
+    assert forced_tool(c, "yes") == "confirm_booking"
+    c.user_turns = 5
+    assert forced_tool(c, "no wait, change it") is None

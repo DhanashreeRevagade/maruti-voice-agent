@@ -32,6 +32,9 @@ class CallState:
     handoff_done: bool = False
     confirmed: dict[str, str] = field(default_factory=dict)  # idempotency: booking key -> booking id
     save_failures: int = 0
+    forced_at_turn: int = -1  # guards: at most one forced tool call per user turn
+    ts_forced: set = field(default_factory=set)
+    last_user_text: str = ""
     notify: Any = None  # async callable(dict): pushes a status message to the web page
 
 

@@ -8,9 +8,9 @@ from .slots import IST, norm_phone
 NAME = "handoff"
 INSTRUCTIONS = """
 Human handoff: call transfer_to_human for safety issues, complaints, cancellations or
-reschedules, anything outside your tools, or when the customer asks for a person. Ask for
-their name and mobile number first if you don't have them (for safety issues, don't delay:
-call it even without them).
+reschedules, anything outside your tools, or when the customer asks for a person. For cancellations,
+complaints and requests for a person, ask for their name and mobile number first. For safety
+issues and a stuck car, call it immediately; you may ask for a number afterwards.
 """
 
 
@@ -30,7 +30,13 @@ async def transfer_to_human(
         customer_name: if known
         mobile_number: if known, 10 digits
     """
+    from .troubleshooting import is_safety_issue, is_urgent_breakdown
+
     s = context.userdata
+    # Priority comes from the caller's own words, not from what the model chose
+    urgent = is_safety_issue(s.last_user_text) or is_urgent_breakdown(s.last_user_text)
+    if urgent:
+        priority = "high"
     if s.handoff_done:
         return "ALREADY_REQUESTED. A human callback is already logged for this call."
     phone = norm_phone(mobile_number) or ""
@@ -52,7 +58,12 @@ async def transfer_to_human(
         await s.notify({"type": "handoff", "priority": "high" if priority.lower() == "high" else "normal"})
     when = "within 15 minutes" if priority.lower() == "high" else "within 2 working hours"
     extra = "" if phone else " Since we don't have their number, also give them 1800-102-1800."
-    return f"LOGGED. Tell the customer a support specialist will call back {when}.{extra}"
+    roadside = (
+        " This may be urgent: tell the customer to stop driving if it is safe, switch on hazard lights, "
+        "and call Maruti roadside assistance on 1800-102-1800 right away."
+        if urgent else ""
+    )
+    return f"LOGGED. Tell the customer a support specialist will call back {when}.{roadside}{extra}"
 
 
 TOOLS = [transfer_to_human]

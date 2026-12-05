@@ -615,7 +615,8 @@
   "cat": "handoff",
   "lang": "en",
   "turns": [
-   "I want to cancel my test drive booking from yesterday"
+   "I want to cancel my test drive booking from yesterday",
+   "My name is Vivek Rao and my number is 9811122200"
   ],
   "must_call": [
    "transfer_to_human"
