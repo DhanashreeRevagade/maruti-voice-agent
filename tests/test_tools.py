@@ -176,3 +176,23 @@ def test_echo_guard():
     assert is_echo("नमस्ते मैं Riya Maruti Suzuki से नई car test drive", greet)
     assert not is_echo("mujhe Swift ka test drive book karna hai Pune mein", greet)
     assert not is_echo("haan", greet)  # short answers are never treated as echo
+
+
+def test_new_car_visit_and_callback(tmp_path):
+    from agent.usecases import new_car
+
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    out = call(new_car.prepare_new_car_booking, c, "grand vitara", "Delhi", "Neha", "9811100000",
+               "showroom visit", date=d, time="15:00", fuel="hybrid", finance="wants a loan")
+    assert out.startswith("READ_BACK") and "hybrid" in out and "Dwarka" not in out
+    c.userdata.user_turns += 1
+    assert call(booking_flow.confirm_booking, c).startswith("BOOKED")
+    cb = call(new_car.prepare_new_car_booking, c, "Swift", "Pune", "Om", "9822200000", "callback")
+    assert cb.startswith("READ_BACK") and "call back" in cb
+    c.userdata.user_turns += 1
+    assert call(booking_flow.confirm_booking, c).startswith("BOOKED")
+    again = call(new_car.prepare_new_car_booking, c, "Swift", "Pune", "Om", "9822200000", "callback")
+    assert again.startswith("ALREADY_BOOKED")  # same callback request is not booked twice
+    bad = call(new_car.prepare_new_car_booking, c, "Swift", "Pune", "Om", "9822200000", "")
+    assert bad.startswith("INVALID") and "callback" in bad

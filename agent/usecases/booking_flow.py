@@ -22,7 +22,8 @@ SAVE_TIMEOUT_S = 8.0
 
 
 def booking_key(r: dict) -> str:
-    return "|".join(str(r[k]) for k in ("kind", "date", "time", "location", "phone"))
+    time_part = "callback" if str(r["time"]).startswith("callback") else r["time"]
+    return "|".join(str(x) for x in (r["kind"], r["date"], time_part, r["location"], r["phone"]))
 
 
 async def free_times(state: CallState, kind: str, d: str, location: str) -> list[str]:
@@ -77,13 +78,16 @@ async def prepare(state: CallState, record: dict) -> str:
         )
     if len(state.bookings) >= 3:
         return "LIMIT. This call already has 3 bookings. Offer a human agent for more."
-    try:
-        free = await asyncio.wait_for(
-            free_times(state, record["kind"], record["date"], record["location"]), SAVE_TIMEOUT_S
-        )
-    except Exception:  # noqa: BLE001
-        return "SLOTS_UNAVAILABLE. The booking system is slow right now. Apologise and offer a human callback."
-    if record["time"] not in free:
+    needs_slot = not str(record["time"]).startswith("callback")  # callbacks have no slot
+    free: list[str] = []
+    if needs_slot:
+        try:
+            free = await asyncio.wait_for(
+                free_times(state, record["kind"], record["date"], record["location"]), SAVE_TIMEOUT_S
+            )
+        except Exception:  # noqa: BLE001
+            return "SLOTS_UNAVAILABLE. The booking system is slow right now. Apologise and offer a human callback."
+    if needs_slot and record["time"] not in free:
         return "SLOT_TAKEN. That time is not free. Call the availability tool and offer free times."
     state.pending = record
     state.pending_at_turn = state.user_turns

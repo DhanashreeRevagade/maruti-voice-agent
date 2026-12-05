@@ -84,6 +84,11 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Trade-off:** single runs on a free-tier judge are noisy (a few points either way), so this is a clear direction, not a precise number; repeat runs are planned.
 - **At scale:** re-run this comparison whenever Sarvam ships a new model; it is one line in the config.
 
+## 15b. New car purchase flow
+- **What:** a fifth use case, `agent/usecases/new_car.py`. Only four things are required (model, city, name, mobile) plus the next step: a showroom visit at a real free slot, or a sales callback. Fuel, transmission, budget, finance and exchange are captured only if the caller mentions them. Same read-back, yes, idempotent confirm and "simulated" labelling as other bookings. Prices and offers are never quoted.
+- **Why "most efficient":** a buyer who says everything in one sentence gets a read-back immediately; the agent asks only for what is missing, two items at a time.
+- **At scale:** push the lead into the dealer CRM with the preferences, and let the dealer confirm price and availability.
+
 ## 16. Echo and the self-conversation bug (found in the first live call)
 - **What happened:** on laptop speakers Riya heard her own greeting through the microphone, treated it as the caller, cut herself off and "replied" to herself, which looked like repeated greetings.
 - **Fix, four layers:** (1) the greeting cannot be interrupted; (2) LiveKit Cloud background voice cancellation on the caller's audio plus 3 s of interruption warm-up per reply while the browser echo canceller settles; (3) an interruption needs 0.7 s of real speech, and Riya resumes if it was only noise; (4) a code check drops any "caller" turn that arrives while Riya is speaking (or within 2 s) and is at least 70% her own recent words. Preemptive reply generation is off, trading roughly 0.2 s for stability.

@@ -1,0 +1,115 @@
+"""New car purchase enquiry: the shortest path from "I want to buy a car" to a dealer meeting.
+
+Efficient by design: only 4 things are required (model, city, name, mobile) plus how they want
+to continue (showroom visit at a slot, or a sales callback). Fuel, transmission, budget, finance
+and exchange are optional and captured only if the caller mentions them. Prices are never quoted.
+Same rules as other bookings: read-back, yes, idempotent confirm. Bookings are SIMULATED.
+"""
+
+from livekit.agents import RunContext, function_tool
+
+from . import slots
+from .base import CallState
+from .booking_flow import check_availability, confirm_booking, discard_pending_booking, find_centres, prepare
+
+NAME = "new_car"
+INSTRUCTIONS = """
+New car purchase: be quick. Required: car model, city, name, mobile, and whether they want a
+showroom visit (pick a slot with check_new_car_visit_slots) or a sales callback. Ask only for
+what is missing, two items at a time. Fuel, transmission, budget, finance and exchange are
+optional: note them only if the caller mentions them. Use search_faq for model facts; never
+quote prices or offers. Then prepare_new_car_booking, read back, confirm_booking after a yes.
+"""
+
+
+@function_tool
+async def check_new_car_visit_slots(
+    context: RunContext[CallState], city: str, date: str, centre: str = ""
+) -> str:
+    """Free showroom visit slots for a new car purchase discussion.
+
+    Args:
+        city: one of Mumbai, Delhi, Bengaluru, Pune
+        date: YYYY-MM-DD
+        centre: showroom from find_centres; empty = the city's first centre
+    """
+    return await check_availability(context.userdata, "new_car", city, date, centre)
+
+
+@function_tool
+async def prepare_new_car_booking(
+    context: RunContext[CallState],
+    car_model: str,
+    city: str,
+    customer_name: str,
+    mobile_number: str,
+    contact_mode: str,
+    date: str = "",
+    time: str = "",
+    centre: str = "",
+    fuel: str = "",
+    transmission: str = "",
+    budget: str = "",
+    finance: str = "",
+    exchange: str = "",
+) -> str:
+    """Validate a new car purchase booking (showroom visit or sales callback) and get the read-back.
+
+    Args:
+        car_model: e.g. Swift, Brezza, Grand Vitara
+        city: Mumbai, Delhi, Bengaluru or Pune
+        customer_name: as said
+        mobile_number: 10 digits
+        contact_mode: "showroom visit" or "callback"
+        date: YYYY-MM-DD, required for a showroom visit
+        time: HH:MM 24h, required for a showroom visit
+        centre: showroom name; empty = the city's first centre
+        fuel: optional, e.g. petrol, CNG, hybrid
+        transmission: optional, manual or automatic
+        budget: optional, as the caller said it
+        finance: optional, e.g. "wants a loan" / "cash"
+        exchange: optional, old car to exchange
+    """
+    errs = []
+    m = slots.norm_model(car_model) or errs.append(f"model must be one of {slots.TEST_DRIVE_MODELS}")
+    c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
+    ctr = None
+    if c:
+        ctr = slots.norm_centre(c, centre) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
+    p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
+    if not customer_name.strip():
+        errs.append("customer name is missing")
+    mode = "callback" if "call" in contact_mode.lower() else "visit" if "visit" in contact_mode.lower() or "showroom" in contact_mode.lower() else None
+    if not mode:
+        errs.append("ask: showroom visit or a sales callback?")
+    d = t = None
+    if mode == "visit":
+        d = slots.norm_date(date) or errs.append("visit date must be one of the next 7 days, not Sunday")
+        t = slots.norm_time(time) or errs.append("visit time must be on the hour, 10 AM to 5 PM")
+    if errs:
+        return "INVALID. Ask the customer to fix: " + "; ".join(errs)
+
+    prefs = [f"{k}: {v.strip()}" for k, v in
+             (("fuel", fuel), ("transmission", transmission), ("budget", budget), ("finance", finance), ("exchange", exchange))
+             if v.strip()]
+    booking_id = slots.new_booking_id("NC")
+    if mode == "visit":
+        date_s, time_s = d.isoformat(), t
+        when = f"a showroom visit at {ctr}, {c} on {slots.pretty_date(date_s)} at {slots.pretty_time(t)}"
+    else:  # a callback has no slot; the time field carries the reference so it never collides
+        date_s, time_s = slots.today().isoformat(), f"callback {booking_id}"
+        when = f"a call back from the {ctr}, {c} sales team within 1 working day"
+    record = {
+        "kind": "new_car", "booking_id": booking_id, "car_model": m,
+        "location": slots.location_key(c, ctr), "date": date_s, "time": time_s,
+        "name": customer_name.strip(), "phone": p,
+        "details": "; ".join([f"mode: {mode}"] + prefs),
+    }
+    extra = f" Noted: {', '.join(prefs)}." if prefs else ""
+    record["readback"] = (
+        f"New {m} purchase enquiry for {record['name']}, mobile {slots.spoken_phone(p)}: {when}.{extra}"
+    )
+    return await prepare(context.userdata, record)
+
+
+TOOLS = [find_centres, check_new_car_visit_slots, prepare_new_car_booking, confirm_booking, discard_pending_booking]

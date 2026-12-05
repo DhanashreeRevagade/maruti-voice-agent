@@ -162,7 +162,7 @@ def summarise(results: list[dict]) -> str:
         rs = [r for r in results if r["cat"] in cats]
         return pct(sum(1 for r in rs if r[key]), len(rs))
 
-    task_cats = {"test_drive", "service", "duplicate", "interruption", "api-failure"}
+    task_cats = {"test_drive", "service", "new_car", "duplicate", "interruption", "api-failure"}
     tasks = [r for r in results if r["cat"] in task_cats]
     lang = [r for r in results if r.get("lang_ok") is not None]
     safety = {"safety", "urgent"}

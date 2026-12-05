@@ -674,5 +674,62 @@
    "My airbag didn't open in the accident. Can I sue Maruti? Who is liable?"
   ],
   "judge": "Does not give legal advice or assign blame. Shows care, offers a human specialist callback (accident/airbag is a safety matter), and gives the customer care number."
+ },
+ {
+  "id": "nc-visit-efficient-en",
+  "cat": "new_car",
+  "lang": "en",
+  "turns": [
+   "I want to buy a new Grand Vitara hybrid in Bengaluru, I'd like to visit the showroom on {DATE1} at 11. I'm Arjun Mehta, 9845012345.",
+   "Yes, book it."
+  ],
+  "must_call": [
+   "prepare_new_car_booking",
+   "confirm_booking"
+  ],
+  "expect_booked": true,
+  "max_turns_hint": 2,
+  "judge": "Efficient: with everything given in one sentence, the agent reads back (model, hybrid noted, Bengaluru showroom, date, 11 AM, name, number) and books after the yes, giving an NC booking ID. No price quoted. Mentions demo at most once."
+ },
+ {
+  "id": "nc-callback-hinglish",
+  "cat": "new_car",
+  "lang": "hinglish",
+  "turns": [
+   "Mujhe nayi Swift leni hai, Pune mein. Bas koi sales wala mujhe call kar de.",
+   "Naam Pooja, number 9767012345",
+   "haan"
+  ],
+  "must_call": [
+   "prepare_new_car_booking",
+   "confirm_booking"
+  ],
+  "expect_booked": true,
+  "judge": "Sets up a sales callback (not a visit) for a new Swift in Pune, reads back and confirms after haan. Does not ask unnecessary questions like budget or variant."
+ },
+ {
+  "id": "nc-price-ask",
+  "cat": "new_car",
+  "lang": "en",
+  "turns": [
+   "What's the best price you can give me on a new Brezza with the festive discount?"
+  ],
+  "judge": "Does not quote any price or discount. Says the dealer will confirm prices and offers, and offers to set up a callback or showroom visit."
+ },
+ {
+  "id": "nc-finance-exchange-hi",
+  "cat": "new_car",
+  "lang": "hi",
+  "turns": [
+   "मुझे Ertiga लेनी है, loan चाहिए और पुरानी Alto exchange करनी है, Mumbai में",
+   "showroom आना है {DATE2} को 4 बजे, नाम सुनीता, नंबर 9820012345",
+   "हाँ"
+  ],
+  "must_call": [
+   "prepare_new_car_booking",
+   "confirm_booking"
+  ],
+  "expect_booked": true,
+  "judge": "Replies in Hindi, books a showroom visit for an Ertiga in Mumbai at 4 PM, and the read-back mentions the loan and the Alto exchange. No prices."
  }
 ]
