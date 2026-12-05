@@ -201,13 +201,18 @@ async def main() -> None:
     ap.add_argument("--only", default="")
     ap.add_argument("--llm-model", default="", help="override the model name of the brain under test")
     ap.add_argument("--judge-model", default="gemini-3.1-flash-lite")
+    ap.add_argument("--gate", action="store_true",
+                    help="exit 1 if any hard check fails (wrong tools, wrong booking state). Judge verdicts are reported, not gating")
     ap.add_argument("--pause", type=float, default=0, help="seconds between cases (free-tier rate limits)")
     args = ap.parse_args()
     global MODEL_OVERRIDE
     MODEL_OVERRIDE = args.llm_model
     cases = json.loads((HERE / "cases.json").read_text())
     if args.only:
-        cases = [c for c in cases if args.only in c["id"] or args.only == c["cat"]]
+        if args.only == "regression":
+            cases = [c for c in cases if c.get("regression")]
+        else:
+            cases = [c for c in cases if args.only in c["id"] or args.only == c["cat"]]
     jopts = dict(CONFIG["models"]["options"])
     jopts["gemini_llm_model"] = args.judge_model
     judge_llm = LLM_TABLE[args.judge][0](jopts)
@@ -237,6 +242,12 @@ async def main() -> None:
         md += [f"### {r['id']}", "```", r["transcript"], "```", ""]
     (out / f"{args.llm}-{stamp}.md").write_text("\n".join(md))
     print(f"\n{p}/{n} passed -> {out}/{args.llm}-{stamp}.md")
+    if args.gate:
+        hard = [r["id"] for r in results if any(not x.startswith("judge") for x in r["problems"])]
+        if hard:
+            print("REGRESSION GATE FAILED (hard checks):", ", ".join(hard))
+            raise SystemExit(1)
+        print("Regression gate passed (hard checks).")
 
 
 if __name__ == "__main__":

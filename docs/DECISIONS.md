@@ -114,6 +114,15 @@ A second product review asked for the architecture itself, not the prompt, to st
 - Not done, on purpose: Postgres/Supabase and FastAPI (the Sheet store and in-agent tools already enforce the
   same rules, and moving is one file), developer diagnostics view, embeddings, real human transfer.
 
+## 19. Continuous improvement: a human-reviewed loop, not self-learning
+- **What:** calls are logged with tool results and latency (numbers masked); testers flag bad replies on the page;
+  `evals/calls_to_cases.py` turns flags into draft eval cases; reviewed cases are tagged `regression`; every
+  deploy is gated on the unit tests plus the regression cases' hard checks. Weekly review checklist in
+  `docs/IMPROVEMENT_LOOP.md`.
+- **Why not let the agent learn live:** one caller could teach it a wrong price or a rule bypass, and changes
+  would be untraceable. Every change is a reviewed edit to code, knowledge, prompt or settings, tied to a test.
+- **Trade-off:** slower to improve than automatic learning, and the gate costs a few Sarvam credits per deploy.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

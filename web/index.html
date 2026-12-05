@@ -72,6 +72,8 @@
   .msg { padding:9px 13px; border-radius:15px; line-height:1.5; font-size:15px; white-space:pre-wrap; word-wrap:break-word; }
   .row.agent .msg { background:#f2f4f7; border-bottom-left-radius:4px; }
   .row.user .msg { background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
+  .flag { background:none; color:var(--muted); font-size:11.5px; padding:2px 4px; align-self:flex-end; opacity:.6; }
+  .flag:hover { opacity:1; color:var(--bad); } .flag.on { color:var(--bad); opacity:1; font-weight:650; }
   .sys { align-self:center; font-size:12px; color:var(--muted); background:#f5f6f9; border-radius:999px; padding:3px 11px; }
   .empty { color:var(--muted); font-size:13.5px; line-height:1.5; }
   .typebox { display:none; gap:8px; margin-top:12px; }
@@ -173,7 +175,7 @@
 
     <section class="card" id="conv">
       <div class="convhead"><h2>Conversation</h2><button class="link" id="openT" style="display:none">View full transcript</button></div>
-      <div class="msgs" id="latest"><div class="empty">The latest lines appear here as you talk, so you can check what Riya understood.</div></div>
+      <div class="msgs" id="latest"><div class="empty">The latest lines appear here as you talk, so you can check what Riya understood. If a reply is wrong, tap Flag next to it: flagged replies are reviewed and turned into tests.</div></div>
       <form class="typebox" id="typebox"><input id="typed" placeholder="Or type a message" autocomplete="off" maxlength="300"><button>Send</button></form>
     </section>
   </div>
@@ -245,7 +247,20 @@ function rowEl(l) {
   if (l.who === 'sys') { const d = document.createElement('div'); d.className = 'sys'; d.textContent = l.text; return d; }
   const el = document.createElement('div'); el.className = 'row ' + l.who;
   el.innerHTML = '<div class="av">' + (l.who === 'user' ? 'You' : 'R') + '</div><div class="msg"></div>';
-  el.querySelector('.msg').textContent = l.text; return el;
+  el.querySelector('.msg').textContent = l.text;
+  if (l.who === 'agent') {
+    const f = document.createElement('button');
+    f.className = 'flag' + (l.flagged ? ' on' : ''); f.title = 'Flag this reply as wrong (helps us improve)';
+    f.textContent = l.flagged ? 'Flagged' : 'Flag';
+    f.onclick = () => flagLine(l);
+    el.appendChild(f);
+  }
+  return el;
+}
+async function flagLine(l) {
+  if (l.flagged || !room) return;
+  l.flagged = true; renderConv();
+  try { await room.localParticipant.sendText(JSON.stringify({ line: l.text }), { topic: 'maruti.flag' }); } catch (e) { console.error(e); }
 }
 function renderConv() {
   const latest = $('latest'), full = $('full');

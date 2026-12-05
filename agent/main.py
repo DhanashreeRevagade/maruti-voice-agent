@@ -322,9 +322,10 @@ async def entrypoint(ctx: JobContext) -> None:
             {
                 "call_id": state.call_id,
                 "duration_s": round(time.time() - started),
+                "flags": sum(1 for t in turns if t.get("role") == "flag"),
                 "models": f"stt={active['stt']} llm={active['llm']} tts={active['tts']}",
                 "turns": [
-                    {**t, **{k: mask_phones(t[k]) for k in ("text", "args", "output") if isinstance(t.get(k), str)}}
+                    {**t, **{k: mask_phones(t[k]) for k in ("text", "args", "output", "note") if isinstance(t.get(k), str)}}
                     for t in turns
                 ],
             }
@@ -332,6 +333,26 @@ async def entrypoint(ctx: JobContext) -> None:
         log.info("call %s ended, %d turns", state.call_id, len(turns))
 
     ctx.add_shutdown_callback(save_transcript)
+
+    # ---------- "this reply was wrong" flags from the page ----------
+    # A tester taps the flag next to one of Riya's lines. The flag is stored in the transcript next
+    # to that turn, so the weekly review can turn it into a regression eval case
+    # (evals/calls_to_cases.py). Nothing about the agent changes live.
+    def on_flag(reader, participant_identity) -> None:
+        async def read() -> None:
+            try:
+                body = json.loads(await reader.read_all())
+            except Exception:  # noqa: BLE001
+                return
+            turns.append({
+                "t": round(time.time() - started, 2), "role": "flag",
+                "text": str(body.get("line", ""))[:500], "note": str(body.get("note", ""))[:300],
+            })
+            log.info("turn flagged by tester")
+
+        asyncio.create_task(read())
+
+    ctx.room.register_text_stream_handler("maruti.flag", on_flag)
 
     # ---------- hard call limit ----------
     async def call_timer() -> None:

@@ -15,7 +15,24 @@ on:
         default: deploy
 
 jobs:
+  # Regression gate: nothing deploys unless the unit tests pass and the regression eval cases
+  # (real failures and guardrails, tagged "regression" in evals/cases.json) pass their hard checks.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip }
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+      - run: python -m evals.run_text_evals --llm sarvam --judge gemini --only regression --pause 4 --gate
+
   deploy:
+    needs: gate
     runs-on: ubuntu-latest
     concurrency:
       group: deploy-agent
