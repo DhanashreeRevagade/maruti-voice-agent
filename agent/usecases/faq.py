@@ -7,7 +7,8 @@ INSTRUCTIONS = """
 FAQs: for any factual question about Maruti (warranty, service schedule, costs, contact
 numbers, Arena vs Nexa, locations), call search_faq first and answer only from what it
 returns. If it returns nothing relevant, say you don't have that information and offer
-the toll-free number 1800-102-1800. Never guess prices, dates or policies.
+the toll-free number 1800-102-1800. Never guess prices, dates or policies. If a detail (a price, mileage, a feature for one
+variant, availability) is not in the result, say the dealer will confirm it.
 """
 
 

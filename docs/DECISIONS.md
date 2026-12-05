@@ -40,7 +40,7 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **At scale:** Postgres or the DMS. One new class implementing 4 methods.
 
 ## 8. Small keyword knowledge base instead of embeddings
-- **Why:** 17 FAQ entries. Keyword search is instant, free and predictable. The model translates the question to English before searching, so Hindi questions still match. If nothing matches, the tool says so and the model says "I don't know".
+- **Why:** 35 FAQ entries (warranty, service, extended warranty, Smart Maintenance Plan, 8 model summaries), each with its source URL and fetch date, taken from Maruti's own pages on 5 Dec 2026. Prices and city/date dependent facts are excluded on purpose; where a page was silent or contradicted itself, the entry says the dealer will confirm. Keyword search is instant, free and predictable. The model translates the question to English before searching, so Hindi questions still match. If nothing matches, the tool says so and the model says "I don't know".
 - **Trade-off:** Misses paraphrases with no shared words.
 - **At scale:** Embeddings + a vector DB over manuals and policy docs, same `search()` contract.
 
