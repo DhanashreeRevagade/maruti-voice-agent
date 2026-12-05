@@ -66,7 +66,7 @@ async def judge(judge_llm, transcript: str, intent: str) -> tuple[bool, str]:
                         out += chunk.delta.content
             break
         except Exception as e:  # noqa: BLE001  (free-tier rate limits)
-            if attempt == 3:
+            if attempt == 3 or "per day" in str(e).lower():  # daily quota gone: don't wait 2 minutes per case
                 return False, f"JUDGE_ERROR {e!r}"[:200]
             await asyncio.sleep(30)
     first = out.strip().splitlines()[0].upper() if out.strip() else ""
@@ -259,7 +259,7 @@ async def main() -> None:
     ap.add_argument("--only", default="")
     ap.add_argument("--cases", default="cases", help="cases (main set) or catalogue (50-case interview catalogue)")
     ap.add_argument("--llm-model", default="", help="override the model name of the brain under test")
-    ap.add_argument("--judge-model", default="gemini-3.1-flash-lite")
+    ap.add_argument("--judge-model", default="gemini-3.5-flash")
     ap.add_argument("--gate", action="store_true",
                     help="exit 1 if any hard check fails (wrong tools, wrong booking state). Judge verdicts are reported, not gating")
     ap.add_argument("--pause", type=float, default=0, help="seconds between cases (free-tier rate limits)")
