@@ -433,3 +433,9 @@ def test_requested_time_is_checked(tmp_path):
     out = call(test_drive.check_test_drive_slots, c, "Mumbai", d, "Andheri", "14:00")
     assert "2 PM is FREE" in out and "prepare" in out
     assert "Bengaluru" in __import__("agent.main", fromlist=["x"]).create_agent().instructions
+
+
+def test_english_with_me_is_english():
+    from agent import language as L
+    assert L.detect("Tell me about the Victoris") == "en"
+    assert L.detect("Mujhe Brezza ka test drive chahiye") == "hi"

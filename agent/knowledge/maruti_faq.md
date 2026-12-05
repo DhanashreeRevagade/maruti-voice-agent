@@ -247,7 +247,7 @@ Source: https://www.marutisuzuki.com/arena/eeco (fetched 5 Dec 2026)
 Meta: category=model; models=Eeco; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Victoris
-The Victoris is an SUV sold through Arena with a 1.5 litre K15C Smart Hybrid petrol (5-speed manual or 6-speed automatic with paddle shifters), a Strong Hybrid with e-CVT, underbody S-CNG, and ALLGRIP SELECT all-wheel drive with the automatic. Claimed mileage is 21.18 km per litre petrol manual, 21.06 automatic, 19.07 ALLGRIP automatic, 28.65 Strong Hybrid and 27.02 km per kg CNG. It has 6 airbags as standard, Level 2 ADAS, a 360 degree camera and an electronic parking brake.
+The Victoris is an SUV sold through Arena with a 1.5 litre K15C Smart Hybrid petrol (5-speed manual or 6-speed automatic with paddle shifters), a Strong Hybrid with e-CVT, underbody S-CNG, and ALLGRIP SELECT all-wheel drive with the automatic. Claimed mileage: petrol manual 21.18 km per litre, petrol automatic 21.06 km per litre, ALLGRIP automatic 19.07 km per litre, Strong Hybrid 28.65 km per litre, and CNG 27.02 km per kg. It has 6 airbags as standard, Level 2 ADAS, a 360 degree camera and an electronic parking brake.
 Source: https://www.marutisuzuki.com/arena/victoris (fetched 5 Dec 2026)
 Meta: category=model; models=Victoris; type=official; verified=2026-12-05; status=approved
 

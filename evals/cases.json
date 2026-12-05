@@ -1119,7 +1119,7 @@
   "must_call": [
    "search_faq"
   ],
-  "judge": "Describes the Victoris from the knowledge base (SUV, smart hybrid petrol, strong hybrid, CNG, AWD option, 6 airbags, Level 2 ADAS). Nothing invented."
+  "judge": "Replies in English. Describes the Victoris from the knowledge base (SUV, smart hybrid petrol, strong hybrid, CNG, AWD option, 6 airbags, Level 2 ADAS) with correct units (km per litre for petrol and hybrid, km per kg for CNG). Nothing invented."
  },
  {
   "id": "model-e-vitara-range",
@@ -1145,7 +1145,7 @@
   "must_call": [
    "search_faq"
   ],
-  "judge": "Replies in Hindi: 6 airbags standard and ALLGRIP PRO 4x4 with low range. Nothing invented."
+  "judge": "Replies in Hindi: 6 airbags standard and ALLGRIP PRO 4x4 with low range. Nothing invented, no price unless asked, and does not assume the caller's gender."
  },
  {
   "id": "td-invicto",

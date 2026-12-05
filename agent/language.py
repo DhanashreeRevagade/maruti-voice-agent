@@ -46,6 +46,8 @@ def detect(text: str) -> str | None:
     if len(words) < 3 or not letters:
         return None
     hits = sum(w in HINGLISH_MARKERS for w in words)
+    if hits == 1 and ("me" in words or "to" in words):
+        hits = 0  # "Tell me about the Victoris": "me" alone is English, not Hinglish "mein"
     if hits >= 2 or hits / len(words) >= 0.2:
         return "hi"
     return "en"
