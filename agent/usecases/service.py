@@ -1,0 +1,88 @@
+from livekit.agents import RunContext, function_tool
+
+from . import slots
+from .base import CallState
+from .booking_flow import check_availability, confirm_booking, discard_pending_booking, prepare
+
+NAME = "service"
+INSTRUCTIONS = """
+Service booking: collect car model, registration number, service type (free service, paid
+periodic service, or repair / inspection with a short description), city, date, time,
+name and mobile. Use check_service_slots before offering times, then prepare_service_booking,
+read back, and confirm_booking only after a clear yes.
+"""
+
+
+@function_tool
+async def check_service_slots(context: RunContext[CallState], city: str, date: str) -> str:
+    """Free workshop slots for a city and date.
+
+    Args:
+        city: one of Mumbai, Delhi, Bengaluru, Pune
+        date: YYYY-MM-DD
+    """
+    return await check_availability(context.userdata, "service", city, date)
+
+
+@function_tool
+async def prepare_service_booking(
+    context: RunContext[CallState],
+    car_model: str,
+    registration_number: str,
+    service_type: str,
+    city: str,
+    date: str,
+    time: str,
+    customer_name: str,
+    mobile_number: str,
+    problem_description: str = "",
+) -> str:
+    """Validate a service booking and get the read-back text.
+
+    Args:
+        car_model: any Maruti model the customer owns
+        registration_number: e.g. MH 12 AB 1234
+        service_type: free service | paid periodic service | repair / inspection
+        city: Mumbai, Delhi, Bengaluru or Pune
+        date: YYYY-MM-DD
+        time: HH:MM in 24h
+        customer_name: as said
+        mobile_number: 10 digits
+        problem_description: short note, required for repair / inspection
+    """
+    import re
+
+    errs = []
+    reg = re.sub(r"[^A-Z0-9]", "", registration_number.upper())
+    if not re.fullmatch(r"[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2}", reg):
+        errs.append("registration number looks invalid (e.g. MH 12 AB 1234)")
+    st = service_type.strip().lower()
+    st = next((x for x in slots.SERVICE_TYPES if x.split()[0] in st), None)
+    if not st:
+        errs.append(f"service type must be one of {slots.SERVICE_TYPES}")
+    if st == "repair / inspection" and not problem_description.strip():
+        errs.append("a short problem description is needed for repairs")
+    c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
+    d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")
+    t = slots.norm_time(time) or errs.append("time must be on the hour, 10 AM to 5 PM")
+    p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
+    if not customer_name.strip() or not car_model.strip():
+        errs.append("name and car model are needed")
+    if errs:
+        return "INVALID. Ask the customer to fix: " + "; ".join(errs)
+    record = {
+        "kind": "service",
+        "booking_id": slots.new_booking_id("SV"),
+        "car_model": f"{car_model.strip()} ({reg})", "location": c, "date": d.isoformat(),
+        "time": t, "name": customer_name.strip(), "phone": p,
+        "details": st + (f": {problem_description.strip()}" if problem_description.strip() else ""),
+    }
+    record["readback"] = (
+        f"{st.capitalize()} for your {car_model.strip()}, registration {' '.join(reg)}, at our {c} "
+        f"workshop on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, for "
+        f"{record['name']}, mobile {slots.spoken_phone(p)}."
+    )
+    return await prepare(context.userdata, record)
+
+
+TOOLS = [check_service_slots, prepare_service_booking, confirm_booking, discard_pending_booking]

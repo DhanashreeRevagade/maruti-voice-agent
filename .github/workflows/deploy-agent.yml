@@ -1,0 +1,34 @@
+# Deploys the voice agent to LiveKit Cloud on every push to main that touches the agent.
+# Secrets needed (repo Settings > Secrets and variables > Actions):
+#   LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, SECRET_LIST
+#   SECRET_LIST = comma-separated KEY=value pairs passed to the agent
+name: Deploy agent
+
+on:
+  push:
+    branches: [main]
+    paths: ['agent/**', 'requirements.txt', 'Dockerfile', 'livekit.toml']
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'create (first time) or deploy'
+        default: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-agent
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: LiveKit Cloud
+        uses: livekit/deploy-action@v2.12.2
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          SECRET_LIST: ${{ secrets.SECRET_LIST }}
+        with:
+          OPERATION: ${{ github.event.inputs.operation || 'deploy' }}
+          WORKING_DIRECTORY: .

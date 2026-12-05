@@ -1,0 +1,32 @@
+# Runs unit tests and the text evals against the real models. Start it from the Actions tab
+# (or the API). Results are uploaded as a build artifact and printed in the log.
+name: Evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      llm:
+        description: 'brain under test: sarvam or gemini'
+        default: sarvam
+      only:
+        description: 'optional case id / category filter'
+        default: ''
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      DEEPGRAM_API_KEY: ${{ secrets.DEEPGRAM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip }
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+      - run: python -m evals.run_text_evals --llm "${{ inputs.llm }}" --judge gemini --only "${{ inputs.only }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: eval-results, path: evals/results/ }

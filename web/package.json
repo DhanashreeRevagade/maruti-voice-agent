@@ -1,0 +1,8 @@
+{
+  "name": "maruti-voice-web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "livekit-server-sdk": "^2.20.1"
+  }
+}

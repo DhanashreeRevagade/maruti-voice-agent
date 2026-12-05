@@ -1,0 +1,7 @@
+web
+docs
+evals
+tests
+.env
+data
+__pycache__

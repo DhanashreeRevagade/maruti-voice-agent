@@ -1,0 +1,38 @@
+# Business case: cost per call
+
+Estimate for a typical 3-minute support call (about 12 back-and-forth turns) on the all-Sarvam stack,
+using list prices checked on 5 Dec 2026. Prices exclude GST. USD converted at Rs 85.
+
+## Per call
+
+| Part | Usage per call | List price | Cost |
+|---|---|---|---|
+| Speech-to-text (Sarvam streaming) | 3 min of open mic | Rs 0.49 / min | Rs 1.47 |
+| LLM (Sarvam 105B) | ~40K input tokens (most of it the repeated prompt, cacheable), ~800 output | Rs 10 / 1M in, Rs 25 / 1M out | Rs 0.42 |
+| Text-to-speech (Bulbul v3) | ~1,500 characters | Rs 3 / 1K chars | Rs 4.50 |
+| Agent hosting (LiveKit Cloud, Ship/Scale overage) | 3 agent minutes | $0.01 / min | Rs 2.55 |
+| **Total** | | | **about Rs 9 per call (Rs 3 per minute)** |
+
+Switching the voice to Bulbul v4 Flash (Rs 2 / 1K chars) brings it to about Rs 7.50.
+Voice output is the biggest cost, so short replies (which also feel faster) save money directly.
+
+## Against a human agent
+
+A typical Indian contact-centre call costs in the range of Rs 30 to Rs 60 once salary, seats, training and
+supervision are included (industry estimate, not Maruti's number). The agent does not replace people for
+complaints or safety issues; it takes the repetitive volume (bookings, FAQs, simple checks) and passes the
+rest to humans with the reason and phone number already captured.
+
+**Illustration:** if 1 lakh calls a month are bookings and FAQs, and the agent fully handles 60% of them:
+- 60,000 calls x Rs 9 = Rs 5.4 lakh a month for the agent
+- versus 60,000 x Rs 40 = Rs 24 lakh a month for humans
+- roughly Rs 18 lakh a month saved, plus 24x7 availability and zero hold time.
+
+## What changes at scale
+- Volume pricing with Sarvam and prompt caching cut the LLM and speech costs further.
+- Telephony (a real phone number through SIP) adds roughly Rs 0.5 to 1 per minute.
+- Measure containment (calls finished without a human) and booking conversion; those decide the real ROI.
+
+## Free demo budget
+Sarvam gives Rs 100 of free credit, which at about Rs 3 per minute is roughly 30 to 40 minutes of calls.
+After that the demo switches automatically to Gemini and Deepgram free tiers, so the public link keeps working.

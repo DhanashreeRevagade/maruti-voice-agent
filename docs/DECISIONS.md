@@ -1,0 +1,63 @@
+# Decision log
+
+Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
+
+## 1. One agent with a few focused tools, not a multi-agent system
+- **Why:** Four narrow use cases share one conversation (a caller may ask a FAQ, then book a service). One agent keeps context in one place and avoids hand-off latency and lost context between agents. Follows Sarvam's guidance on building agents: one agent, few tools, details loaded on demand.
+- **Trade-off:** The system prompt grows a little with each use case (each module adds 3-4 lines).
+- **At scale:** If use cases grow past ~10, group them into 2-3 specialist agents (sales, service, support) behind a router.
+
+## 2. Rules enforced in code, not in the prompt
+- **What:** Bookable slots, cities, models, phone format, registration format, "no confirm without a yes", max 3 bookings per call, no double booking, safety detection, call time limit (10 min), tool-step limit (4 per turn).
+- **Why:** Prompts are suggestions; code is a guarantee. A model can be talked into "just book 9 PM", the code can't. The confirm tool refuses unless the caller has spoken after the read-back.
+- **Trade-off:** Less flexible (e.g. a 10:30 slot needs a code change).
+- **At scale:** Slots come from the dealer management system (DMS) API instead of a fixed grid; the same tool contract stays.
+
+## 3. Safety issues never get DIY advice
+- **What:** Brakes, airbags, steering, warning lights, smoke, fire, leaks, accidents. Detected by keyword match (English, Hindi, romanised Hindi) on the caller's own words inside the tool, then forced to a high-priority human callback.
+- **Why:** Wrong advice here can hurt someone. A false positive only costs a callback.
+- **Trade-off:** Keyword lists miss unusual phrasings. The prompt also tells the model to escalate safety issues, as a second layer.
+- **At scale:** Add a small classifier and log every escalation for review.
+
+## 4. Sarvam for ears, brain and voice
+- **Why:** Built for Indian languages and code-mixed speech. Saaras "codemix" mode keeps Hinglish as spoken instead of forcing one script; Bulbul has Indian customer-care voices; the 105B model handles Hindi natively. Also the interviewing company's stack.
+- **Trade-off:** Free credit is small (Rs 100, roughly an hour of calls), so we need fallbacks.
+- **At scale:** Negotiate volume pricing; consider self-hosting the open-weights model for cost control.
+
+## 5. Automatic fallbacks so the demo never dies
+- **What:** Each slot is a chain in `config.toml`: STT Sarvam -> Deepgram, LLM Sarvam -> Gemini, TTS Sarvam -> Gemini. LiveKit's FallbackAdapter switches when a provider errors or times out (including "out of credit"). The LLM switch is sticky. The web page shows a notice when a switch happens.
+- **Trade-off:** Backup models sound and behave slightly differently.
+- **At scale:** Same mechanism, used for outages instead of credit.
+
+## 6. LiveKit Agents + LiveKit Cloud for real-time audio
+- **Why:** Handles WebRTC, voice activity detection, turn-taking and barge-in (interrupting the agent) out of the box, has official Sarvam plugins, and hosts the agent on a free plan (1,000 agent minutes/month, 5 concurrent calls).
+- **Trade-off:** Free plan has cold starts and a monthly minutes cap.
+- **At scale:** Paid plan, or self-host LiveKit server; add telephony (SIP) so customers can call a phone number.
+
+## 7. Google Sheets for bookings (behind a store interface)
+- **Why:** Reviewers can watch bookings arrive live; no database to keep alive (free Postgres tiers pause when idle). Uses an Apps Script web app, so no Google Cloud project or service account.
+- **Trade-off:** Not a real database: slow (~1 s per write), limited concurrency (a script lock prevents double-booking).
+- **At scale:** Postgres or the DMS. One new class implementing 4 methods.
+
+## 8. Small keyword knowledge base instead of embeddings
+- **Why:** 17 FAQ entries. Keyword search is instant, free and predictable. The model translates the question to English before searching, so Hindi questions still match. If nothing matches, the tool says so and the model says "I don't know".
+- **Trade-off:** Misses paraphrases with no shared words.
+- **At scale:** Embeddings + a vector DB over manuals and policy docs, same `search()` contract.
+
+## 9. Full transcripts with tool calls and latency, no analytics product
+- **What:** Every call is saved to the "Call transcripts" tab: each turn, each tool call with arguments and result, and per-turn latency.
+- **Why:** Reading full transcripts is the fastest way to find failures. One less account.
+- **At scale:** Proper observability (LiveKit Cloud insights, an eval pipeline on sampled calls).
+
+## How to swap each piece
+
+| Piece | Where | How to swap |
+|---|---|---|
+| Speech-to-text | `agent/config.toml` `[models] stt` | Reorder the list. New vendor: one function in `agent/providers/registry.py`. |
+| LLM (brain) | `[models] llm` | Same. Model name in `[models.options]`. |
+| Text-to-speech / voice | `[models] tts` | Same. Voice in `sarvam_tts_speaker`. |
+| Database | `[store] backend` | Write a class with the 4 methods in `agent/stores/base.py`, register in `get_store()`. |
+| Knowledge base | `[knowledge]` + `agent/knowledge/maruti_faq.md` | Edit the markdown to change answers. New search method: one class with `search()`. |
+| Use cases | `[usecases] enabled` | Add `agent/usecases/<name>.py` with NAME, INSTRUCTIONS, TOOLS. Remove from the list to switch off. |
+| Limits | `[limits]` | Tool steps per turn, max call length, timeouts. |
+| Slots, cities, models | `agent/usecases/slots.py` | Lists at the top of the file. |

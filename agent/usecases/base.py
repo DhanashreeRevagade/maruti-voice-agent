@@ -1,0 +1,47 @@
+"""What every use case module provides, and the per-call state they share.
+
+To add a use case (say "insurance renewal"): create usecases/insurance.py with
+NAME, INSTRUCTIONS (2-4 lines) and TOOLS, then add "insurance" to
+[usecases] enabled in config.toml.
+"""
+
+from __future__ import annotations
+
+import importlib
+from dataclasses import dataclass, field
+from typing import Any
+
+from ..knowledge.base import KnowledgeBase
+from ..stores.base import Store
+
+
+@dataclass
+class CallState:
+    """Everything the tools may know about the current call.
+
+    Identity comes from the session (call_id), never from what the model says.
+    """
+
+    call_id: str
+    store: Store
+    kb: KnowledgeBase
+    user_turns: int = 0  # incremented by the session on every final user transcript
+    pending: dict[str, Any] | None = None  # booking awaiting the customer's "yes"
+    pending_at_turn: int = -1
+    bookings: list[str] = field(default_factory=list)
+    handoff_done: bool = False
+
+
+@dataclass
+class UseCase:
+    name: str
+    instructions: str
+    tools: list
+
+
+def load_usecases(names: list[str]) -> list[UseCase]:
+    out = []
+    for n in names:
+        mod = importlib.import_module(f".{n}", package=__package__)
+        out.append(UseCase(mod.NAME, mod.INSTRUCTIONS.strip(), list(mod.TOOLS)))
+    return out
