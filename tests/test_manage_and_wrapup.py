@@ -160,3 +160,15 @@ def test_third_party_request_refused_in_code(tmp_path):
     assert call(mb.find_my_bookings, c, "9876543210", "Asha").startswith("NOT_ALLOWED")
     c.userdata.last_user_text = "I want to cancel my test drive"
     assert call(mb.find_my_bookings, c, "9876543210", "Asha").startswith("FOUND")
+
+
+def test_asking_for_a_human_forces_the_handoff(tmp_path):
+    from agent.guards import HUMAN_REQUEST
+    for t in ["You are useless. I want to talk to a human right now", "connect me to an agent",
+              "mujhe kisi insaan se baat karni hai", "मुझे इंसान से बात करनी है", "can I speak to a real person"]:
+        assert HUMAN_REQUEST.search(t), t
+    for t in ["are you a human?", "book a test drive", "I want to talk about the Brezza", "is anything else needed"]:
+        assert not HUMAN_REQUEST.search(t), t
+    s = ctx(tmp_path).userdata
+    s.user_turns = 1
+    assert forced_tool(s, "I want to talk to a human right now") == "transfer_to_human"

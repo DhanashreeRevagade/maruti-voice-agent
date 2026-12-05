@@ -32,6 +32,14 @@ TOPICS = {
 }
 
 
+# The caller asks for a person: hand off at once (the model sometimes asks for details first)
+HUMAN_REQUEST = re.compile(
+    r"(talk|speak|connect|transfer|put me through|baat|बात|connect kar)\w*\b.{0,25}"
+    r"(human|real person|a person|someone|agent|representative|executive|insaan|इंसान|व्यक्ति|एजेंट)"
+    r"|(human|real person|insaan|इंसान|एजेंट)\b.{0,20}(se baat|से बात|chahiye|चाहिए|please|now|abhi|अभी)",
+    re.I,
+)
+
 # "service book karni hai" with a fault: the caller asked to BOOK, so tips must not be forced first
 BOOK_INTENT = re.compile(r"\bbook|booking|appointment|बुक|अपॉइंटमेंट|अपॉइंटमेंट", re.I)
 
@@ -53,7 +61,8 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         return None
     state.last_user_text = user_text
     pick = None
-    if (is_safety_issue(user_text) or is_urgent_breakdown(user_text)) and not state.handoff_done:
+    if (is_safety_issue(user_text) or is_urgent_breakdown(user_text) or HUMAN_REQUEST.search(user_text)) \
+            and not state.handoff_done:
         pick = "transfer_to_human"
     elif state.pending and state.user_turns > state.pending_at_turn and is_affirmation(user_text):
         pick = "confirm_booking"
