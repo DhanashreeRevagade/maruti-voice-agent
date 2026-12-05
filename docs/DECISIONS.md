@@ -123,6 +123,20 @@ A second product review asked for the architecture itself, not the prompt, to st
   would be untraceable. Every change is a reviewed edit to code, knowledge, prompt or settings, tied to a test.
 - **Trade-off:** slower to improve than automatic learning, and the gate costs a few Sarvam credits per deploy.
 
+## 20. Language follows the caller; Marathi; SMS-style confirmation; real phone calls later
+
+- **Language:** Riya never switches on her own. She keeps the caller's language and switches only on a
+  clear switch (3+ words) or an explicit ask. Short replies like a place name never switch. The TTS
+  language code is set each turn so the voice matches the reply. Why: in the first call she drifted
+  to English with an English-accented voice, which felt broken to a Hindi speaker.
+- **Marathi:** Sarvam's STT, LLM and Bulbul TTS all list Marathi (mr-IN). Added; text-tested only.
+- **Confirmation:** say "confirmed, details by SMS", don't read the reference. Real SMS needs a paid
+  DLT-registered sender in India, so the SMS is simulated, shown on screen and logged.
+- **Phone calls (roadmap, not built):** LiveKit SIP can bridge a phone number to the same agent with
+  no agent changes. Needs a SIP trunk and an Indian number from a provider (paid per minute and per
+  month), compliance with Indian telecom rules for business calling, and a recording consent line
+  at the start of the call. Out of scope for a free-tier demo.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

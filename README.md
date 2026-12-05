@@ -67,6 +67,6 @@ Vercel serves `web/`.
 
 Product spec (PRD and agent behaviour): https://claude.ai/artifact/7Uru7xcnX17eNnEyRTq5am
 
-See also [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (personas, journeys, North Star, 12-section case study), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md).
+See also [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (personas, journeys, North Star, 12-section case study), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md). What changed and why: [docs/CHANGELOG.md](docs/CHANGELOG.md); how Riya improves: [docs/IMPROVEMENT_LOOP.md](docs/IMPROVEMENT_LOOP.md).
 
 Independent demo, not affiliated with Maruti Suzuki India Ltd. Bookings are not real.

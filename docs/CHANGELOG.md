@@ -1,0 +1,56 @@
+# Changelog
+
+Every change to Riya, newest first, with the reason. Mistakes found in calls are listed in the
+call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
+(`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
+
+## 5 Dec 2026, evening - second round of feedback on the first live call
+
+Language
+- Riya never switches language on her own. She continues in the caller's language and switches only
+  when the caller clearly switches (3+ words in another language) or asks ("English please").
+  This replaces the earlier rule that kept Hindi sticky.
+- The voice is told the reply language every turn (hi-IN, en-IN or mr-IN), so a Hindi reply is
+  never spoken with the English voice settings. This was the "bad English accent".
+- Marathi added (Sarvam supports Marathi in speech-to-text, the LLM and Bulbul voice). Tested in
+  text evals only, not yet on a real Marathi call.
+
+Conversation hygiene
+- Greeting cut to one short line.
+- After a booking Riya says it is confirmed and the details are sent by SMS. She does not read the
+  booking reference aloud unless asked. The SMS is simulated: shown on the booking card, logged in
+  the transcript, clearly labelled.
+- Name, mobile, car and city are remembered for the whole call; the mobile is never asked twice.
+- Details are read back once, in one short sentence, with the mobile in two groups of five digits.
+
+Data and page
+- 16 cities with simulated centres; slots every 30 minutes from 9:30 AM to 5:30 PM.
+- Sales callbacks store "Callback - requested HH:MM" in the Time column (was "callback NC-xxxx",
+  which looked like a wrong time).
+- While you speak, the page shows "Listening..." instead of the live speech-to-text guess, which
+  was often wrong English for Hindi. Your final words appear when you finish.
+- The agent waits for your page to join before sending the panel info (Ear / Brain / Voice), which
+  was sometimes lost at the start of a new call.
+- Microphone: the page checks what the browser already allows and says so. The browser, not the
+  site, remembers the permission; choosing "Allow this time" makes it ask again next visit.
+
+Tests: 5 new regression evals (language stays English, follows a switch, Marathi reply, no
+reference read aloud, no phone re-ask) and 2 unit tests. 22 regression cases now gate deploys.
+
+## 5 Dec 2026, afternoon - fixes from the first full live call (call-usillyfl)
+
+Found in the call audit (12 mistakes, 11 fixed):
+- Name saved as "Dhanshari": names are now kept exactly as said (Devanagari allowed), never re-spelled.
+- Asked for name and mobile again for the second booking: details reused within the call.
+- One-word answers ("Andheri") flipped Hindi to English.
+- Read out long slot lists: at most 3 times aloud; the earliest alone when asked.
+- Said a model was "most popular" without a source: ranking claims banned.
+- Only one test drive per call was allowed: now several.
+- Service: a described fault means repair / inspection (no need to ask the type); registration
+  optional; fake state codes rejected.
+- Sales callback checked time slots and saved "null" in details: callbacks have no slot; empty
+  values cleaned before saving.
+- Booking ID repeated if the caller interrupts it; end-of-turn wait cut from 3.0 s to 2.0 s.
+- Added 7 regression evals from the call and 5 unit tests, plus the deploy gate.
+- The gate then blocked the deploy: Riya asked "Shall I book it?" before reading the details back,
+  so the caller had to say yes twice. Fixed in the prompt, gate passed, deployed.
