@@ -32,6 +32,7 @@ from agent.usecases.base import CallState  # noqa: E402
 from agent.usecases.slots import open_dates  # noqa: E402
 
 HERE = Path(__file__).parent
+MODEL_OVERRIDE = ""
 
 
 def fill(text: str) -> str:
@@ -70,7 +71,9 @@ async def judge(judge_llm, transcript: str, intent: str) -> tuple[bool, str]:
 
 
 async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict:
-    opts = CONFIG["models"]["options"]
+    opts = dict(CONFIG["models"]["options"])
+    if MODEL_OVERRIDE:
+        opts[f"{llm_name}_llm_model"] = MODEL_OVERRIDE
     llm = LLM_TABLE[llm_name][0](opts)
     state = CallState(
         call_id=f"eval-{case['id']}",
@@ -130,9 +133,12 @@ async def main() -> None:
     ap.add_argument("--llm", default="sarvam")
     ap.add_argument("--judge", default="gemini")
     ap.add_argument("--only", default="")
+    ap.add_argument("--llm-model", default="", help="override the model name of the brain under test")
     ap.add_argument("--judge-model", default="gemini-3.1-flash-lite")
     ap.add_argument("--pause", type=float, default=0, help="seconds between cases (free-tier rate limits)")
     args = ap.parse_args()
+    global MODEL_OVERRIDE
+    MODEL_OVERRIDE = args.llm_model
     cases = json.loads((HERE / "cases.json").read_text())
     if args.only:
         cases = [c for c in cases if args.only in c["id"] or args.only == c["cat"]]

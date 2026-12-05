@@ -8,6 +8,9 @@ on:
       llm:
         description: 'brain under test: sarvam or gemini'
         default: sarvam
+      model:
+        description: 'optional model name override (e.g. sarvam-105b-conversations)'
+        default: ''
       only:
         description: 'optional case id / category filter'
         default: ''
@@ -26,7 +29,7 @@ jobs:
         with: { python-version: '3.12', cache: pip }
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q tests
-      - run: python -m evals.run_text_evals --llm "${{ inputs.llm }}" --judge gemini --only "${{ inputs.only }}"
+      - run: python -m evals.run_text_evals --llm "${{ inputs.llm }}" --judge gemini --only "${{ inputs.only }}" --llm-model "${{ inputs.model }}" --pause 2
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: eval-results, path: evals/results/ }
