@@ -1,0 +1,18 @@
+# Experiment: same Hinglish / Hindi / Marathi lines through Sarvam STT modes. Run from the Actions tab.
+name: STT modes experiment
+on: workflow_dispatch
+jobs:
+  stt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m evals.stt_modes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: stt-modes, path: evals/results/ }
