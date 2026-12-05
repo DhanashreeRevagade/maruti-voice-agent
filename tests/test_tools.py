@@ -67,3 +67,14 @@ def test_invalid_inputs_rejected(tmp_path):
     c = ctx(tmp_path)
     out = call(test_drive.prepare_test_drive, c, "Fortuner", "Chennai", "2020-01-01", "9 pm", "", "123")
     assert out.startswith("INVALID") and "model" in out and "city" in out and "mobile" in out
+
+
+def test_language_detection():
+    from agent.main import looks_english, unsupported_script
+
+    assert looks_english("What is the on-road price of a Grand Vitara?")
+    assert looks_english("My car won't start, it just makes a clicking sound")
+    assert not looks_english("Meri car ka AC thanda nahi kar raha")
+    assert not looks_english("मेरी गाड़ी का AC ठंडा नहीं कर रहा")
+    assert unsupported_script("எனக்கு ஒரு டெஸ்ட் டிரைவ் வேண்டும்")
+    assert not unsupported_script("मुझे test drive चाहिए")

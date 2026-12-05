@@ -86,6 +86,21 @@ def unsupported_script(text: str) -> bool:
     return other / len(letters) > 0.5
 
 
+HINGLISH_MARKERS = set("""hai hain kya mujhe mera meri mere karna karni karo kar ko ka ki ke mein me se nahi nahin
+aap aapka tum kal aaj parso bhi kitne kitna kab kahan batao bataiye chahiye chahta chahti raha rahi rahe
+thanda gaadi gadi haan ji abhi baje par pe hu hoon wala wali kaise kaun kyun lekin aur toh hoga hogi
+dhua dikkat problem_hai nahi""".split())
+
+
+def looks_english(text: str) -> bool:
+    """Latin-script message with no romanised-Hindi marker words -> treat as English."""
+    letters = [c for c in text if c.isalpha()]
+    if len(letters) < 6 or sum(c.isascii() for c in letters) / len(letters) < 0.95:
+        return False
+    words = {w.strip(".,?!'\"").lower() for w in text.split()}
+    return not (words & HINGLISH_MARKERS)
+
+
 class MarutiAgent(Agent):
     def llm_node(self, chat_ctx, tools, model_settings):
         # Language limit enforced in code: if the latest customer message is in a script we
@@ -99,6 +114,13 @@ class MarutiAgent(Agent):
                 content="The customer used a language you do not support. Reply in one short "
                 "sentence of English and one of Hindi: say you can help in Hindi or English and "
                 "ask them to continue in either. Do not reply in their language.",
+            )
+        if last_user and looks_english(last_user.text_content or ""):
+            chat_ctx = chat_ctx.copy()
+            chat_ctx.add_message(
+                role="system",
+                content="The customer is speaking English. Reply in English only, in Latin letters. "
+                "Do not use Hindi or Devanagari in this reply.",
             )
         # Safety limit enforced in code: a safety complaint always creates the human callback,
         # whatever the model would have chosen. Once logged, the model replies normally.
