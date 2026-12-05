@@ -2,6 +2,7 @@ from datetime import datetime
 
 from livekit.agents import RunContext, function_tool
 
+from . import results as R
 from .base import CallState
 from .slots import IST, norm_phone
 
@@ -38,7 +39,7 @@ async def transfer_to_human(
     if urgent:
         priority = "high"
     if s.handoff_done:
-        return "ALREADY_REQUESTED. A human callback is already logged for this call."
+        return R.text("ALREADY_REQUESTED", R.SUCCESS, "A human callback is already logged for this call.")
     phone = norm_phone(mobile_number) or ""
     try:
         await s.store.save_handoff(
@@ -52,7 +53,10 @@ async def transfer_to_human(
             }
         )
     except Exception:  # noqa: BLE001
-        return "SAVE_FAILED. Ask them to call 1800-102-1800 directly."
+        await R.emit(s, {"card": "result", "status": R.SERVICE_UNAVAILABLE, "source": "Support system",
+                         "title": "Could not log the callback", "fields": [["Please call", "1800-102-1800"]]})
+        return R.text("SAVE_FAILED", R.SERVICE_UNAVAILABLE,
+                      "The callback could not be logged. Ask them to call 1800-102-1800 directly.")
     s.handoff_done = True
     if s.notify:
         await s.notify({"type": "handoff", "priority": "high" if priority.lower() == "high" else "normal"})
@@ -63,7 +67,7 @@ async def transfer_to_human(
         "and call Maruti roadside assistance on 1800-102-1800 right away."
         if urgent else ""
     )
-    return f"LOGGED. Tell the customer a support specialist will call back {when}.{roadside}{extra}"
+    return R.text("LOGGED", R.SUCCESS, f"Tell the customer a support specialist will call back {when}.{roadside}{extra}")
 
 
 TOOLS = [transfer_to_human]

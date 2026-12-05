@@ -1,5 +1,6 @@
 from livekit.agents import RunContext, function_tool
 
+from . import results as R
 from . import slots
 from .base import CallState
 from .booking_flow import (
@@ -79,7 +80,7 @@ async def prepare_service_booking(
     if not customer_name.strip() or not car_model.strip():
         errs.append("name and car model are needed")
     if errs:
-        return "INVALID. Ask the customer to fix: " + "; ".join(errs)
+        return R.text("INVALID", R.VALIDATION_FAILURE, "Ask the customer to fix: " + "; ".join(errs))
     record = {
         "kind": "service",
         "booking_id": slots.new_booking_id("SV"),
@@ -92,6 +93,10 @@ async def prepare_service_booking(
         f"workshop in {c} on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, for "
         f"{record['name']}, mobile {slots.spoken_phone(p)}."
     )
+    record["title"] = "Service visit"
+    record["fields"] = [["Car", f"{car_model.strip()} ({reg})"], ["Service", record["details"]],
+                        ["Workshop", f"{ctr}, {c}"], ["Date", slots.pretty_date(record["date"])],
+                        ["Time", slots.pretty_time(t)], ["Name", record["name"]], ["Mobile", f"{p[:5]} {p[5:]}"]]
     return await prepare(context.userdata, record)
 
 

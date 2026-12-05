@@ -41,6 +41,20 @@ class SheetsStore:
     async def save_booking(self, record: dict) -> None:
         await self._post("booking", record)
 
+    async def booking_status(self, record: dict) -> str:
+        r = await self.client.get(
+            self.url, params={"action": "status", "booking_id": record["booking_id"], "secret": self.secret}
+        )
+        r.raise_for_status()
+        body = r.json()
+        if body.get("ok") and "exists" in body:
+            return "saved" if body["exists"] else "absent"
+        # Older sheet script without the status action: a slot booking shows up as a taken time
+        if not str(record.get("time", "")).startswith("callback"):
+            taken = await self.taken_slots(record["kind"], record["date"], record.get("location", ""))
+            return "saved" if record["time"] in taken else "absent"
+        return "unknown"
+
     async def save_handoff(self, record: dict) -> None:
         await self._post("handoff", record)
 

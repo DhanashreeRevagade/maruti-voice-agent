@@ -8,6 +8,7 @@ Same rules as other bookings: read-back, yes, idempotent confirm. Bookings are S
 
 from livekit.agents import RunContext, function_tool
 
+from . import results as R
 from . import slots
 from .base import CallState
 from .booking_flow import check_availability, confirm_booking, discard_pending_booking, find_centres, prepare
@@ -87,7 +88,7 @@ async def prepare_new_car_booking(
         d = slots.norm_date(date) or errs.append("visit date must be one of the next 7 days, not Sunday")
         t = slots.norm_time(time) or errs.append("visit time must be on the hour, 10 AM to 5 PM")
     if errs:
-        return "INVALID. Ask the customer to fix: " + "; ".join(errs)
+        return R.text("INVALID", R.VALIDATION_FAILURE, "Ask the customer to fix: " + "; ".join(errs))
 
     prefs = [f"{k}: {v.strip()}" for k, v in
              (("fuel", fuel), ("transmission", transmission), ("budget", budget), ("finance", finance), ("exchange", exchange))
@@ -109,6 +110,14 @@ async def prepare_new_car_booking(
     record["readback"] = (
         f"New {m} purchase enquiry for {record['name']}, mobile {slots.spoken_phone(p)}: {when}.{extra}"
     )
+    record["title"] = "Showroom visit" if mode == "visit" else "Sales callback"
+    record["fields"] = [["Car", m], ["Showroom", f"{ctr}, {c}"]]
+    if mode == "visit":
+        record["fields"] += [["Date", slots.pretty_date(date_s)], ["Time", slots.pretty_time(t)]]
+    else:
+        record["fields"] += [["When", "Call back within 1 working day"]]
+    record["fields"] += [["Name", record["name"]], ["Mobile", f"{p[:5]} {p[5:]}"]] + [
+        [x.split(": ", 1)[0].capitalize(), x.split(": ", 1)[1]] for x in prefs]
     return await prepare(context.userdata, record)
 
 

@@ -8,6 +8,7 @@ import re
 
 from livekit.agents import RunContext, function_tool
 
+from . import results as R
 from .base import CallState
 
 NAME = "troubleshooting"
@@ -88,25 +89,42 @@ async def get_troubleshooting_steps(
         issue: one of wont_start, ac_not_cooling, low_mileage, bluetooth_infotainment, overheating, other
         customer_words: the customer's own description of the problem, as said
     """
+    st = context.userdata
     if is_safety_issue(customer_words) or is_safety_issue(issue):
-        return (
-            "SAFETY. This may be a safety issue. Give NO repair advice. Tell the customer to stop "
-            "driving if it is safe, and call transfer_to_human with priority high."
+        await R.emit(st, {"card": "safety", "status": R.SUCCESS, "source": R.SRC_GUIDE,
+                          "title": "This may be a safety issue",
+                          "items": ["Stop driving as soon as it is safe.", "Do not try to fix it yourself.",
+                                    "A specialist will call you back. Roadside help: 1800-102-1800."]})
+        return R.text(
+            "SAFETY", R.SUCCESS,
+            "This may be a safety issue. Give NO repair advice. Tell the customer to stop "
+            "driving if it is safe, and call transfer_to_human with priority high.",
         )
     if is_urgent_breakdown(customer_words):
-        return (
-            "URGENT_BREAKDOWN. The car is stuck now, so skip routine steps. Tell the customer to move "
+        await R.emit(st, {"card": "safety", "status": R.SUCCESS, "source": R.SRC_GUIDE,
+                          "title": "Car stuck on the road",
+                          "items": ["Move to a safe spot and switch on hazard lights.",
+                                    "Call Maruti roadside assistance: 1800-102-1800.",
+                                    "A specialist will follow up with you."]})
+        return R.text(
+            "URGENT_BREAKDOWN", R.SUCCESS,
+            "The car is stuck now, so skip routine steps. Tell the customer to move "
             "to a safe spot with hazard lights on, and to call Maruti roadside assistance on "
             "1800-102-1800 for towing or on-site help. Then call transfer_to_human with priority "
-            "high so a specialist follows up. Do not offer a service booking until they are safe."
+            "high so a specialist follows up. Do not offer a service booking until they are safe.",
         )
-    steps = ISSUES.get(issue.strip().lower())
+    key = issue.strip().lower()
+    steps = ISSUES.get(key)
     if not steps:
-        return (
-            "NOT_COVERED. This issue is not in the self-help list. Offer a repair / inspection "
-            "service booking or a human agent."
+        return R.text(
+            "NOT_COVERED", R.NO_RESULTS,
+            "This issue is not in the approved self-help list. Give no repair steps of your own. "
+            "Offer a repair / inspection service booking or a human agent.",
         )
-    return "Steps (give 1-2 at a time):\n" + "\n".join(f"{i+1}. {s}" for i, s in enumerate(steps))
+    await R.emit(st, {"card": "steps", "status": R.SUCCESS, "source": R.SRC_GUIDE,
+                      "title": "Safe checks: " + key.replace("_", " "), "items": steps})
+    return R.text("STEPS", R.SUCCESS, "Give 1-2 at a time, only these steps:\n"
+                  + "\n".join(f"{i+1}. {s}" for i, s in enumerate(steps)))
 
 
 TOOLS = [get_troubleshooting_steps]

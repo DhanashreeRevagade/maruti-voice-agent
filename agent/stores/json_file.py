@@ -35,6 +35,10 @@ class JsonFileStore:
     async def save_booking(self, record: dict) -> None:
         await self._append("bookings", record)
 
+    async def booking_status(self, record: dict) -> str:
+        ids = {b.get("booking_id") for b in self._load()["bookings"]}
+        return "saved" if record["booking_id"] in ids else "absent"
+
     async def save_handoff(self, record: dict) -> None:
         await self._append("handoffs", record)
 

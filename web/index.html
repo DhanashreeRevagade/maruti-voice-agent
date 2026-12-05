@@ -7,98 +7,139 @@
 <title>Riya - Maruti Suzuki voice assistant (demo)</title>
 <style>
   :root { --navy:#0b2a6f; --blue:#1b4fd8; --ink:#141b2d; --muted:#5f6b80; --bg:#f2f4f9; --card:#fff;
-          --line:#e3e7ef; --ok:#0f8a5f; --warn:#b54708; --danger:#d92d20; --amber:#f59e0b; }
+          --line:#e3e7ef; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; --bad:#b42318; --badbg:#fef3f2; }
   * { box-sizing:border-box; }
   html,body { margin:0; }
   body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
+  button { font:inherit; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  button:disabled { opacity:.5; cursor:default; }
 
   .top { background:var(--navy); color:#fff; }
-  .top .in { max-width:1120px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .top .in { max-width:1160px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   .logo { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#1b4fd8); display:grid; place-items:center; font-weight:800; font-size:17px; }
   .brand b { display:block; font-size:16px; } .brand span { font-size:12.5px; opacity:.8; }
   .chips { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
   .chip { border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:12.5px; }
   .chip.demo { background:#fef3c7; color:#92400e; border-color:#fde68a; font-weight:600; }
 
-  main { max-width:1120px; margin:0 auto; padding:20px; display:grid; grid-template-columns:400px 1fr; gap:18px; align-items:start; }
+  main { max-width:1160px; margin:0 auto; padding:20px; display:grid; grid-template-columns:420px 1fr; gap:18px; align-items:start; }
+  .col { display:flex; flex-direction:column; gap:18px; min-width:0; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
-  .side { display:flex; flex-direction:column; gap:18px; position:sticky; top:16px; }
-  h2 { font-size:15px; margin:0 0 12px; } h3 { font-size:13px; margin:0 0 6px; color:var(--navy); }
+  h2 { font-size:15px; margin:0 0 12px; }
 
-  /* call card */
+  /* ---------- call card ---------- */
   .call { text-align:center; }
-  .avatar { position:relative; width:150px; height:150px; margin:6px auto 14px; }
-  .avatar .halo { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,rgba(27,79,216,.18),transparent 70%); opacity:0; transition:opacity .3s; }
-  .avatar .face { position:absolute; inset:24px; border-radius:50%; background:linear-gradient(135deg,#dbe4ff,#c7d2fe); display:grid; place-items:center; font-size:38px; font-weight:700; color:var(--navy); transition:background .3s; }
-  .bars { display:flex; gap:4px; justify-content:center; align-items:flex-end; height:22px; margin:-4px 0 8px; opacity:0; transition:opacity .2s; }
+  .avatar { position:relative; width:132px; height:132px; margin:2px auto 10px; }
+  .avatar .halo { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,rgba(27,79,216,.2),transparent 70%); opacity:0; transition:opacity .3s; }
+  .avatar .face { position:absolute; inset:20px; border-radius:50%; background:linear-gradient(135deg,#dbe4ff,#c7d2fe); display:grid; place-items:center; font-size:36px; font-weight:700; color:var(--navy); transition:background .3s; }
+  .bars { display:flex; gap:4px; justify-content:center; align-items:flex-end; height:20px; margin:-4px 0 6px; opacity:0; transition:opacity .2s; }
   .bars i { width:4px; height:6px; border-radius:2px; background:var(--blue); }
   .s-speaking .bars { opacity:1 } .s-speaking .bars i { animation:eq .8s ease-in-out infinite; }
   .bars i:nth-child(2){animation-delay:.1s} .bars i:nth-child(3){animation-delay:.2s} .bars i:nth-child(4){animation-delay:.3s} .bars i:nth-child(5){animation-delay:.15s}
-  @keyframes eq { 0%,100%{height:6px} 50%{height:22px} }
+  @keyframes eq { 0%,100%{height:6px} 50%{height:20px} }
   .s-listening .halo, .s-speaking .halo, .s-thinking .halo { opacity:1; animation:pulse 1.6s infinite; }
   .s-listening .face { background:linear-gradient(135deg,#d1fae5,#a7f3d0); color:#065f46; }
   .s-thinking .face { background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; }
   .s-speaking .face { background:linear-gradient(135deg,#bfdbfe,#93c5fd); }
+  .s-error .face { background:linear-gradient(135deg,#fee4e2,#fecdca); color:var(--bad); }
   @keyframes pulse { 0%{transform:scale(.9)} 50%{transform:scale(1.06)} 100%{transform:scale(.9)} }
   #status { font-size:18px; font-weight:650; min-height:26px; }
-  #hint { color:var(--muted); font-size:13.5px; line-height:1.5; margin-top:4px; min-height:40px; }
+  #hint { color:var(--muted); font-size:13.5px; line-height:1.5; margin-top:4px; min-height:20px; }
   #timer { display:none; font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); margin-top:6px; }
-  .btns { display:flex; gap:10px; justify-content:center; margin-top:16px; }
-  button { font:inherit; border:0; border-radius:999px; cursor:pointer; font-weight:650; -webkit-tap-highlight-color:transparent; }
-  #start { background:var(--blue); color:#fff; padding:15px 34px; font-size:16.5px; box-shadow:0 6px 18px rgba(27,79,216,.3); }
-  #start:hover { background:#1640b8; } button:disabled { opacity:.55; cursor:default; }
-  #mute, #stop { display:none; padding:13px 24px; font-size:15px; }
-  #mute { background:#eef1f7; color:var(--ink); } #mute.on { background:#fee4e2; color:#b42318; }
-  #stop { background:var(--danger); color:#fff; }
-  .tip { font-size:12.5px; color:var(--muted); margin-top:14px; }
+  .btns { display:flex; gap:10px; justify-content:center; margin-top:14px; }
+  #start { background:var(--blue); color:#fff; padding:15px 34px; font-size:16.5px; font-weight:650; border-radius:999px; box-shadow:0 6px 18px rgba(27,79,216,.3); }
+  #start:hover { background:#1640b8; }
+  #mute, #stop { display:none; padding:12px 24px; font-size:15px; font-weight:650; border-radius:999px; }
+  #mute { background:#eef1f7; color:var(--ink); } #mute.on { background:var(--badbg); color:var(--bad); }
+  #stop { background:#d92d20; color:#fff; }
+  .consent { font-size:12px; color:var(--muted); line-height:1.5; margin-top:12px; }
   .banner { display:none; border-radius:12px; padding:10px 13px; font-size:13.5px; line-height:1.45; margin-top:12px; text-align:left; }
-  #b-fallback, #b-time { background:#fffaeb; color:var(--warn); border:1px solid #fedf89; }
-  #b-handoff { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }
-  #b-err { background:#fef3f2; color:#b42318; border:1px solid #fecdca; }
-  .meta { display:none; justify-content:center; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  #b-fallback, #b-time { background:var(--warnbg); color:var(--warn); border:1px solid #fedf89; }
+  #b-handoff { background:var(--okbg); color:var(--ok); border:1px solid #abefc6; }
+  #b-err { background:var(--badbg); color:var(--bad); border:1px solid #fecdca; }
+  .meta { display:none; justify-content:center; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
   .meta b { color:var(--ink); font-weight:600; }
 
-  /* capabilities */
-  .caps { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .cap { border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.4; }
-  .cap b { display:block; font-size:13.5px; margin-bottom:2px; } .cap span { color:var(--muted); }
-  .cap.full { grid-column:1 / -1; }
-
-  /* conversation */
-  .conv { display:flex; flex-direction:column; min-height:560px; }
-  .conv-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-  .conv-head h2 { margin:0; } #lat { font-size:12px; color:var(--muted); }
-  #log { flex:1; display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:62vh; padding:4px 2px; }
-  .row { display:flex; gap:10px; align-items:flex-end; max-width:88%; }
+  /* ---------- conversation (latest + drawer) ---------- */
+  .convhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .convhead h2 { margin:0; }
+  .link { background:none; color:var(--blue); font-size:13px; font-weight:600; padding:4px 0; }
+  .msgs { display:flex; flex-direction:column; gap:10px; }
+  .row { display:flex; gap:8px; align-items:flex-end; max-width:92%; }
   .row.user { align-self:flex-end; flex-direction:row-reverse; }
-  .av { flex:0 0 28px; height:28px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .av { flex:0 0 26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:700; }
   .row.agent .av { background:#dbe4ff; color:var(--navy); } .row.user .av { background:#e7e9ee; color:#344054; }
-  .msg { padding:10px 14px; border-radius:16px; line-height:1.55; font-size:15.5px; white-space:pre-wrap; word-wrap:break-word; }
+  .msg { padding:9px 13px; border-radius:15px; line-height:1.5; font-size:15px; white-space:pre-wrap; word-wrap:break-word; }
   .row.agent .msg { background:#f2f4f7; border-bottom-left-radius:4px; }
   .row.user .msg { background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
-  .sys { align-self:center; font-size:12.5px; color:var(--muted); background:#f5f6f9; border-radius:999px; padding:4px 12px; }
-  .empty { margin:auto; text-align:center; color:var(--muted); font-size:14px; max-width:420px; }
-  .empty h3 { color:var(--ink); font-size:15px; margin:0 0 6px; }
-  .ex { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
-  .ex span { border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--ink); background:#fff; }
+  .sys { align-self:center; font-size:12px; color:var(--muted); background:#f5f6f9; border-radius:999px; padding:3px 11px; }
+  .empty { color:var(--muted); font-size:13.5px; line-height:1.5; }
+  .typebox { display:none; gap:8px; margin-top:12px; }
+  .typebox input { flex:1; min-width:0; font:inherit; font-size:14.5px; padding:10px 14px; border:1px solid var(--line); border-radius:999px; outline:none; }
+  .typebox input:focus { border-color:var(--blue); }
+  .typebox button { background:var(--navy); color:#fff; border-radius:999px; padding:0 16px; font-weight:600; font-size:14px; }
+  .drawer { position:fixed; inset:0; background:rgba(16,24,40,.35); display:none; z-index:20; }
+  .drawer.open { display:block; }
+  .drawer .panel { position:absolute; right:0; top:0; bottom:0; width:min(460px,100%); background:#fff; display:flex; flex-direction:column; box-shadow:-8px 0 24px rgba(16,24,40,.15); }
+  .drawer .ph { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line); }
+  .drawer .ph h2 { margin:0; }
+  .drawer .msgs { flex:1; overflow-y:auto; padding:16px 20px; }
+  .x { background:#f2f4f7; border-radius:999px; width:32px; height:32px; font-size:18px; }
 
-  /* facts */
-  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+  /* ---------- context panel ---------- */
+  .ctxhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .ctxhead h2 { margin:0; }
+  #working { display:none; font-size:12.5px; color:var(--warn); background:var(--warnbg); border-radius:999px; padding:3px 10px; }
+  #working::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--warn); margin-right:6px; animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.2 } }
+  #cards { display:flex; flex-direction:column; gap:12px; }
+  .rc { border:1px solid var(--line); border-radius:14px; padding:14px 16px; animation:in .25s ease-out; }
+  @keyframes in { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+  .rc .h { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .rc .t { font-weight:650; font-size:15px; }
+  .pill { flex:0 0 auto; font-size:11.5px; font-weight:650; border-radius:999px; padding:3px 9px; }
+  .p-ok { background:var(--okbg); color:var(--ok); } .p-warn { background:var(--warnbg); color:var(--warn); }
+  .p-bad { background:var(--badbg); color:var(--bad); } .p-info { background:#eef4ff; color:#1d4ed8; }
+  .src { font-size:11.5px; color:var(--muted); margin-top:3px; }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .opt { background:#eef4ff; color:#1d4ed8; border:1px solid #c7d7fe; border-radius:10px; padding:8px 14px; font-size:14px; font-weight:600; }
+  .opt:hover:not(:disabled) { background:#dbe6ff; }
+  .fields { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:12px 0 0; font-size:14px; }
+  .fields dt { color:var(--muted); } .fields dd { margin:0; font-weight:550; word-break:break-word; }
+  .ref { margin-top:12px; background:var(--okbg); color:var(--ok); border-radius:10px; padding:10px 12px; font-size:14px; }
+  .ref b { font-size:18px; letter-spacing:.5px; display:block; }
+  .actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .yes { background:var(--blue); color:#fff; border-radius:999px; padding:10px 18px; font-weight:650; font-size:14px; }
+  .no { background:#eef1f7; color:var(--ink); border-radius:999px; padding:10px 18px; font-weight:600; font-size:14px; }
+  .rc ol, .rc ul { margin:10px 0 0; padding-left:20px; font-size:14px; line-height:1.55; }
+  .faq { margin-top:10px; font-size:14px; line-height:1.55; }
+  .faq + .faq { border-top:1px dashed var(--line); padding-top:10px; }
+  .faq .q { font-weight:600; }
+  .note { font-size:12.5px; color:var(--muted); margin-top:8px; line-height:1.5; }
+
+  /* idle content */
+  .caps { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cap { text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:13px; line-height:1.4; color:var(--ink); cursor:default; }
+  .cap b { display:block; font-size:14px; margin-bottom:2px; } .cap span { color:var(--muted); }
+  .cap.full { grid-column:1 / -1; }
+  .live .cap { cursor:pointer; } .live .cap:hover { border-color:var(--blue); background:#f7f9ff; }
+  .ex { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .ex span { border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:13px; background:#fff; }
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .fact { border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.5; color:#344054; }
   .fact b { display:block; font-size:13px; margin-bottom:3px; }
-  .f1 { background:#ecfdf3; } .f1 b { color:#067647; }
-  .f2 { background:#fffaeb; } .f2 b { color:var(--warn); }
-  .f3 { background:#fff; border:1px solid var(--line); } .f3 b { color:#344054; }
-  footer { max-width:1120px; margin:0 auto; padding:4px 20px 28px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
+  .f1 { background:var(--okbg); } .f1 b { color:var(--ok); }
+  .f2 { background:var(--warnbg); } .f2 b { color:var(--warn); }
+  .f3 { background:#fff; border:1px solid var(--line); }
+  footer { max-width:1160px; margin:0 auto; padding:0 20px 28px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
 
-  @media (max-width:900px) {
+  @media (max-width:920px) {
     main { grid-template-columns:1fr; padding:14px; gap:14px; }
-    .side { display:contents; } .call { order:1; } .convcol { order:2; } .capscard { order:3; }
-    .conv { min-height:340px; } #log { max-height:55vh; }
+    .col { display:contents; } #call { order:1; } #ctx { order:2; } #conv { order:3; } .facts { order:4; }
     .facts { grid-template-columns:1fr; }
     .chips { margin-left:0; width:100%; }
   }
-  @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .row { max-width:96%; } .caps { grid-template-columns:1fr; } }
+  @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .caps { grid-template-columns:1fr; } .card { padding:16px; } }
 </style>
 </head>
 <body>
@@ -109,7 +150,7 @@
 </div></div>
 
 <main>
-  <div class="side">
+  <div class="col">
     <section class="card call s-idle" id="call">
       <div class="avatar"><div class="halo"></div><div class="face">R</div></div>
       <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
@@ -121,69 +162,72 @@
         <button id="mute">Mute</button>
         <button id="stop">End call</button>
       </div>
-      <div class="tip">Tip: headphones give the cleanest call. You can interrupt Riya any time.</div>
+      <div class="consent" id="consent">Riya is an AI assistant. By starting, you agree that the call is transcribed and
+        stored to improve this demo; phone numbers are masked in call logs. Please don't share real personal details. Headphones give the cleanest call.</div>
       <div class="banner" id="b-fallback" role="status"></div>
       <div class="banner" id="b-time" role="status"></div>
       <div class="banner" id="b-handoff" role="status"></div>
       <div class="banner" id="b-err" role="alert"></div>
-      <div class="meta" id="meta">
-        <span>Ear <b id="m-stt">-</b></span><span>Brain <b id="m-llm">-</b></span><span>Voice <b id="m-tts">-</b></span>
-      </div>
+      <div class="meta" id="meta"><span>Ear <b id="m-stt">-</b></span><span>Brain <b id="m-llm">-</b></span><span>Voice <b id="m-tts">-</b></span><span id="lat"></span></div>
     </section>
 
-    <section class="card capscard">
-      <h2>What Riya can do</h2>
-      <div class="caps">
-        <div class="cap"><b>Buy a new car</b><span>Showroom visit or a sales callback</span></div>
-        <div class="cap"><b>Test drive</b><span>Pick a city, centre and time</span></div>
-        <div class="cap"><b>Book a service</b><span>Free, paid or repair visit</span></div>
-        <div class="cap"><b>Car problems</b><span>Simple checks for 5 common issues</span></div>
-        <div class="cap full"><b>Questions</b><span>Warranty, service plans, models and features, answered only from Maruti's own pages. Safety issues go straight to a human.</span></div>
-      </div>
+    <section class="card" id="conv">
+      <div class="convhead"><h2>Conversation</h2><button class="link" id="openT" style="display:none">View full transcript</button></div>
+      <div class="msgs" id="latest"><div class="empty">The latest lines appear here as you talk, so you can check what Riya understood.</div></div>
+      <form class="typebox" id="typebox"><input id="typed" placeholder="Or type a message" autocomplete="off" maxlength="300"><button>Send</button></form>
     </section>
   </div>
 
-  <div class="convcol">
-    <section class="card conv">
-      <div class="conv-head"><h2>Conversation</h2><span id="lat"></span></div>
-      <div id="log">
-        <div class="empty" id="empty">
-          <h3>Try saying</h3>
-          Speak the way you normally would. Mixing Hindi and English is fine.
-          <div class="ex">
-            <span>"Mujhe nayi Brezza leni hai"</span>
-            <span>"Kal Pune mein Swift ka test drive"</span>
-            <span>"Book a service for my Baleno"</span>
-            <span>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</span>
-            <span>"Warranty kitne saal ki hai?"</span>
-            <span>"My car won't start, it just clicks"</span>
-          </div>
+  <div class="col">
+    <section class="card" id="ctx">
+      <div class="ctxhead"><h2 id="ctxTitle">What Riya can do</h2><span id="working"></span></div>
+      <div id="cards"></div>
+      <div id="idle">
+        <div class="caps" id="caps">
+          <button class="cap" data-say="I want to buy a new car"><b>Buy a new car</b><span>Showroom visit or a sales callback</span></button>
+          <button class="cap" data-say="I want to book a test drive"><b>Test drive</b><span>Pick a city, centre and time</span></button>
+          <button class="cap" data-say="I want to book a service for my car"><b>Book a service</b><span>Free, paid or repair visit</span></button>
+          <button class="cap" data-say="I have a problem with my car"><b>Car problems</b><span>Safe checks for 5 common issues</span></button>
+          <button class="cap full" data-say="I have a question"><b>Questions</b><span>Warranty, service plans, models and features, answered only from Maruti's own pages. Safety issues go straight to a human.</span></button>
         </div>
+        <div class="ex">
+          <span>"Mujhe nayi Brezza leni hai"</span><span>"Kal Pune mein Swift ka test drive"</span>
+          <span>"Book a service for my Baleno"</span><span>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</span>
+          <span>"Warranty kitne saal ki hai?"</span>
+        </div>
+        <p class="note">During a call, centres, free times and your booking details appear here exactly as the booking system returns them. You can tap them or just say your choice.</p>
       </div>
     </section>
 
     <div class="facts">
-      <div class="fact f1"><b>Verified</b>Warranty, extended warranty, service plans, service schedule and model details come from official Maruti pages, copied on 5 Dec 2026.</div>
+      <div class="fact f1"><b>Verified</b>Warranty, service plans, service schedule and model details come from official Maruti pages, last checked 5 Dec 2026.</div>
       <div class="fact f2"><b>Simulated</b>Centres, time slots, booking IDs and callbacks. Nothing you book is real and no dealer will call you.</div>
       <div class="fact f3"><b>Never quoted</b>Prices, offers, discounts and waiting periods change by city and dealer, so Riya says the dealer will confirm.</div>
     </div>
   </div>
 </main>
-<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Demo bookings: Mumbai, Delhi, Bengaluru and Pune, Monday to Saturday, 10 AM to 5 PM, next 7 days.<br>
-Calls are transcribed and logged to improve the demo. Please do not share real personal details. Calls end automatically after 15 minutes.</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true"><div class="panel">
+  <div class="ph"><h2>Full transcript</h2><button class="x" id="closeT" aria-label="Close">×</button></div>
+  <div class="msgs" id="full"></div>
+</div></div>
+
+<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Demo bookings: Mumbai, Delhi, Bengaluru and Pune, Monday to Saturday, 10 AM to 5 PM, next 7 days. Calls end automatically after 15 minutes.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script>
 <script>
 const LK = window.LivekitClient;
 const $ = (id) => document.getElementById(id);
 const LIMIT = 15 * 60;
-let room = null, muted = false, t0 = 0, tick = null, endReason = '';
-const bubbles = {};
+let room = null, muted = false, t0 = 0, tick = null, endReason = '', userEnded = false;
+const lines = [];          // {id, who, text}
+const byId = {};
 
+/* ---------------- call state ---------------- */
 const STATES = {
   connecting: ['Connecting...', 'thinking', 'Setting up a secure voice connection.'],
   joining: ['Riya is joining...', 'thinking', 'She will greet you in a moment. Please wait for her hello.'],
-  listening: ['Listening', 'listening', 'Go ahead, speak naturally.'],
+  listening: ['Listening', 'listening', 'Go ahead, speak naturally. You can interrupt Riya any time.'],
   thinking: ['Thinking...', 'thinking', 'Riya is working on your request.'],
   speaking: ['Riya is speaking', 'speaking', 'You can interrupt by just talking.'],
 };
@@ -191,24 +235,114 @@ function setState(key, override) {
   const [text, cls, hint] = override || STATES[key];
   $('status').textContent = text; $('hint').textContent = hint;
   $('call').className = 'card call s-' + (cls || 'idle');
+  if (key !== 'thinking') working('');
 }
 function banner(id, text) { const b = $(id); b.textContent = text || ''; b.style.display = text ? 'block' : 'none'; }
-function clearEmpty() { const e = $('empty'); if (e) e.remove(); }
-function sysNote(text) { clearEmpty(); const d = document.createElement('div'); d.className = 'sys'; d.textContent = text; $('log').appendChild(d); $('log').scrollTop = 1e9; }
+function working(label) { const w = $('working'); w.textContent = label || ''; w.style.display = label ? 'inline-block' : 'none'; }
 
-function upsertBubble(id, who, text) {
-  clearEmpty();
-  let el = bubbles[id];
-  if (!el) {
-    el = document.createElement('div');
-    el.className = 'row ' + who;
-    el.innerHTML = '<div class="av">' + (who === 'user' ? 'You' : 'R') + '</div><div class="msg"></div>';
-    $('log').appendChild(el); bubbles[id] = el;
+/* ---------------- conversation ---------------- */
+function rowEl(l) {
+  if (l.who === 'sys') { const d = document.createElement('div'); d.className = 'sys'; d.textContent = l.text; return d; }
+  const el = document.createElement('div'); el.className = 'row ' + l.who;
+  el.innerHTML = '<div class="av">' + (l.who === 'user' ? 'You' : 'R') + '</div><div class="msg"></div>';
+  el.querySelector('.msg').textContent = l.text; return el;
+}
+function renderConv() {
+  const latest = $('latest'), full = $('full');
+  latest.innerHTML = ''; full.innerHTML = '';
+  lines.slice(-3).forEach((l) => latest.appendChild(rowEl(l)));
+  lines.forEach((l) => full.appendChild(rowEl(l)));
+  full.scrollTop = full.scrollHeight;
+  $('openT').style.display = lines.length > 3 ? 'inline' : 'none';
+  if (!lines.length) latest.innerHTML = '<div class="empty">The latest lines appear here as you talk.</div>';
+}
+function upsertLine(id, who, text) {
+  if (!byId[id]) { byId[id] = { id, who, text }; lines.push(byId[id]); } else byId[id].text = text;
+  renderConv();
+}
+function sysNote(text) { lines.push({ id: 's' + Date.now(), who: 'sys', text }); renderConv(); }
+$('openT').onclick = () => { $('drawer').classList.add('open'); $('full').scrollTop = 1e9; };
+$('closeT').onclick = () => $('drawer').classList.remove('open');
+$('drawer').onclick = (e) => { if (e.target.id === 'drawer') $('drawer').classList.remove('open'); };
+
+/* Taps and typing go to Riya exactly like speech */
+async function say(text, echo = true) {
+  if (!room || !text) return;
+  try {
+    await room.localParticipant.sendText(text, { topic: 'lk.chat' });
+    if (echo) upsertLine('typed-' + Date.now(), 'user', text);
+  } catch (e) { console.error(e); }
+}
+$('typebox').onsubmit = (e) => { e.preventDefault(); const v = $('typed').value.trim(); $('typed').value = ''; say(v); };
+document.querySelectorAll('.cap').forEach((b) => b.onclick = () => say(b.dataset.say));
+
+/* ---------------- context cards: render only what the tools returned ---------------- */
+const PILL = {
+  success: ['p-ok', 'Found'], no_results: ['p-warn', 'Nothing found'], validation_failure: ['p-warn', 'Needs a fix'],
+  slot_unavailable: ['p-bad', 'Just taken'], service_unavailable: ['p-bad', "Couldn't check"], error: ['p-bad', 'Error'],
+  awaiting_confirmation: ['p-info', 'Awaiting your yes'],
+};
+function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+function timeOf(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch { return ''; } }
+
+function addCard(c) {
+  if (c.card === 'clear') { document.querySelectorAll('.rc[data-kind=summary]').forEach((e) => e.remove()); return idleCheck(); }
+  // one card per kind: a new slot list replaces the old one; a result ends the summary
+  document.querySelectorAll('.rc[data-kind=' + c.card + ']').forEach((e) => e.remove());
+  if (['confirmation', 'result'].includes(c.card)) document.querySelectorAll('.rc[data-kind=summary]').forEach((e) => e.remove());
+
+  let [pcls, ptxt] = PILL[c.status] || ['p-info', ''];
+  if (c.card === 'confirmation') { pcls = 'p-ok'; ptxt = 'Confirmed'; }
+  if (c.card === 'result' && c.status !== 'success') ptxt = 'Not booked';
+  if (c.card === 'faq' && c.status === 'success') ptxt = 'Verified';
+  if (c.card === 'safety') { pcls = 'p-bad'; ptxt = 'Safety first'; }
+  if (c.card === 'steps') ptxt = 'Approved guide';
+  const titles = { centres: 'Centres', slots: 'Available times', faq: 'From the knowledge base' };
+
+  const el = document.createElement('div');
+  el.className = 'rc'; el.dataset.kind = c.card;
+  let h = '<div class="h"><div><div class="t">' + esc(c.title || titles[c.card] || '') + '</div>' +
+          '<div class="src">' + esc(c.source || '') + (c.checked_at ? ' · ' + timeOf(c.checked_at) : '') + '</div></div>' +
+          (ptxt ? '<span class="pill ' + pcls + '">' + esc(ptxt) + '</span>' : '') + '</div>';
+
+  if (c.card === 'centres' || c.card === 'slots') {
+    if (c.status === 'success' && c.items.length) {
+      h += '<div class="opts">' + c.items.map((x) => '<button class="opt">' + esc(x) + '</button>').join('') + '</div>';
+      if (c.card === 'slots') h += '<div class="note">Only the times the booking system returned are shown.</div>';
+    } else if (c.status === 'no_results') h += '<div class="note">No free times on this date. Ask Riya for another date or centre.</div>';
+    else h += '<div class="note">The availability system did not answer. Nothing has been booked.</div>';
   }
-  el.querySelector('.msg').textContent = text;
-  $('log').scrollTop = $('log').scrollHeight;
+  if (c.fields && c.fields.length) h += '<dl class="fields">' + c.fields.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+  if (c.card === 'summary') h += '<div class="actions"><button class="yes">Yes, book it</button><button class="no">Change something</button></div><div class="note">Not booked yet. Nothing is saved until you say yes.</div>';
+  if (c.card === 'confirmation') h += '<div class="ref">Booking reference<b>' + esc(c.reference) + '</b>Demo booking: no real appointment was made.</div>';
+  if (c.card === 'result' && c.status !== 'success') h += '<div class="note">This booking was not saved. Riya will offer what to do next.</div>';
+  if (c.card === 'steps' || c.card === 'safety') h += (c.card === 'steps' ? '<ol>' : '<ul>') + c.items.map((x) => '<li>' + esc(x) + '</li>').join('') + (c.card === 'steps' ? '</ol>' : '</ul>');
+  if (c.card === 'faq') {
+    if (c.items.length) h += c.items.map((f) => '<div class="faq"><div class="q">' + esc(f.q) + '</div>' + esc(f.a) +
+      '<div class="src">' + (f.type === 'demo' ? 'Demo rule, not Maruti policy' : f.type === 'third-party' ? 'Third-party summary' : 'Official Maruti page') +
+      (f.verified ? ' · checked ' + esc(f.verified) : '') + '</div></div>').join('');
+    else h += '<div class="note">No verified answer for this. Riya will say so instead of guessing.</div>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('.opt').forEach((b) => b.onclick = () => {
+    say(c.card === 'slots' ? b.textContent + ' please' : b.textContent + ' centre');
+    el.querySelectorAll('.opt').forEach((o) => o.disabled = true);
+  });
+  const y = el.querySelector('.yes'), n = el.querySelector('.no');
+  if (y) y.onclick = () => { say('Yes, book it'); y.disabled = n.disabled = true; };
+  if (n) n.onclick = () => { say('No, I want to change something'); y.disabled = n.disabled = true; };
+
+  $('cards').prepend(el);
+  [...$('cards').children].slice(4).forEach((e) => e.remove());
+  idleCheck();
+}
+function idleCheck() {
+  const has = $('cards').children.length > 0;
+  $('idle').style.display = has ? 'none' : 'block';
+  $('ctxTitle').textContent = has ? 'Your request' : 'What Riya can do';
 }
 
+/* ---------------- connect ---------------- */
 function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 function startTimer() {
   t0 = Date.now(); $('timer').style.display = 'block';
@@ -216,33 +350,34 @@ function startTimer() {
 }
 
 async function start() {
-  $('start').disabled = true; endReason = '';
+  $('start').disabled = true; endReason = ''; userEnded = false;
   ['b-err', 'b-fallback', 'b-handoff', 'b-time'].forEach((b) => banner(b, ''));
+  $('cards').innerHTML = ''; idleCheck();
   setState('connecting');
   try {
     const r = await fetch('/api/token');
-    const data = await r.json();
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 429) throw new Error('rate_limited');
     if (!r.ok || data.error) throw new Error(data.error || 'server error');
 
-    room = new LK.Room({
-      adaptiveStream: true, dynacast: true,
-      audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    });
+    room = new LK.Room({ adaptiveStream: true, dynacast: true,
+      audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
     room.on(LK.RoomEvent.TrackSubscribed, (track) => {
       if (track.kind === 'audio') { const el = track.attach(); el.setAttribute('playsinline', ''); document.body.appendChild(el); }
     });
     room.on(LK.RoomEvent.ParticipantAttributesChanged, (changed, p) => {
       const s = p.attributes && p.attributes['lk.agent.state'];
-      if (s === 'initializing') setState('joining');
-      else if (STATES[s]) setState(s);
+      if (s === 'initializing') setState('joining'); else if (STATES[s]) setState(s);
+      if (s === 'listening' && muted) $('status').textContent = 'Microphone muted';
     });
-    room.on(LK.RoomEvent.Disconnected, () => endUI());
+    room.on(LK.RoomEvent.Reconnecting, () => setState(null, ['Reconnecting...', 'thinking', 'The connection dropped for a moment.']));
+    room.on(LK.RoomEvent.Disconnected, () => endUI(false));
 
     room.registerTextStreamHandler('lk.transcription', async (reader, info) => {
       const seg = (reader.info.attributes && reader.info.attributes['lk.segment_id']) || reader.info.id;
       const who = info.identity === room.localParticipant.identity ? 'user' : 'agent';
       let text = '';
-      for await (const chunk of reader) { text += chunk; upsertBubble(seg, who, text); }
+      for await (const chunk of reader) { text += chunk; upsertLine(seg, who, text); }
     });
 
     room.registerTextStreamHandler('maruti.status', async (reader) => {
@@ -251,7 +386,9 @@ async function start() {
         $('meta').style.display = 'flex';
         $('m-stt').textContent = msg.active.stt; $('m-llm').textContent = msg.active.llm; $('m-tts').textContent = msg.active.tts;
       }
-      if (msg.type === 'latency' && msg.response_s) $('lat').textContent = 'Last reply in ' + msg.response_s.toFixed(1) + ' s';
+      if (msg.type === 'card') addCard(msg);
+      if (msg.type === 'working') { working(msg.label + '...'); $('status').textContent = msg.label + '...'; }
+      if (msg.type === 'latency' && msg.response_s) $('lat').textContent = 'Last reply ' + msg.response_s.toFixed(1) + ' s';
       if (msg.type === 'fallback') banner('b-fallback', 'The main service hit its free usage limit, so the call switched to a backup. The voice or accuracy may differ slightly.');
       if (msg.type === 'handoff') {
         banner('b-handoff', msg.priority === 'high'
@@ -264,15 +401,19 @@ async function start() {
     });
 
     await room.connect(data.url, data.token);
-    await room.localParticipant.setMicrophoneEnabled(true);
-    setState('joining');
-    startTimer();
+    setState('joining'); startTimer();
     $('start').style.display = 'none'; $('stop').style.display = 'inline-block'; $('mute').style.display = 'inline-block';
+    $('typebox').style.display = 'flex'; $('consent').style.display = 'none'; $('caps').classList.add('live');
+    try { await room.localParticipant.setMicrophoneEnabled(true); }
+    catch (e) {
+      muted = true; $('mute').textContent = 'Unmute'; $('mute').classList.add('on');
+      banner('b-err', 'Microphone access is blocked, so Riya cannot hear you. Allow the microphone for this site (the lock icon in the address bar), then press Unmute. Meanwhile you can type below.');
+    }
   } catch (e) {
     console.error(e);
-    const denied = /permission|denied|NotAllowed/i.test(String(e));
-    banner('b-err', denied ? 'Microphone access was blocked. Please allow the microphone for this site in your browser settings and try again.'
-                           : 'Could not connect right now. Please try again in a moment.');
+    const msg = String(e && e.message);
+    banner('b-err', msg === 'rate_limited' ? 'Too many calls from this device in a short time. Please wait a few minutes and try again.'
+                                         : 'Could not connect right now. Please check your internet and try again in a moment.');
     if (room) { try { await room.disconnect(); } catch {} }
     endUI(true);
   }
@@ -280,21 +421,32 @@ async function start() {
 
 function endUI(failed) {
   clearInterval(tick); tick = null;
-  if (!failed && t0) sysNote('Call ended after ' + fmt(Math.floor((Date.now() - t0) / 1000)));
+  const lost = !failed && !userEnded && !endReason && t0;
+  if (!failed && t0) sysNote((lost ? 'Connection lost after ' : 'Call ended after ') + fmt(Math.floor((Date.now() - t0) / 1000)));
   t0 = 0; room = null; muted = false;
-  setState(null, [failed ? 'Not connected' : 'Call ended', 'idle', endReason || 'Press Start call to talk to Riya again.']);
+  if (failed) setState(null, ['Not connected', 'error', 'Press Try again when ready.']);
+  else if (lost) setState(null, ['Connection lost', 'error', 'Your internet or the server dropped the call. Press Reconnect to start a fresh call.']);
+  else setState(null, ['Call ended', 'idle', endReason || 'Press Start call to talk to Riya again.']);
   banner('b-time', '');
   $('mute').textContent = 'Mute'; $('mute').classList.remove('on');
   $('start').disabled = false; $('start').style.display = 'inline-block';
+  $('start').textContent = failed ? 'Try again' : lost ? 'Reconnect' : 'Start call';
   $('stop').style.display = 'none'; $('mute').style.display = 'none'; $('timer').style.display = 'none';
+  $('typebox').style.display = 'none'; $('caps').classList.remove('live');
+  document.querySelectorAll('#cards button').forEach((b) => b.disabled = true);
 }
 
 $('start').onclick = start;
-$('stop').onclick = async () => { if (room) await room.disconnect(); };
+$('stop').onclick = async () => { userEnded = true; if (room) await room.disconnect(); };
 $('mute').onclick = async () => {
   if (!room) return;
-  muted = !muted;
-  await room.localParticipant.setMicrophoneEnabled(!muted);
+  try {
+    await room.localParticipant.setMicrophoneEnabled(muted);
+    muted = !muted; if (!muted) banner('b-err', '');
+  } catch (e) {
+    banner('b-err', 'The microphone is still blocked. Allow it for this site in your browser settings, then press Unmute again.');
+    return;
+  }
   $('mute').textContent = muted ? 'Unmute' : 'Mute'; $('mute').classList.toggle('on', muted);
   $('status').textContent = muted ? 'Microphone muted' : 'Listening';
 };

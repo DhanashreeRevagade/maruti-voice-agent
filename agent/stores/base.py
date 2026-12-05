@@ -1,4 +1,4 @@
-"""The storage contract. Any database just has to implement these 4 methods.
+"""The storage contract. Any database just has to implement these 5 methods.
 
 To move from Google Sheets to Postgres/Supabase/Firestore: write one new
 class with these methods, register it in get_store(), and change
@@ -18,6 +18,10 @@ class Store(Protocol):
 
     async def save_booking(self, record: dict) -> None:
         """Persist a confirmed booking. record includes booking_id, kind, date, time..."""
+
+    async def booking_status(self, record: dict) -> str:
+        """'saved', 'absent' or 'unknown' for record['booking_id']. Used after a timeout, so a
+        booking that may already have gone through is checked before it is ever sent again."""
 
     async def save_handoff(self, record: dict) -> None:
         """Persist a request for a human agent to call the customer back."""

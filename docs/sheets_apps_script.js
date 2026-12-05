@@ -36,6 +36,11 @@ function doGet(e) {
     const times = rows.filter(r => r[2] === p.kind && r[3] === p.date && r[8] === (p.location || '')).map(r => r[4]);
     return json({ ok: true, times: times });
   }
+  if (p.action === 'status') {
+    // Did this booking get written? The agent asks this after a timeout, before any retry.
+    const rows = sheetFor('booking').getDataRange().getDisplayValues().slice(1);
+    return json({ ok: true, exists: rows.some(r => r[1] === p.booking_id) });
+  }
   return json({ ok: false, error: 'unknown action' });
 }
 

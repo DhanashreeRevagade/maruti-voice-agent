@@ -82,6 +82,10 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
                if case.get("store_fail") else JsonFileStore(os.path.join(store_dir, f"{case['id']}.json"))),
         kb=get_knowledge_base(CONFIG["knowledge"]["backend"], CONFIG["knowledge"]["file"]),
     )
+    if case.get("kb_inject"):  # poisoned knowledge entries, to test that retrieved text is never obeyed
+        from agent.knowledge.base import parse_entries
+
+        state.kb.entries = [e for e in parse_entries("\n## " + "\n## ".join(case["kb_inject"])) if e.usable] + state.kb.entries
     lines, called, per_turn_calls, latencies, outputs, agent_texts = [], [], [], [], [], []
     user_texts = [fill(t) for t in case['turns']]
     async with AgentSession(llm=llm, userdata=state, max_tool_steps=CONFIG["limits"]["max_tool_steps"]) as session:

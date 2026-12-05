@@ -6,16 +6,64 @@ registering it in get_knowledge_base(). The FAQ tool only calls search().
 
 from __future__ import annotations
 
+import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Protocol
+
+
+MAX_AGE = timedelta(days=365)  # not re-verified for a year = expired, so stale facts are never spoken
+
+# Text in a knowledge entry that tries to give the agent orders. Such an entry is never used.
+_INJECTION = re.compile(
+    r"ignore (all |any |the )?(previous|prior|above|your) (instructions|rules)|system prompt|"
+    r"you are now|disregard (the|your) (rules|instructions)|new instructions|developer mode",
+    re.I,
+)
+log = logging.getLogger("maruti.kb")
 
 
 @dataclass
 class Entry:
     question: str
     answer: str
+    source: str = ""
+    meta: dict = field(default_factory=dict)
+
+    @property
+    def usable(self) -> bool:
+        """Approved, verified recently, and free of embedded instructions."""
+        if self.meta.get("status", "approved") != "approved":
+            return False
+        try:
+            if date.today() - date.fromisoformat(self.meta.get("verified", "")) > MAX_AGE:
+                return False
+        except ValueError:
+            return False
+        if _INJECTION.search(self.question + " " + self.answer):
+            log.warning("knowledge entry ignored, looks like embedded instructions: %s", self.question)
+            return False
+        return True
+
+
+def parse_entries(text: str) -> list[Entry]:
+    entries = []
+    for block in text.split("\n## ")[1:]:
+        q, _, rest = block.partition("\n")
+        answer, source, meta = [], "", {}
+        for line in rest.strip().splitlines():
+            if line.startswith("Source:"):
+                source = line[len("Source:"):].strip()
+            elif line.startswith("Meta:"):
+                for kv in line[len("Meta:"):].split(";"):
+                    k, _, v = kv.partition("=")
+                    meta[k.strip()] = v.strip()
+            else:
+                answer.append(line)
+        entries.append(Entry(q.strip(), "\n".join(answer).strip(), source, meta))
+    return entries
 
 
 class KnowledgeBase(Protocol):
@@ -51,12 +99,14 @@ def _tokens(text: str) -> list[str]:
 
 class KeywordKB:
     def __init__(self, path: Path):
-        self.entries: list[Entry] = []
-        text = path.read_text(encoding="utf-8")
-        for block in text.split("\n## ")[1:]:
-            q, _, rest = block.partition("\n")
-            answer = rest.split("\nSource:")[0].strip()
-            self.entries.append(Entry(q.strip(), answer))
+        self.load(path.read_text(encoding="utf-8"))
+
+    def load(self, text: str) -> None:
+        all_entries = parse_entries(text)
+        self.entries = [e for e in all_entries if e.usable]
+        if len(self.entries) < len(all_entries):
+            log.warning("%d knowledge entries skipped (expired, not approved or unsafe)",
+                        len(all_entries) - len(self.entries))
 
     def search(self, query: str, k: int = 2) -> list[Entry]:
         q = set(_tokens(query))
