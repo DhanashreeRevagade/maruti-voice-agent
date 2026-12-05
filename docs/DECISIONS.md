@@ -149,14 +149,54 @@ only found on third-party sites was removed rather than kept with a warning. In 
 base search returns a model's price entry only together with the "dealer confirms" entry, and
 offer or discount questions only get the dealer entry.
 
+## 22. Changing and cancelling bookings
+
+Callers need to move or cancel what they booked. Riya finds a booking by the caller's own mobile
+number and name, never by reference (references are not read aloud, so callers don't have them).
+Reschedule, change of car or problem, and cancel all use the same read-back and yes rule as a new
+booking. Rows are never deleted: the old row is marked Cancelled or "Rescheduled to <new id>", so
+the sheet keeps the full history and the slot frees up. Guards in code: a caller who says the
+booking is someone else's is refused, at most 2 different numbers can be looked up per call, a
+number different from the one booked with in the same call is refused, and the store itself
+rejects a change when the phone does not match. Limit: on the web there is no caller ID, so
+anyone who knows a number and name could find that booking. On a real phone line the caller ID
+(or an OTP by SMS) would be the check.
+
+## 23. Ending a call gracefully, and asking if it was resolved
+
+After a request is done Riya asks "anything else?", then "was your query resolved today?", logs
+the answer (yes, no, partly, not answered) with the call transcript, says goodbye and closes the
+call. The call can't be ended while a booking or change is waiting for a yes, and it closes only
+after the goodbye has been spoken (with a 20 s safety net). The share of "yes" answers is a simple
+self-reported resolution rate to track alongside task completion.
+
+## 24. A separate English voice
+
+The English voice sounded heavy. Eight Sarvam voices read the same three English lines
+(`evals/tts_voices.py`, samples at `/voices/` on the live site):
+
+| Voice | First audio | Key words heard back |
+|---|---|---|
+| Bulbul v3, priya (old) | 1.7 s | 89% |
+| Bulbul v3, ishita | 1.29 s | 94% |
+| Bulbul v4 Flash, simran_en_customer (new default) | 0.76 s | 100% |
+| Bulbul v4 Flash, ishita_en_customer | 0.77 s | 100% |
+| Bulbul v4 Flash, neha / shalini / simran (other styles) | 0.75 to 0.88 s | 89 to 94% |
+
+English replies now use Bulbul v4 Flash with an English customer-care voice; Hindi and Marathi keep
+Bulbul v3 priya. The voice is switched per reply language (`sarvam_tts_voices` in `config.toml`).
+v4 Flash is also cheaper (Rs 2 per 1,000 characters vs Rs 3). Smoothness is a matter of ear, so
+the samples page lets anyone compare and pick; changing the voice is one line. The Gemini backup
+voice failed in this test (an API format error) and needs fixing before it can be relied on.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |
 |---|---|---|
 | Speech-to-text | `agent/config.toml` `[models] stt` | Reorder the list. New vendor: one function in `agent/providers/registry.py`. |
 | LLM (brain) | `[models] llm` | Same. Model name in `[models.options]`. |
-| Text-to-speech / voice | `[models] tts` | Same. Voice in `sarvam_tts_speaker`. |
-| Database | `[store] backend` | Write a class with the 4 methods in `agent/stores/base.py`, register in `get_store()`. |
+| Text-to-speech / voice | `[models] tts` | Same. Voice per language in `sarvam_tts_voices` ("model/speaker"). |
+| Database | `[store] backend` | Write a class with the methods in `agent/stores/base.py`, register in `get_store()`. |
 | Knowledge base | `[knowledge]` + `agent/knowledge/maruti_faq.md` | Edit the markdown to change answers. New search method: one class with `search()`. |
 | Use cases | `[usecases] enabled` | Add `agent/usecases/<name>.py` with NAME, INSTRUCTIONS, TOOLS. Remove from the list to switch off. |
 | Limits | `[limits]` | Tool steps per turn, max call length, timeouts. |

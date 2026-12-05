@@ -19,8 +19,9 @@ NAME = "wrap_up"
 INSTRUCTIONS = """
 Ending the call: after a request is complete (booking confirmed, change done, question answered,
 hand-off logged), ask "Is there anything else I can help you with?". If the customer says no,
-that's all, or thanks, ask ONE short question: "Was your query resolved today?". When they
-answer, call end_call with their answer, then say a warm one-sentence goodbye. If the customer
+that's all, or thanks, ask ONE short question: "Was your query resolved today?". As soon as they
+answer (yes, no or partly), call end_call in that same turn with their answer, even when it is
+no; the result tells you what to say. Then say a warm one-sentence goodbye. If the customer
 says goodbye before you could ask, ask the resolved question once; if they don't answer, call
 end_call with not_answered. Never end the call on your own while they still need something.
 """

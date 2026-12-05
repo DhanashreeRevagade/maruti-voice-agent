@@ -32,7 +32,8 @@ INSTRUCTIONS = """
 Change or cancel a booking: when a customer wants to reschedule, change details of, or cancel a
 booking they already made, call find_my_bookings with their mobile number and name (reuse them if
 already known in this call; never ask for a booking ID). Describe the bookings found by type, car,
-place, day and time, never by reference. Then call prepare_booking_change with the booking number
+place, day and time, never by reference. If the caller already said what to change, call
+prepare_booking_change in the same turn as find_my_bookings. Otherwise call prepare_booking_change with the booking number
 and what changes (for a new date or time, check it is free first if the customer has not chosen
 one), read back the change in one sentence, ask "Shall I go ahead?", and call
 confirm_booking_change only after a clear yes. A customer can only change their OWN bookings: if
@@ -130,7 +131,10 @@ async def find_my_bookings(context: RunContext[CallState], mobile_number: str, c
     await R.emit(s, {"card": "centres", "status": R.SUCCESS, "source": R.SRC_BOOKING,
                      "title": "Your bookings", "items": [describe(b) for b in mine]})
     return R.text("FOUND", R.SUCCESS, "Active bookings for this caller (say them without numbers or references): "
-                  + "; ".join(items) + ". If there is more than one, ask which one they mean.")
+                  + "; ".join(items) + ". If there is more than one and it is unclear which, ask which one. If it is clear "
+                  "which booking and the caller already said what to do (cancel, or the new day / time / car), call "
+                  "prepare_booking_change NOW in this same turn; do not ask 'Shall I cancel it?' or 'Do you want to "
+                  "change it?' yourself, the read-back does that.")
 
 
 @function_tool

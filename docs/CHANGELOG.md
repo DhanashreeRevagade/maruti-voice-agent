@@ -4,6 +4,22 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 5 Dec 2026, late night - change or cancel bookings, graceful ending, smoother English voice
+
+- **Change or cancel a booking.** Callers can move a booking to another day, time or centre, change
+  the car or the problem description, or cancel it. Found by their own mobile number and name; read
+  back once; applied only after a yes. Old rows are marked Cancelled or Rescheduled, never deleted.
+  Requests to change someone else's booking are refused in code.
+- **Graceful ending.** After a request: "anything else?", then "was your query resolved today?".
+  The answer is saved with the call (new "Issue resolved" and "Ended by" columns), then Riya says
+  goodbye and ends the call herself instead of leaving it hanging.
+- **English voice.** English replies now use Bulbul v4 Flash (simran_en_customer): first audio in
+  0.76 s instead of 1.7 s and every key word heard back correctly. Hindi and Marathi unchanged.
+  Samples of all voices tested: `/voices/` on the live site.
+- **Sheet script updated** (`docs/sheets_apps_script.js`): status columns and find / cancel /
+  reschedule / update actions. Must be re-deployed in the sheet for changes to work.
+- Tests: 9 new unit tests (46 total), 7 new eval cases (100 total, 37 gating).
+
 ## 5 Dec 2026, night - car facts re-verified on official sites, all models, starting prices
 
 Every car fact was re-checked against Maruti's own pages only (marutisuzuki.com, nexaexperience.com,

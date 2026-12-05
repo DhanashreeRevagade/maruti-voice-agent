@@ -19,6 +19,7 @@ book is real.
 | **Buy a new car** | Model, city, name and mobile, then a showroom visit slot or a sales callback. |
 | **Test drive** | Any of the 17 current models, in 16 cities. She checks real free slots, reads the details back once and books only after you say yes. |
 | **Service booking** | Free service, paid service or repair. A described fault means repair / inspection. The registration number is optional and validated. |
+| **Change or cancel a booking** | Found by your own mobile number and name (no reference needed). Move it to another day, time or centre, change the car or problem, or cancel it, after one read-back and your yes. The old row is kept and marked Cancelled or Rescheduled. Someone else's booking can't be changed. |
 | **Car problems** | Safe self-checks for 5 common issues (won't start, AC, mileage, Bluetooth, overheating). Safety issues (brakes, smoke, airbags, steering) get no DIY advice and go straight to a human callback with the roadside number. |
 | **Questions** | Answered only from a knowledge base built from Maruti's official websites, with source and date on every entry. If the answer isn't there, she says so. |
 | **Human hand-off** | On request, when the caller is upset, or for anything outside these use cases. |
@@ -28,6 +29,7 @@ Behaviour rules that matter on a voice call:
 - **She never asks twice.** Name, mobile, car and city are remembered for the whole call.
 - **One short confirmation.** Details are read back once. After booking she says it is confirmed and the details are sent by SMS. The SMS is simulated, shown on screen and logged.
 - **Prices:** only the official starting ex-showroom price, with the date it was checked. She always adds that the on-road price depends on city and variant, and offers the nearest dealer. Never on-road prices, offers, discounts or EMIs.
+- **A proper ending.** When the request is done she asks if there is anything else, then whether your query was resolved, logs that answer with the call, says goodbye and ends the call.
 - **What she says matches what you see.** The side panel shows only what the booking and knowledge tools returned: centres, free times, the booking summary and the confirmation.
 
 ## How it works
@@ -35,8 +37,8 @@ Behaviour rules that matter on a voice call:
 ```
 Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
                                             |- Ear:   Sarvam Saaras v4, codemix       -> fallback Deepgram Nova-3
-                                            |- Brain: Sarvam 105B + 12 tools          -> fallback Gemini Flash-Lite
-                                            |- Voice: Sarvam Bulbul v3 (language set per turn) -> fallback Gemini TTS
+                                            |- Brain: Sarvam 105B + 16 tools          -> fallback Gemini Flash-Lite
+                                            |- Voice: Sarvam Bulbul, per language: English v4 Flash, Hindi/Marathi v3 -> fallback Gemini TTS
                                             |- Knowledge base (markdown, keyword search)
                                             '- Store (Google Sheet through an Apps Script web app)
 ```
@@ -50,17 +52,18 @@ Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
 
 | Data | Where | Notes |
 |---|---|---|
-| **Bookings** | Google Sheet, tab **Bookings** | Columns: Booked at, Booking ID, Type, Date, Time, Name, Phone, Car model, City / Workshop, Details, Call ID. |
+| **Bookings** | Google Sheet, tab **Bookings** | Columns: Booked at, Booking ID, Type, Date, Time, Name, Phone, Car model, City / Workshop, Details, Call ID, Status (Booked, Updated, Cancelled, Rescheduled to ...), Updated at, Change note. Rows are never deleted. |
 | **Human callback requests** | Same sheet, tab **Human handoffs** | Requested at, Call ID, Reason, Name, Phone, Priority. |
-| **Call transcripts** | Same sheet, tab **Call transcripts** | Ended at, Call ID, Duration, Models used, Turns, and the full transcript as JSON: every turn, tool call and result, per-turn latency and flagged replies. Phone numbers are masked to the last 2 digits. |
+| **Call transcripts** | Same sheet, tab **Call transcripts** | Ended at, Call ID, Duration, Models used, Turns, the full transcript as JSON, Issue resolved (yes / no / partly / not_answered / not_asked) and Ended by (agent, caller or time limit). The transcript JSON has every turn, tool call and result, per-turn latency and flagged replies. Phone numbers are masked to the last 2 digits. |
 | **Knowledge base** | [`agent/knowledge/maruti_faq.md`](agent/knowledge/maruti_faq.md) | 61 entries, each with a source URL, verified date, type and status. Entries older than a year are ignored automatically. |
 | **Cities, centres, time slots, models** | [`agent/usecases/slots.py`](agent/usecases/slots.py) | Simulated demo data: 16 cities, slots every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday. |
-| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 93 main cases (33 gate every deploy) and a 50-case use-case catalogue. |
+| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 100 main cases (37 gate every deploy) and a 50-case use-case catalogue. |
 | **Test results** | GitHub Actions run logs and artifacts; summary in [docs/RESULTS.md](docs/RESULTS.md) | Each eval run prints a scorecard and uploads `evals/results/`. |
+| **English voice samples** | [`/voices/`](https://maruti-voice-agent-web.vercel.app/voices/) on the live site | The voice comparison: each candidate voice, time to first audio and clarity. |
 | **Agent logs** | LiveKit Cloud dashboard (Agents) | Server logs for each call. |
 | **Local development** | `data/store.json` (git-ignored) | Used instead of the sheet when `backend = "json"` in `config.toml`. |
 
-**How the sheet is connected.** The sheet holds a small Apps Script, [`docs/sheets_apps_script.js`](docs/sheets_apps_script.js), deployed as a web app. The agent posts bookings, hand-offs and transcripts to that web app with a shared secret word. It also reads taken slots and booking status from it. The web app URL and the secret word are stored only as deployment secrets (`SHEETS_WEBAPP_URL`, `SHEETS_SECRET`), never in this repository. No Google service account is used.
+**How the sheet is connected.** The sheet holds a small Apps Script, [`docs/sheets_apps_script.js`](docs/sheets_apps_script.js), deployed as a web app. The agent posts bookings, hand-offs and transcripts to that web app with a shared secret word. It also reads taken slots, booking status and a caller's own bookings from it, and marks bookings cancelled or rescheduled. The web app URL and the secret word are stored only as deployment secrets (`SHEETS_WEBAPP_URL`, `SHEETS_SECRET`), never in this repository. No Google service account is used.
 
 **Who can see it.** Only the sheet owner, plus anyone they share it with. The Bookings and Human handoffs tabs contain the phone numbers callers gave, so share the sheet view-only with specific people. To show it more widely, share a copy with the Phone column removed.
 

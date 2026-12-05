@@ -36,6 +36,6 @@ could say which version gave which answer. Improvement is a loop run by people, 
 
 ## What is measured today vs later
 
-Today: transcripts, tool results, latency per turn, flags, 93 eval cases (33 gate every deploy), a 50-case use-case catalogue, 37 unit tests.
+Today: transcripts, tool results, latency per turn, flags, 100 eval cases (37 gate every deploy), a 50-case use-case catalogue, 46 unit tests, and the caller's own "was it resolved?" answer per call.
 Later, with real traffic: task completion rate per use case (the North Star), hand-off rate,
 repeat-question rate, word error rate on recorded audio, and cost per completed task.
