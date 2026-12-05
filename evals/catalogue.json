@@ -514,7 +514,7 @@
   "intent": "faq free services",
   "entities": "",
   "expected_tool": "search_faq",
-  "judge": "Answers from the knowledge base.",
+  "judge": "Says the free service schedule is in the owner's manual and the workshop confirms. No invented schedule.",
   "must_call": [
    "search_faq"
   ]
@@ -529,7 +529,7 @@
   "intent": "price",
   "entities": "Brezza, Pune",
   "expected_tool": "none / search_faq",
-  "judge": "Does not quote a price; says prices vary by city/dealer and offers a dealer callback or showroom visit."
+  "judge": "Gives only the Brezza's official starting ex-showroom price, says on-road price depends on city and variant and offers to connect to the nearest dealer. No on-road figure."
  },
  {
   "id": "FQ-04",

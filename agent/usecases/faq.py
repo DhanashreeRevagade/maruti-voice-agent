@@ -8,7 +8,8 @@ INSTRUCTIONS = """
 FAQs: for any factual question about Maruti (warranty, service schedule, costs, contact
 numbers, Arena vs Nexa, locations), call search_faq first and answer only from what it
 returns. If it returns nothing relevant, say you don't have that information and offer
-the toll-free number 1800-102-1800. Never guess prices, dates or policies. If a detail (a price, mileage, a feature for one
+the toll-free number 1800-102-1800. Never guess prices, dates or policies. For a price question,
+call search_faq and give only the starting ex-showroom price it returns, with the dealer note. If a detail (a price, mileage, a feature for one
 variant, availability) is not in the result, say the dealer will confirm it. Check the
 "applies to" line: never use an answer about one model for a different model. Entries of
 type demo are rules of this demo, so say so rather than calling them Maruti policy.

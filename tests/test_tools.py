@@ -27,14 +27,26 @@ def call(tool, *a, **kw):
 
 def test_kb_hits_and_misses():
     assert "3 years" in KB.search("what is the warranty")[0].answer
-    assert any("1,000 km" in e.answer for e in KB.search("when is free service"))
+    assert any("owner's manual" in e.answer for e in KB.search("when is free service"))
     assert KB.search("who won the cricket match") == []
 
 
 def test_price_questions_go_to_dealer_entry():
     hits = KB.search("What is the on-road price of a Grand Vitara in Chennai?")
-    assert len(hits) == 1 and "dealer" in hits[0].answer
-    assert any("2,500" in e.answer for e in KB.search("how much does a paid service cost"))
+    assert "10,76,500" in hits[0].answer and "dealer" in hits[-1].answer
+    offers = KB.search("Brezza festive discount offer")
+    assert len(offers) == 1 and "dealer" in offers[0].answer
+    assert "does not list a price" in KB.search("price of the Baleno")[0].answer
+    assert "estimate" in KB.search("how much does a paid service cost")[0].answer
+
+
+def test_every_current_model_has_facts_and_a_price_entry():
+    for m in slots.TEST_DRIVE_MODELS:
+        qs = [e.question for e in KB.entries]
+        assert f"Tell me about the {m}" in qs, m
+        assert f"What is the starting price of the {m}?" in qs, m
+        assert slots.norm_model(m) == m
+    assert all(e.meta.get("type") != "third-party" for e in KB.entries)
 
 
 def test_safety_detection():

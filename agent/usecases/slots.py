@@ -36,9 +36,13 @@ CITIES = list(CENTRES)
 # Every 30 minutes, 9:30 AM to 5:30 PM, Monday to Saturday
 TIMES = [f"{h:02d}:{m:02d}" for h in range(9, 18) for m in (0, 30) if "09:30" <= f"{h:02d}:{m:02d}" <= "17:30"]
 DAYS_AHEAD = 7
+# Current passenger line-up on marutisuzuki.com (Arena) and nexaexperience.com (NEXA), checked 5 Dec 2026
 TEST_DRIVE_MODELS = [
-    "Alto K10", "Wagon R", "Swift", "Dzire", "Brezza", "Ertiga", "Baleno", "Fronx", "Grand Vitara",
+    "S-Presso", "Alto K10", "Celerio", "Wagon R", "Eeco", "Swift", "Dzire", "Brezza", "Ertiga", "Victoris",
+    "Baleno", "Fronx", "Grand Vitara", "XL6", "Jimny", "Invicto", "e VITARA",
 ]
+MODEL_ALIASES = {"swiftdzire": "Dzire", "altok10": "Alto K10", "alto": "Alto K10", "evitara": "e VITARA",
+                 "vitara": "Grand Vitara", "grandvitara": "Grand Vitara", "spresso": "S-Presso"}
 SERVICE_TYPES = ["free service", "paid periodic service", "repair / inspection"]
 
 
@@ -81,7 +85,8 @@ def location_key(city: str, centre: str) -> str:
 
 def norm_model(model: str) -> str | None:
     m = re.sub(r"[^a-z0-9]", "", model.lower())
-    return next((x for x in TEST_DRIVE_MODELS if re.sub(r"[^a-z0-9]", "", x.lower()) == m), None)
+    return next((x for x in TEST_DRIVE_MODELS if re.sub(r"[^a-z0-9]", "", x.lower()) == m),
+                MODEL_ALIASES.get(m))
 
 
 def norm_date(value: str) -> date | None:

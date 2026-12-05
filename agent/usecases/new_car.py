@@ -2,7 +2,7 @@
 
 Efficient by design: only 4 things are required (model, city, name, mobile) plus how they want
 to continue (showroom visit at a slot, or a sales callback). Fuel, transmission, budget, finance
-and exchange are optional and captured only if the caller mentions them. Prices are never quoted.
+and exchange are optional and captured only if the caller mentions them. Only the official starting ex-showroom price is quoted, never on-road prices or offers.
 Same rules as other bookings: read-back, yes, idempotent confirm. Bookings are SIMULATED.
 """
 
@@ -18,8 +18,8 @@ INSTRUCTIONS = """
 New car purchase: be quick. Required: car model, city, name, mobile, and whether they want a
 showroom visit (pick a slot with check_new_car_visit_slots) or a sales callback. Ask only for
 what is missing, two items at a time. Fuel, transmission, budget, finance and exchange are
-optional: note them only if the caller mentions them. Use search_faq for model facts; never
-quote prices or offers. Then prepare_new_car_booking, read back, confirm_booking after a yes.
+optional: note them only if the caller mentions them. Use search_faq for model facts and the
+official starting ex-showroom price only; never quote on-road prices or offers. Then prepare_new_car_booking, read back, confirm_booking after a yes.
 A sales callback has no time slot: never check slots for it, the sales team calls within one
 working day. Explain it simply: "a person from the showroom will call you". Leave optional
 fields empty rather than writing null.

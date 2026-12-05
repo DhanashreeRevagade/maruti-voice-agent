@@ -27,19 +27,19 @@ Source: https://www.marutisuzuki.com/arena/service/warranty (fetched 5 Dec 2026)
 Meta: category=warranty; models=all; type=official; verified=2026-12-05; status=approved
 
 ## How many free services do I get, and when?
-Three free services: the first at 1,000 km or 1 month, the second at 5,000 km or 6 months, the third at 10,000 km or 12 months, whichever comes first. Labour is free on these; parts and consumables that are replaced, like engine oil, are charged.
-Source: Maruti owner's service schedule, summarised by spinny.com
-Meta: category=service; models=all; type=third-party; verified=2026-12-05; status=approved
+Maruti's official service pages do not publish a free service schedule; it is printed in your owner's manual and service booklet. The workshop will confirm which free service is due for your car.
+Source: https://www.marutisuzuki.com/arena/service (fetched 5 Dec 2026: "the schedule ... will be listed in your owner's manual")
+Meta: category=service; models=all; type=official; verified=2026-12-05; status=approved
 
 ## How often should I service my car after the free services?
-Every 10,000 km or 12 months, whichever comes first.
-Source: Maruti owner's service schedule, summarised by spinny.com
-Meta: category=service; models=all; type=third-party; verified=2026-12-05; status=approved
+Follow the periodic maintenance schedule in your owner's manual; Maruti's website does not publish one interval for all cars. The workshop can tell you when your next service is due.
+Source: https://www.marutisuzuki.com/arena/service (fetched 5 Dec 2026)
+Meta: category=service; models=all; type=official; verified=2026-12-05; status=approved
 
 ## How much does a paid service cost?
-It depends on the model and what is replaced. As a rough guide, a periodic service on popular models like Swift, Baleno, Brezza or Ertiga is usually between about Rs 2,500 and Rs 7,500. The workshop gives the exact estimate before work starts.
-Source: spinny.com service cost guide (averages, vary by city)
-Meta: category=service; models=all; type=third-party; verified=2026-12-05; status=approved
+Maruti does not publish paid service prices; they depend on the model and the parts replaced. The workshop gives an estimate before starting work.
+Source: https://www.marutisuzuki.com/arena/service (fetched 5 Dec 2026, no prices published)
+Meta: category=service; models=all; type=official; verified=2026-12-05; status=approved
 
 ## What is the customer care number?
 Maruti Suzuki's toll-free customer care number is 1800-102-1800. You can also email contact@maruti.co.in.
@@ -47,12 +47,12 @@ Source: https://www.marutisuzuki.com/arena/service/warranty (fetched 5 Dec 2026)
 Meta: category=contact; models=all; type=official; verified=2026-12-05; status=approved
 
 ## What is the difference between Arena and Nexa?
-They are Maruti Suzuki's two showroom networks. Arena sells models like Alto K10, S-Presso, Celerio, Wagon R, Swift, Dzire, Brezza, Ertiga and Eeco. Nexa is the premium network and sells models like Baleno, Fronx, Ignis, Ciaz, XL6, Grand Vitara, Jimny and Invicto. Servicing is available at any authorised Maruti workshop.
-Source: marutisuzuki.com and nexaexperience.com (model line-up changes over time)
+They are Maruti Suzuki's two showroom networks. Arena currently lists S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga and Victoris. Nexa, the premium network, lists Baleno, Fronx, Grand Vitara, XL6, Jimny, Invicto and e VITARA. Servicing is available at any authorised Maruti workshop.
+Source: https://www.marutisuzuki.com/arena and the nexaexperience.com model menu (fetched 5 Dec 2026)
 Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved
 
 ## Which cars can I test drive?
-In this demo you can book a test drive for Alto K10, Wagon R, Swift, Dzire, Brezza, Ertiga, Baleno, Fronx and Grand Vitara.
+In this demo you can book a test drive for any current Maruti passenger model: S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga and Victoris (Arena), and Baleno, Fronx, Grand Vitara, XL6, Jimny, Invicto and e VITARA (NEXA).
 Source: demo configuration
 Meta: category=booking; models=all; type=demo; verified=2026-12-05; status=approved
 
@@ -67,23 +67,23 @@ Source: standard dealership practice (demo)
 Meta: category=booking; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## How long does a regular service take?
-A regular periodic service usually takes about 4 to 6 hours, so most cars are ready the same day. Repairs can take longer; the workshop confirms the time when you drop the car.
-Source: demo estimate
+It depends on the car and the work needed, and Maruti does not publish a standard time. The workshop confirms the time when you drop the car.
+Source: no official figure published (checked 5 Dec 2026)
 Meta: category=service; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Is there pick-up and drop for service?
-Many authorised workshops offer pick-up and drop for a small fee, depending on the city. Ask for it when the workshop calls to confirm your booking.
-Source: demo, varies by dealer
+It depends on the dealer and city; Maruti does not publish one policy. Ask the workshop when it confirms your booking.
+Source: no official policy published (checked 5 Dec 2026)
 Meta: category=service; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Does Maruti offer roadside assistance?
-Yes. For breakdowns, call the toll-free number 1800-102-1800 for roadside help.
-Source: https://www.marutisuzuki.com/arena/service/warranty (fetched 5 Dec 2026)
+Maruti's website has a Roadside Assistance service. For help, call Maruti customer care toll-free on 1800-102-1800 and ask for roadside assistance.
+Source: https://www.marutisuzuki.com/arena/service/warranty (fetched 5 Dec 2026, links to Roadside Assistance and lists 1800-102-1800 as customer care)
 Meta: category=roadside; models=all; type=official; verified=2026-12-05; status=approved
 
 ## What payment methods are accepted at the workshop?
-Workshops generally accept cash, cards and UPI. Confirm with your workshop.
-Source: demo, varies by dealer
+This depends on the dealer, so please confirm with your workshop.
+Source: no official policy published (checked 5 Dec 2026)
 Meta: category=service; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Can I cancel or reschedule my booking?
@@ -127,8 +127,8 @@ Source: https://www.marutisuzuki.com/corporate/media/press-releases/2024/july/ma
 Meta: category=warranty; models=all; type=official; verified=2026-12-05; status=approved
 
 ## Will the dealer confirm prices and availability?
-Prices, offers, waiting periods and colour availability change by city, dealer and date, so the assistant does not quote them. The dealer or the Maruti Suzuki website gives the current figure.
-Source: policy of this demo
+The assistant can only give the official starting ex-showroom price of a model. The on-road price depends on the city, variant, taxes, registration and insurance, and offers, discounts, EMIs and waiting periods change by dealer and date, so the nearest dealer confirms them.
+Source: policy of this demo; prices "prevailing at the time of invoice" apply (marutisuzuki.com)
 Meta: category=pricing; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Tell me about the Swift
@@ -137,7 +137,7 @@ Source: https://www.marutisuzuki.com/arena/swift (fetched 5 Dec 2026)
 Meta: category=model; models=Swift; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Dzire
-The Dzire has a 1.2 litre Z-Series petrol engine with 5-speed manual or Auto Gear Shift, and CNG in VXI and ZXI. Claimed mileage is 24.79 km per litre for manual, 25.71 for AGS and 33.73 km per kg for CNG. Fuel tank is 37 litres and boot space is 382 litres. Maruti states 6 airbags in all variants and a 5-star Global NCAP rating, with ESP, ABS with EBD and Hill Hold Assist.
+The Dzire has a 1.2 litre Z-Series petrol engine with 5-speed manual or Auto Gear Shift, and S-CNG in VXI and ZXI. Claimed mileage is 24.79 km per litre for manual, 25.71 for AGS and 33.73 km per kg for CNG. Fuel tank is 37 litres and boot space is 382 litres. Maruti states 6 airbags in all variants and a 5-star Global NCAP rating, with ESP, Hill Hold Assist, ABS with EBD, tyre pressure monitoring and ISOFIX.
 Source: https://www.marutisuzuki.com/arena/dzire (fetched 5 Dec 2026)
 Meta: category=model; models=Dzire; type=official; verified=2026-12-05; status=approved
 
@@ -147,13 +147,13 @@ Source: https://www.marutisuzuki.com/arena/brezza (fetched 5 Dec 2026)
 Meta: category=model; models=Brezza; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Ertiga
-The Ertiga is a 7-seater with a 1.5 litre petrol engine, 5-speed manual or 6-speed automatic with paddle shifters, and factory CNG in VXI and ZXI. Claimed mileage is about 20.51 km per litre petrol and 26.11 km per kg CNG. Fuel tank is 45 litres. Boot space is 209 litres, and 803 litres with the third row folded. It has 6 airbags as standard, ABS with EBD, Hill Hold Assist and TPMS. Features vary by variant.
+The Ertiga is a 7-seater with a 1.5 litre K15C petrol engine (with Smart Hybrid), 5-speed manual or 6-speed automatic with paddle shifters, and factory CNG in VXI and ZXI. Claimed mileage is about 20.51 km per litre petrol and 26.11 km per kg CNG. Fuel tank is 45 litres. Boot space is 209 litres, and 803 litres with the third row folded. It has 6 airbags as standard, ABS with EBD, Hill Hold Assist and TPMS. Features vary by variant.
 Source: https://www.marutisuzuki.com/arena/ertiga (fetched 5 Dec 2026)
 Meta: category=model; models=Ertiga; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Wagon R
-The Wagon R is a 5-seater with a 1.0 litre or 1.2 litre petrol engine, 5-speed manual or Auto Gear Shift, and S-CNG. Claimed mileage is 23.56 km per litre for 1.2 manual, 24.43 for AGS and about 33.47 km per kg for CNG. Fuel tank is 32 litres petrol. Which variants have which engine and airbags should be confirmed with the dealer.
-Source: https://www.marutisuzuki.com/arena/wagon-r (fetched 5 Dec 2026); page figures for airbags and boot space are inconsistent so they are left out
+The Wagon R is a 5-seater with a 1.0 litre or 1.2 litre petrol engine, 5-speed manual or Auto Gear Shift, and S-CNG with the 1.0 litre engine. Claimed mileage is 23.56 km per litre for 1.2 manual, 24.43 for 1.2 AGS and about 33.47 km per kg for CNG. Fuel tank is 32 litres for petrol. The page gives conflicting airbag and boot space figures, so the dealer will confirm them for your variant.
+Source: https://www.marutisuzuki.com/arena/wagon-r (fetched 5 Dec 2026)
 Meta: category=model; models=Wagon R; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Alto K10
@@ -162,8 +162,8 @@ Source: https://www.marutisuzuki.com/arena/alto-k10 (fetched 5 Dec 2026)
 Meta: category=model; models=Alto K10; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Baleno
-The Baleno has a 1.2 litre petrol engine with manual, AMT or AGS options, and an S-CNG variant. The page does not list mileage figures, so the dealer will confirm mileage. It offers 6 airbags, ABS with EBD, ESP and Hill Hold Assist. Fuel tank and boot space are not listed on the page.
-Source: https://www.nexaexperience.com/baleno (fetched 5 Dec 2026); variant details not stated on the page
+The Baleno has Maruti's Z-Series petrol engine with manual or automatic (AMT) options, and S-CNG in Delta and Zeta with manual or AGS. It lists 6 airbags, ESP with Hill Hold Assist, and ADAS features such as automatic emergency braking, lane keep assist, adaptive cruise control and high beam assist. The page does not say which of these are on every variant, and does not list engine size, mileage, fuel tank or boot space, so the dealer will confirm them.
+Source: https://www.nexaexperience.com/baleno (fetched 5 Dec 2026)
 Meta: category=model; models=Baleno; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Fronx
@@ -172,16 +172,146 @@ Source: https://www.nexaexperience.com/fronx (fetched 5 Dec 2026)
 Meta: category=model; models=Fronx; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Grand Vitara
-The Grand Vitara is a 5-seater SUV available as Strong Hybrid, Smart Hybrid petrol, and CNG, with an ALLGRIP SELECT 4x4 option in Alpha variants. Claimed mileage is up to 27.97 km per litre for Strong Hybrid, 19.38 to 21.11 for Smart Hybrid, and 26.6 km per kg for CNG. Boot space is 265 to 373 litres and ground clearance is 210 mm. It has 6 airbags as standard, Hill Hold and Hill Descent Control, TPMS and a 360 degree camera. 10 colour options.
+The Grand Vitara comes as a Strong Hybrid (Delta+ to Alpha+ (O)) and a petrol with Smart Hybrid technology (Sigma to Alpha (O)), with an ALLGRIP SELECT 4x4 option in Alpha and Alpha (O). It has 6 airbags as standard, Hill Hold and Hill Descent Control, tyre pressure monitoring, a 360 degree camera and an electronic parking brake. The page does not list mileage, boot space, ground clearance or colours, so the dealer will confirm them.
 Source: https://www.nexaexperience.com/grand-vitara (fetched 5 Dec 2026)
 Meta: category=model; models=Grand Vitara; type=official; verified=2026-12-05; status=approved
 
 ## Which Maruti cars have CNG?
-Maruti lists factory-fitted S-CNG on the Alto K10, Wagon R, Swift, Dzire, Brezza, Ertiga, Baleno, Fronx and Grand Vitara. The exact CNG variants differ by model, so the dealer will confirm.
+Maruti lists factory-fitted S-CNG on the S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga, Victoris, Baleno, Fronx and XL6. The Grand Vitara, Jimny and Invicto pages do not list CNG, and the e VITARA is electric. The exact CNG variants differ by model, so the dealer will confirm.
 Source: model pages on marutisuzuki.com and nexaexperience.com (fetched 5 Dec 2026)
 Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved
 
 ## Do Maruti cars have 6 airbags?
-Maruti states 6 airbags as standard across all variants on the Swift, Dzire, Brezza, Ertiga, Alto K10 and Grand Vitara. For other models the website does not clearly say it is standard on every variant, so the dealer will confirm the variant.
+Maruti states 6 airbags as standard on the Alto K10, Celerio, Eeco (passenger variants), Swift, Dzire, Brezza, Ertiga, Victoris, Grand Vitara, XL6 and Jimny. The e VITARA has 6 airbags plus a driver knee airbag. The Wagon R, Baleno and Invicto pages do not clearly say 6 airbags on every variant, and the S-Presso page lists dual airbags, so the dealer will confirm the variant.
 Source: model pages on marutisuzuki.com and nexaexperience.com (fetched 5 Dec 2026)
+Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Alto K10?
+The Alto K10 starts from Rs 3,69,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/alto-k10 (fetched 5 Dec 2026)
+Meta: category=price; models=Alto K10; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Wagon R?
+The Wagon R starts from Rs 4,98,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/wagon-r (fetched 5 Dec 2026)
+Meta: category=price; models=Wagon R; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Swift?
+The Swift starts from Rs 5,83,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/swift (fetched 5 Dec 2026)
+Meta: category=price; models=Swift; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Dzire?
+The Dzire starts from Rs 6,33,600 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/dzire (fetched 5 Dec 2026)
+Meta: category=price; models=Dzire; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Brezza?
+The Brezza starts from Rs 7,54,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. Maruti labels this an introductory price, terms apply. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/brezza (fetched 5 Dec 2026)
+Meta: category=price; models=Brezza; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Ertiga?
+The Ertiga starts from Rs 8,95,000 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/ertiga (fetched 5 Dec 2026)
+Meta: category=price; models=Ertiga; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Fronx?
+The Fronx starts from Rs 6,94,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. The page shows a range of about Rs 6.95 lakh to Rs 12.08 lakh ex-showroom. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.nexaexperience.com/fronx (fetched 5 Dec 2026)
+Meta: category=price; models=Fronx; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Grand Vitara?
+The Grand Vitara starts from Rs 10,76,500 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.nexaexperience.com/grand-vitara (fetched 5 Dec 2026)
+Meta: category=price; models=Grand Vitara; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Baleno?
+Maruti's official Baleno page does not list a price, so the assistant cannot give one. The nearest NEXA dealer will share the current price.
+Source: https://www.nexaexperience.com/baleno (fetched 5 Dec 2026, no price listed)
+Meta: category=price; models=Baleno; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the S-Presso
+The S-Presso has a 998 cc K10C petrol engine with 5-speed manual or Auto Gear Shift, and S-CNG variants. Claimed mileage is about 25.30 km per litre petrol and 32.73 km per kg CNG. Fuel tank is 27 litres and boot space about 239 litres. The page lists dual airbags, ABS with EBD, ESP, Hill Hold Assist and reverse parking sensors; it does not say 6 airbags.
+Source: https://www.marutisuzuki.com/arena/s-presso (fetched 5 Dec 2026)
+Meta: category=model; models=S-Presso; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the Celerio
+The Celerio has a 998 cc 1.0 litre K10C petrol engine with 5-speed manual or Auto Gear Shift, and S-CNG. Claimed mileage is about 26.00 km per litre petrol and 34.43 km per kg CNG. Fuel tank is 32 litres petrol and boot space 292 litres. It has 6 airbags as standard across all variants, ABS with EBD, Hill Hold Assist and reverse parking sensors.
+Source: https://www.marutisuzuki.com/arena/celerio (fetched 5 Dec 2026)
+Meta: category=model; models=Celerio; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the Eeco
+The Eeco is a van with 5-seater and 6-seater options, a 1.2 litre K-Series petrol engine with a 5-speed manual (no automatic), and factory S-CNG. Claimed mileage is 19.71 km per litre petrol and 26.78 km per kg CNG. Maruti states 6 airbags as standard on passenger variants, plus ABS with EBD, ESP and reverse parking sensors. An ambulance shell version is also offered for conversion.
+Source: https://www.marutisuzuki.com/arena/eeco (fetched 5 Dec 2026)
+Meta: category=model; models=Eeco; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the Victoris
+The Victoris is an SUV sold through Arena with a 1.5 litre K15C Smart Hybrid petrol (5-speed manual or 6-speed automatic with paddle shifters), a Strong Hybrid with e-CVT, underbody S-CNG, and ALLGRIP SELECT all-wheel drive with the automatic. Claimed mileage is 21.18 km per litre petrol manual, 21.06 automatic, 19.07 ALLGRIP automatic, 28.65 Strong Hybrid and 27.02 km per kg CNG. It has 6 airbags as standard, Level 2 ADAS, a 360 degree camera and an electronic parking brake.
+Source: https://www.marutisuzuki.com/arena/victoris (fetched 5 Dec 2026)
+Meta: category=model; models=Victoris; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the XL6
+The XL6 is a 6-seater MPV with second-row captain seats, a 1.5 litre K-Series petrol engine with 5-speed manual or 6-speed automatic, and S-CNG in the Zeta variant. Claimed mileage is 20.97 km per litre manual, 20.27 automatic and 26.32 km per kg CNG. It has 6 airbags as standard, ESP, Hill Hold Assist and a 360 degree camera.
+Source: https://www.nexaexperience.com/xl6 (fetched 5 Dec 2026)
+Meta: category=model; models=XL6; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the Jimny
+The Jimny is an off-roader with a 1.5 litre K15B petrol engine, 5-speed manual or 4-speed automatic, and ALLGRIP PRO 4x4 with low-range gearing. Claimed mileage is 16.94 km per litre manual and 16.39 automatic. It has 6 airbags as standard across all variants, Hill Hold Assist, Hill Descent Control and a brake limited slip differential.
+Source: https://www.nexaexperience.com/jimny (fetched 5 Dec 2026)
+Meta: category=model; models=Jimny; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the Invicto
+The Invicto is a premium MPV with a 2.0 litre strong hybrid and e-CVT, offered as a 7-seater or 8-seater (Zeta+) and 7-seater (Alpha+). Claimed mileage is 23.24 km per litre. The page lists 6 airbags but does not say they are standard on every variant, plus a 360 degree camera, TPMS and Suzuki Connect with an e-Call button.
+Source: https://www.nexaexperience.com/invicto (fetched 5 Dec 2026)
+Meta: category=model; models=Invicto; type=official; verified=2026-12-05; status=approved
+
+## Tell me about the e VITARA
+The e VITARA is Maruti's electric SUV, sold through NEXA. The 61 kWh battery version has an ARAI certified range of 543 km, which varies with driving and road conditions. It can be charged on a regular AC outlet overnight or at DC fast chargers, and a portable charger is included. It has 6 airbags plus a driver knee airbag, Level 2 ADAS, ESP and a 5-star BNCAP rating. Charging times are not listed, so the dealer will confirm.
+Source: https://www.nexaexperience.com/e-vitara (fetched 5 Dec 2026)
+Meta: category=model; models=e VITARA; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the S-Presso?
+The S-Presso starts from Rs 3,49,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/s-presso (fetched 5 Dec 2026)
+Meta: category=price; models=S-Presso; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Celerio?
+The Celerio starts from Rs 4,69,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/celerio (fetched 5 Dec 2026)
+Meta: category=price; models=Celerio; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Eeco?
+The Eeco starts from Rs 5,30,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/eeco (fetched 5 Dec 2026)
+Meta: category=price; models=Eeco; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Victoris?
+The Victoris starts from Rs 10,59,900 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. Terms apply, as stated on the page. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.marutisuzuki.com/arena/victoris (fetched 5 Dec 2026)
+Meta: category=price; models=Victoris; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the XL6?
+The XL6 starts from Rs 11,67,300 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. The page shows a range of about Rs 11.67 lakh to Rs 14.73 lakh ex-showroom. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.nexaexperience.com/xl6 (fetched 5 Dec 2026)
+Meta: category=price; models=XL6; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Jimny?
+The Jimny starts from Rs 12,69,000 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. The page shows a range of about Rs 12.69 lakh to Rs 14.77 lakh ex-showroom. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.nexaexperience.com/jimny (fetched 5 Dec 2026)
+Meta: category=price; models=Jimny; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the Invicto?
+The Invicto starts from Rs 25,27,400 ex-showroom, as listed on Maruti's official website on 5 Dec 2026. The page shows a range of about Rs 25.27 lakh to Rs 29.05 lakh ex-showroom. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.nexaexperience.com/invicto (fetched 5 Dec 2026)
+Meta: category=price; models=Invicto; type=official; verified=2026-12-05; status=approved
+
+## What is the starting price of the e VITARA?
+The e VITARA starts from about Rs 16.19 lakh ex-showroom, as listed on Maruti's official website on 5 Dec 2026. The page shows a range of about Rs 16.19 lakh to Rs 20.21 lakh ex-showroom. This is the base variant's ex-showroom price; the on-road price depends on the city, variant, taxes, registration and insurance, and the nearest dealer confirms the exact price and any offers.
+Source: https://www.nexaexperience.com/e-vitara (fetched 5 Dec 2026)
+Meta: category=price; models=e VITARA; type=official; verified=2026-12-05; status=approved
+
+## Does Maruti sell commercial vehicles?
+Yes, through Maruti Suzuki Commercial. Its website currently shows the Super Carry mini truck and the Tour H1 from the Tour range. Prices are not listed there, so the commercial dealer will share them.
+Source: https://www.marutisuzukicommercial.com (fetched 5 Dec 2026)
 Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved

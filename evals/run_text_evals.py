@@ -34,6 +34,7 @@ from agent.usecases.slots import open_dates  # noqa: E402
 
 HERE = Path(__file__).parent
 MODEL_OVERRIDE = ""
+JUDGE_DOWN = False
 
 
 def fill(text: str) -> str:
@@ -165,10 +166,15 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         elif any(0x0900 <= ord(c) <= 0x097F for c in last_u):
             lang_ok = has_dev
     transcript = "\n".join(lines)
-    if judge_llm is None:  # --judge none: hard checks only; transcripts are printed for judging elsewhere
+    global JUDGE_DOWN
+    if judge_llm is None or JUDGE_DOWN:  # no judge: hard checks only, transcripts printed for review
         ok_j, why = True, ""
     else:
         ok_j, why = await judge(judge_llm, transcript, case["judge"])
+        if why.startswith("JUDGE_ERROR"):
+            # free judge quota gone: stop waiting on it, report hard checks only from here on
+            JUDGE_DOWN, ok_j, why = True, True, ""
+            print("Judge unavailable (free quota). Remaining cases: hard checks only.")
     if not ok_j:
         problems.append("judge: " + why.replace("\n", " ")[:200])
     category = ""
@@ -283,7 +289,7 @@ async def main() -> None:
         for c in cases:
             r = await run_case(c, args.llm, judge_llm, d)
             print(("PASS " if r["pass"] else "FAIL ") + r["id"], r["problems"] or "", r["turn_latency_s"])
-            if args.judge == "none":
+            if args.judge == "none" or JUDGE_DOWN:
                 print("CASEJSON " + json.dumps({"id": r["id"], "judge": c["judge"], "transcript": r["transcript"],
                                                 "problems": r["problems"]}, ensure_ascii=False))
             if not r["pass"]:

@@ -137,6 +137,16 @@ A second product review asked for the architecture itself, not the prompt, to st
   month), compliance with Indian telecom rules for business calling, and a recording consent line
   at the start of the call. Out of scope for a free-tier demo.
 
+## 21. Starting prices yes, on-road prices no; official sources only
+
+Her call: callers expect a ballpark, so Riya gives the official starting ex-showroom price
+(dated) and always adds that the on-road price depends on city and variant, then offers the
+nearest dealer. On-road prices, offers, discounts, EMIs and waiting periods change by city, dealer
+and date, so they are never quoted. Every car fact must come from Maruti's own websites; anything
+only found on third-party sites was removed rather than kept with a warning. In code: the knowledge
+base search returns a model's price entry only together with the "dealer confirms" entry, and
+offer or discount questions only get the dealer entry.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

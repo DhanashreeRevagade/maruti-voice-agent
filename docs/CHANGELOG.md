@@ -4,6 +4,27 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 5 Dec 2026, night - car facts re-verified on official sites, all models, starting prices
+
+Every car fact was re-checked against Maruti's own pages only (marutisuzuki.com, nexaexperience.com,
+marutisuzukicommercial.com) on 5 Dec 2026. What changed:
+- Removed (not on any official page): the free service schedule (1,000 km / 5,000 km / 10,000 km),
+  the 10,000 km service interval and the Rs 2,500 to 7,500 service cost (all from a third-party
+  site); Grand Vitara mileage, boot space, ground clearance, colours and CNG; Baleno "1.2 litre"
+  and ABS claim; demo guesses on service time, pick-up and payment methods. Riya now says the
+  workshop or owner's manual confirms these.
+- Corrected: Arena and NEXA line-ups (Victoris added; Ignis and Ciaz are no longer listed);
+  Baleno now lists its ADAS features; CNG and 6-airbag lists match each model page.
+- Added: all 17 current passenger models (S-Presso, Celerio, Eeco, Victoris, XL6, Jimny, Invicto,
+  e VITARA were missing) for facts and test drives, plus Maruti Suzuki Commercial (Super Carry, Tour H1).
+- Prices: Riya may give the official starting ex-showroom price per model, with the date checked,
+  and must add that the on-road price depends on city, variant, taxes and insurance, and offer the
+  nearest dealer. Never on-road prices, variant prices, offers, discounts, EMIs or waiting periods.
+  Baleno has no price on its official page, so Riya says the dealer will share it.
+- 7 new regression cases (prices in English and Hinglish, Baleno no-price, Victoris, e VITARA,
+  Jimny in Hindi, Invicto test drive) and 2 unit tests (every model has facts and a price entry;
+  no third-party entries).
+
 ## 5 Dec 2026, evening - 50-case interview catalogue and speech-to-text upgrade
 
 - New 50-case suite (`evals/catalogue.json`) built from the interview use-case catalogue: test drive,

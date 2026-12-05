@@ -114,12 +114,19 @@ class KeywordKB:
         q = set(_tokens(query))
         if not q:
             return []
-        # Price / offer questions are never answered from the KB (they depend on city, variant
-        # and date): point to the "dealer will confirm" entry, unless it is about service cost.
-        if q & {"price", "on-road", "onroad", "ex-showroom", "discount", "offer", "emi"} and not (
+        # Price questions: only the official starting ex-showroom price of the named model, always
+        # paired with the "dealer confirms on-road price and offers" entry. Offers, discounts and
+        # EMIs only ever get the dealer entry (they change by city, dealer and date).
+        if q & {"price", "on-road", "onroad", "ex-showroom", "discount", "offer", "emi", "cost", "lakh"} and not (
             q & {"service", "warranty", "plan", "maintenance"}
         ):
-            return [e for e in self.entries if e.question.startswith("Will the dealer confirm")][:1]
+            dealer = [e for e in self.entries if e.question.startswith("Will the dealer confirm")][:1]
+            flat = re.sub(r"[^a-z0-9]", "", query.lower())
+            priced = [e for e in self.entries if e.meta.get("category") == "price"
+                      and re.sub(r"[^a-z0-9]", "", e.meta.get("models", "").lower()) in flat]
+            priced.sort(key=lambda e: -len(e.meta.get("models", "")))  # "Grand Vitara" before "Vitara"
+            only_offers = q & {"discount", "offer", "emi"} and not q & {"price", "ex-showroom", "lakh"}
+            return dealer if only_offers or not priced else priced[:1] + dealer
         scored = []
         for e in self.entries:
             qt, at = set(_tokens(e.question)), set(_tokens(e.answer))
