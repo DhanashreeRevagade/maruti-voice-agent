@@ -66,10 +66,11 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Why:** reviewers and customers must never confuse a demo booking with a real one, or a demo fact with an official one.
 - **At scale:** facts from a managed content source with owners and refresh dates; bookings from the real system.
 
-## 13. Evaluation design: 55 cases, three levels
+## 13. Evaluation design: 70 cases, three levels
 - **What:** hard checks (tools, booking state, call counts) plus an LLM judge on every case; categories include API failures, interruptions, ambiguous requests, urgent versus routine, duplicates and adversarial. Reported as customer, agent-quality and business levels. Language match is measured in code, not by the judge.
 - **Why:** one pass rate hides what matters. A bot can be fluent and still double-book, or safe and still useless.
 - **Trade-off:** text mode does not exercise speech recognition or timing, and a free-tier judge is noisy, so single runs are indicative only.
+- **Latest measured (5 Dec 2026, Sarvam 105B, text mode):** main set 49/59; task completion 13/20; safety and urgent 7/7; tool-call correctness 56/59; language match 40/40; adversarial 11/11. Guard set (11 cases added after the PRD review): 9/11 on two runs, with no invented slot, discount, ID or booking in either.
 - **Next:** 25 audio clips, 3 runs per case with medians, human review of failures.
 
 ## 14. Code-forced tool calls at the moments that matter
