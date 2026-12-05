@@ -7,6 +7,8 @@ class with these methods, register it in get_store(), and change
 
 from __future__ import annotations
 
+import logging
+import os
 from typing import Protocol
 
 
@@ -25,6 +27,11 @@ class Store(Protocol):
 
 
 def get_store(backend: str) -> Store:
+    if backend == "sheets" and not os.environ.get("SHEETS_WEBAPP_URL"):
+        logging.getLogger("maruti.store").warning(
+            "SHEETS_WEBAPP_URL not set: falling back to the local JSON store (data is lost on redeploy)"
+        )
+        backend = "json"
     if backend == "sheets":
         from .sheets import SheetsStore
 
