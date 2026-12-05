@@ -41,7 +41,7 @@ def _deepgram_stt(o: dict) -> stt.STT:
 def _sarvam_llm(o: dict) -> llm.LLM:
     from livekit.plugins import sarvam
 
-    return sarvam.LLM(model=o.get("sarvam_llm_model", "sarvam-105b"), temperature=0.3)
+    return sarvam.LLM(model=o.get("sarvam_llm_model", "sarvam-105b-conversations"), temperature=0.3)
 
 
 def _gemini_llm(o: dict) -> llm.LLM:

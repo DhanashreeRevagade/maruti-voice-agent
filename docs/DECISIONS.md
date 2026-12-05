@@ -78,6 +78,12 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Trade-off:** keyword and phrase lists can misfire (a "yes" that means something else); a change word like "but" or "wait" cancels the force.
 - **At scale:** replace the lists with a small intent classifier trained on logged calls.
 
+## 15. Which Sarvam model for the brain: `sarvam-105b-conversations`
+- **What:** Sarvam offers `sarvam-105b` and `sarvam-105b-conversations`. Same 55 text cases, same prompt, no code guards for tools yet: `sarvam-105b` scored 40/55 with 80% hard-check (tool) correctness; `sarvam-105b-conversations` scored 46/55 with 96% tool correctness and 100% on safety and urgent cases. The conversations model is now the default in `config.toml`.
+- **Why:** tool calls are where a voice agent succeeds or fails, and the conversations variant is tuned for dialogue.
+- **Trade-off:** single runs on a free-tier judge are noisy (a few points either way), so this is a clear direction, not a precise number; repeat runs are planned.
+- **At scale:** re-run this comparison whenever Sarvam ships a new model; it is one line in the config.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

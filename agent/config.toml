@@ -14,7 +14,7 @@ tts = ["sarvam", "gemini"]            # text -> speech
 [models.options]
 sarvam_stt_model = "saaras:v3-realtime"
 sarvam_stt_mode = "codemix"           # keeps Hinglish as spoken
-sarvam_llm_model = "sarvam-105b"
+sarvam_llm_model = "sarvam-105b-conversations"
 sarvam_tts_model = "bulbul:v3"
 sarvam_tts_speaker = "priya"         # a "customer care" voice
 gemini_llm_model = "gemini-3.5-flash-lite"
