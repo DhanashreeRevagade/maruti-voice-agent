@@ -20,6 +20,9 @@ showroom visit (pick a slot with check_new_car_visit_slots) or a sales callback.
 what is missing, two items at a time. Fuel, transmission, budget, finance and exchange are
 optional: note them only if the caller mentions them. Use search_faq for model facts; never
 quote prices or offers. Then prepare_new_car_booking, read back, confirm_booking after a yes.
+A sales callback has no time slot: never check slots for it, the sales team calls within one
+working day. Explain it simply: "a person from the showroom will call you". Leave optional
+fields empty rather than writing null.
 """
 
 
@@ -59,7 +62,7 @@ async def prepare_new_car_booking(
     Args:
         car_model: e.g. Swift, Brezza, Grand Vitara
         city: Mumbai, Delhi, Bengaluru or Pune
-        customer_name: as said
+        customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
         mobile_number: 10 digits
         contact_mode: "showroom visit" or "callback"
         date: YYYY-MM-DD, required for a showroom visit
@@ -71,6 +74,8 @@ async def prepare_new_car_booking(
         finance: optional, e.g. "wants a loan" / "cash"
         exchange: optional, old car to exchange
     """
+    date, time, centre, fuel, transmission, budget, finance, exchange = (
+        slots.clean(x) for x in (date, time, centre, fuel, transmission, budget, finance, exchange))
     errs = []
     m = slots.norm_model(car_model) or errs.append(f"model must be one of {slots.TEST_DRIVE_MODELS}")
     c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")

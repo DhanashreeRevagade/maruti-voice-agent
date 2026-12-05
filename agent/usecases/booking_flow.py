@@ -81,7 +81,8 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
         return R.text("FULL", R.NO_RESULTS, f"No free slots at {ctr}, {c} on {d.isoformat()}. Offer another date or the other centre.")
     return R.text("SLOTS", R.SUCCESS, f"Free slots at {ctr}, {c} on {slots.pretty_date(d.isoformat())}: " + ", ".join(
         slots.pretty_time(t) for t in free
-    ) + ". Offer only these times.")
+    ) + f". Earliest: {slots.pretty_time(free[0])}. Offer only these times, at most 3 aloud; "
+        "if the customer wants the earliest or any slot, offer just the earliest.")
 
 
 async def prepare(state: CallState, record: dict) -> str:
@@ -108,6 +109,7 @@ async def prepare(state: CallState, record: dict) -> str:
             return R.text("SLOT_TAKEN", R.SLOT_UNAVAILABLE, f"That time is not free. Free times: {offer}.")
     state.pending = record
     state.pending_at_turn = state.user_turns
+    state.customer_name, state.customer_phone = record["name"], record["phone"]
     await R.emit(state, {"card": "summary", "status": "awaiting_confirmation", "source": "Please check these details",
                          "title": record.get("title", "Booking"), "fields": record.get("fields", [])})
     return R.text(

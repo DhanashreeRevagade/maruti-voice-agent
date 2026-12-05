@@ -47,7 +47,7 @@ async def prepare_test_drive(
         city: Mumbai, Delhi, Bengaluru or Pune
         date: YYYY-MM-DD
         time: HH:MM in 24h, e.g. 15:00
-        customer_name: as the customer said it
+        customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
         mobile_number: 10 digits
         centre: centre name from find_centres; empty = the city's first centre
     """

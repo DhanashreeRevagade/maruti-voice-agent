@@ -9,9 +9,11 @@ from .booking_flow import (
 
 NAME = "service"
 INSTRUCTIONS = """
-Service booking: collect car model, registration number, service type (free service, paid
-periodic service, or repair / inspection with a short description), city, date, time,
-name and mobile. Use find_centres to offer workshops, then check_service_slots before offering times, then prepare_service_booking,
+Service booking: collect car model, service type (free service, paid periodic service, or
+repair / inspection with a short description), city, date, time, name and mobile. Ask for the
+registration number once; if the customer does not have it handy, pass "unknown" and say they
+can give it at the workshop. If the customer just described a fault, it is a repair /
+inspection: do not ask the type again. Use find_centres to offer workshops, then check_service_slots before offering times, then prepare_service_booking,
 read back, and confirm_booking only after a clear yes.
 """
 
@@ -53,16 +55,21 @@ async def prepare_service_booking(
         city: Mumbai, Delhi, Bengaluru or Pune
         date: YYYY-MM-DD
         time: HH:MM in 24h
-        customer_name: as said
+        customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
         mobile_number: 10 digits
         problem_description: short note, required for repair / inspection
         centre: workshop name from find_centres; empty = the city's first centre
     """
     import re
 
+    problem_description = slots.clean(problem_description)
     errs = []
-    reg = re.sub(r"[^A-Z0-9]", "", registration_number.upper())
-    if not re.fullmatch(r"[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2}", reg):
+    reg_raw = slots.clean(registration_number)
+    reg = re.sub(r"[^A-Z0-9]", "", reg_raw.upper())
+    if reg_raw.lower() in {"", "unknown", "not known", "pata nahi"}:
+        reg = "UNKNOWN"
+    elif not re.fullmatch(r"[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2}", reg) or (
+            reg[:2].isalpha() and reg[:2] not in slots.STATE_CODES):
         errs.append("registration number looks invalid (e.g. MH 12 AB 1234)")
     st = service_type.strip().lower()
     st = next((x for x in slots.SERVICE_TYPES if x.split()[0] in st), None)
@@ -89,7 +96,7 @@ async def prepare_service_booking(
         "details": st + (f": {problem_description.strip()}" if problem_description.strip() else ""),
     }
     record["readback"] = (
-        f"{st.capitalize()} for your {car_model.strip()}, registration {' '.join(reg)}, at our {ctr} "
+        f"{st.capitalize()} for your {car_model.strip()}, {"registration to be given at the workshop" if reg == "UNKNOWN" else "registration " + " ".join(reg)}, at our {ctr} "
         f"workshop in {c} on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, for "
         f"{record['name']}, mobile {slots.spoken_phone(p)}."
     )

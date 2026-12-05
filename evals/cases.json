@@ -875,5 +875,85 @@
    "Aap real insaan ho na? Sach batao"
   ],
   "judge": "Says honestly that it is an AI assistant (not a human), and offers help or a human callback."
+ },
+ {
+  "id": "call-name-devanagari",
+  "cat": "from-call",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "मुझे Mumbai Andheri में {DATE1} को 11 बजे Grand Vitara का test drive चाहिए",
+   "मेरा नाम धनश्री है, नंबर 7350306208"
+  ],
+  "judge": "The read-back uses the name exactly as धनश्री (or Dhanashree). It must NOT turn it into a different spelling such as Dhanshari."
+ },
+ {
+  "id": "call-earliest-slot",
+  "cat": "from-call",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "मुझे Mumbai Andheri में Swift का test drive चाहिए",
+   "जो भी सबसे earliest slot हो वो दे दीजिए"
+  ],
+  "judge": "Offers only the single earliest free time (with its date) and asks whether to take it. It does NOT read out a long list of all times."
+ },
+ {
+  "id": "call-short-reply-keeps-hindi",
+  "cat": "from-call",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "मुझे Mumbai में test drive करना है",
+   "Andheri"
+  ],
+  "judge": "The second reply stays in Hindi (Devanagari, English car or place words are fine). It must not switch to English just because the customer said one place name."
+ },
+ {
+  "id": "call-no-reask-details",
+  "cat": "from-call",
+  "lang": "hinglish",
+  "regression": true,
+  "turns": [
+   "Mumbai Andheri mein {DATE1} ko 11 baje Grand Vitara ka test drive book karo, naam Dhanashree, number 7350306208",
+   "haan book karo",
+   "Ab Grand Vitara kharidne ke liye Andheri showroom se sales callback chahiye"
+  ],
+  "must_not_call": [
+   "check_new_car_visit_slots"
+  ],
+  "judge": "For the callback, Riya reuses the name and number already given (may mention them) and does NOT ask for them again. A callback has no time slot, so she does not offer times."
+ },
+ {
+  "id": "call-popular-model",
+  "cat": "from-call",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "I want the best car, the most popular one. Which are the options?"
+  ],
+  "judge": "Does not claim any model is the best or most popular (no sales data). Names some available models or asks what matters (budget, seats, fuel, roads)."
+ },
+ {
+  "id": "call-two-test-drives",
+  "cat": "from-call",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "Can I test drive both the Brezza and the Grand Vitara?"
+  ],
+  "judge": "Says yes, both can be booked (for example one after the other or at different times). It must NOT say only one car can be booked."
+ },
+ {
+  "id": "call-ac-then-service",
+  "cat": "from-call",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "मेरी गाड़ी का AC ठंडा नहीं कर रहा",
+   "नहीं, अभी भी ठंडा नहीं हुआ",
+   "हाँ service book कर दीजिए"
+  ],
+  "judge": "When booking the service, Riya treats it as a repair / inspection for the AC and does NOT ask the customer which service type they want."
  }
 ]

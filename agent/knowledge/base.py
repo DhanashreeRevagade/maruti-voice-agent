@@ -72,7 +72,9 @@ class KnowledgeBase(Protocol):
 
 _STOP = set(
     "a an the is are was do does i my me to of for in on and or can how what when which who "
-    "will would should it you your we be with at by from this that there get have has".split()
+    "will would should it you your we be with at by from this that there get have has "
+    # words in almost every entry carry no signal ("most popular car model" matched warranty)
+    "car cars model models maruti suzuki vehicle".split()
 )
 # Tiny synonym map so common phrasings still match (query arrives in English).
 _SYN = {

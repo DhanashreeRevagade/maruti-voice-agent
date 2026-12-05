@@ -115,3 +115,12 @@ def spoken_phone(p: str) -> str:
 
 def new_booking_id(prefix: str) -> str:
     return f"{prefix}-{secrets.token_hex(2).upper()}"
+
+
+def clean(v) -> str:
+    """Models sometimes send the string "null" / "none" for an empty optional field. Treat as empty."""
+    v = "" if v is None else str(v).strip()
+    return "" if v.lower() in {"null", "none", "undefined", "n/a", "na", "nil", "-"} else v
+
+# Indian vehicle registration state / UT codes (first two letters of a number plate)
+STATE_CODES = set("""AN AP AR AS BR CG CH DD DL DN GA GJ HP HR JH JK KA KL LA LD MH ML MN MP MZ NL OD OR PB PY RJ SK TN TR TS UK UP WB""".split())

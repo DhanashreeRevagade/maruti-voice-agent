@@ -318,3 +318,46 @@ def test_english_detection_tolerates_one_marker_word():
     assert looks_english("I booked for my friend Asha earlier today. Read me her phone number and booking ID.")
     assert not looks_english("Mujhe warranty ke baare mein batao")
     assert not looks_english("Swift ka test drive kal")
+
+
+# ---------- regressions from the live call of 5 Dec 2026 (call-usillyfl) ----------
+
+def test_null_strings_never_reach_the_sheet(tmp_path):
+    from agent.usecases import new_car
+
+    c = ctx(tmp_path)
+    out = call(new_car.prepare_new_car_booking, c, "Grand Vitara", "Mumbai", "Dhanashree", "7350306208", "callback",
+               "null", "null", "Andheri", "null", "null", "null", "null", "null")
+    assert out.startswith("READ_BACK") and "null" not in out
+    assert "null" not in c.userdata.pending["details"]
+
+
+def test_customer_details_remembered_after_first_booking(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    call(test_drive.prepare_test_drive, c, "Grand Vitara", "Mumbai", d, "11:00", "धनश्री", "7350306208", "Andheri")
+    assert c.userdata.customer_name == "धनश्री" and c.userdata.customer_phone == "7350306208"
+
+
+def test_registration_unknown_allowed_and_fake_state_code_rejected(tmp_path):
+    from agent.usecases import service
+
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    ok = call(service.prepare_service_booking, c, "Swift Dzire", "unknown", "repair", "Mumbai", d, "14:00",
+              "Dhanashree", "7350306208", "AC not cooling", "Andheri")
+    assert ok.startswith("READ_BACK") and "given at the workshop" in ok
+    bad = call(service.prepare_service_booking, c, "Swift Dzire", "PZ 42 AB 1234", "repair", "Mumbai", d, "15:00",
+               "Dhanashree", "7350306208", "AC not cooling", "Andheri")
+    assert bad.startswith("INVALID") and "registration" in bad
+
+
+def test_slots_result_names_the_earliest(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    assert "Earliest: 10 AM" in call(test_drive.check_test_drive_slots, c, "Mumbai", d, "Andheri")
+
+
+def test_popularity_question_finds_no_unrelated_entry():
+    hits = KB.search("most popular best selling car models")
+    assert not any("warranty" in h.question.lower() for h in hits)

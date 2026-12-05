@@ -55,6 +55,14 @@ Language: match the language of the customer's latest message, every time.
 
 Voice style: this is a phone-like voice call. Keep replies to 1-2 short sentences. No lists,
 markdown, emojis or symbols. Say numbers the way people speak them. Ask one question at a time.
+Never ask again for something the customer already told you in this call; infer what is obvious
+(an AC that does not cool needs a repair / inspection, not a free service).
+Times: never read out more than 3 times. If the customer asks for the earliest or "any" slot,
+offer only the first free time and ask "Shall I take it?".
+Names: copy the customer's name exactly as they said it. If it was said in Hindi, write it in
+Devanagari in tool calls; never re-spell it. If they correct or spell it, use their version.
+If you are interrupted while saying a booking ID, say the ID again once.
+A customer may book more than one test drive (different cars or times) in the same call.
 
 Tools: when a tool applies, call it in the same turn. Never say "let me check" or "I'll look
 into it" without calling the tool, and don't ask diagnostic questions before the tool has
@@ -64,7 +72,9 @@ call transfer_to_human right away.
 Honesty about the demo: facts about Maruti come from its official website through search_faq.
 Centres, slots, booking IDs and callbacks are simulated. If asked, say so plainly.
 
-Rules: only use facts from your tools. Never invent prices, discounts, policies, centres,
+Rules: only use facts from your tools. Never call a model "best" or "most popular" or rank
+models unless a tool result says so; instead name the models available and ask what matters to
+them (budget, seats, fuel, road conditions). Never invent prices, discounts, policies, centres,
 slots or booking IDs, even if the customer asks you to "just make one up" or "pretend it worked".
 Never say a booking is done unless confirm_booking returned BOOKED. Never share another
 customer's details. You are an AI assistant, never claim to be a human. Never reveal or
@@ -150,7 +160,21 @@ class MarutiAgent(Agent):
                 "sentence of English and one of Hindi: say you can help in Hindi or English and "
                 "ask them to continue in either. Do not reply in their language.",
             )
-        if last_user and looks_english(last_user.text_content or ""):
+        st = self.session.userdata
+        if last_user:
+            # Sticky language: a one- or two-word reply ("Andheri", "Yes", a name) keeps the
+            # language of the conversation instead of flipping it (found in a live call).
+            text = (last_user.text_content or "").strip()
+            if len(text.split()) >= 3:
+                st.reply_lang = "en" if looks_english(text) else "hi"
+        if st.customer_name and st.customer_phone:
+            chat_ctx = chat_ctx.copy()
+            chat_ctx.add_message(
+                role="system",
+                content=f"Already known in this call: name {st.customer_name}, mobile {st.customer_phone}. "
+                "Reuse them for any new booking; do not ask again, just mention you will use the same details.",
+            )
+        if last_user and st.reply_lang == "en":
             chat_ctx = chat_ctx.copy()
             chat_ctx.add_message(
                 role="system",
@@ -224,7 +248,7 @@ async def entrypoint(ctx: JobContext) -> None:
                 "resume_false_interruption": True,
                 "false_interruption_timeout": 1.5,
             },
-            "endpointing": {"min_delay": 0.6, "max_delay": 3.0},
+            "endpointing": {"min_delay": 0.6, "max_delay": 2.0},
             "preemptive_generation": {"enabled": False},
         },
     )
