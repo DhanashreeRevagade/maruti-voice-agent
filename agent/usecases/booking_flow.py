@@ -27,7 +27,7 @@ SAVE_TIMEOUT_S = 8.0
 
 
 def booking_key(r: dict) -> str:
-    time_part = "callback" if str(r["time"]).startswith("callback") else r["time"]
+    time_part = "callback" if str(r["time"]).lower().startswith("callback") else r["time"]
     return "|".join(str(x) for x in (r["kind"], r["date"], time_part, r["location"], r["phone"]))
 
 
@@ -41,7 +41,7 @@ async def find_centres(context: RunContext[CallState], city: str) -> str:
     """List the demo centres available in a city (test drive showrooms and service workshops).
 
     Args:
-        city: one of Mumbai, Delhi, Bengaluru, Pune
+        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
     """
     s = context.userdata
     c = slots.norm_city(city)
@@ -94,7 +94,7 @@ async def prepare(state: CallState, record: dict) -> str:
                       "Tell the customer it is already booked; do not book again.")
     if len(state.bookings) >= 3:
         return R.text("LIMIT", R.VALIDATION_FAILURE, "This call already has 3 bookings. Offer a human agent for more.")
-    needs_slot = not str(record["time"]).startswith("callback")  # callbacks have no slot
+    needs_slot = not str(record["time"]).lower().startswith("callback")  # callbacks have no slot
     if needs_slot:
         await R.working(state, "Checking that time is free")
         try:
@@ -107,16 +107,23 @@ async def prepare(state: CallState, record: dict) -> str:
         if record["time"] not in free:
             offer = ", ".join(slots.pretty_time(t) for t in free) or "none on this date"
             return R.text("SLOT_TAKEN", R.SLOT_UNAVAILABLE, f"That time is not free. Free times: {offer}.")
+    # Read-back hygiene: once a number was confirmed in an earlier booking, don't read it again.
+    if state.bookings and state.customer_phone == record["phone"]:
+        import re as _re
+
+        record["readback"] = _re.sub(r",? mobile [0-9 ,]+", "", record["readback"])
     state.pending = record
     state.pending_at_turn = state.user_turns
     state.customer_name, state.customer_phone = record["name"], record["phone"]
+    state.customer_car = record.get("car_model", "").split(" (")[0] or state.customer_car
+    state.customer_city = record.get("location", "").split(" - ")[0] or state.customer_city
     await R.emit(state, {"card": "summary", "status": "awaiting_confirmation", "source": "Please check these details",
                          "title": record.get("title", "Booking"), "fields": record.get("fields", [])})
     return R.text(
         "READ_BACK", R.SUCCESS,
-        "It is NOT booked yet. In the customer's language, read back every detail "
-        "below including the full mobile number, then ask 'Shall I book it?'. Call "
-        "confirm_booking only after they say yes.\nDetails: " + record["readback"],
+        "It is NOT booked yet. In the customer's language, read back the details below in ONE short "
+        "sentence (say a mobile number, if listed, in two groups of five digits), then ask "
+        "'Shall I book it?'. Call confirm_booking only after they say yes.\nDetails: " + record["readback"],
     )
 
 
@@ -167,7 +174,7 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
     rec["booked_at"] = datetime.now(slots.IST).isoformat(timespec="seconds")
     await R.working(s, "Booking")
     # Re-check the slot right before saving: it may have been taken since the read-back.
-    if not str(rec["time"]).startswith("callback"):
+    if not str(rec["time"]).lower().startswith("callback"):
         try:
             free = await asyncio.wait_for(free_times(s, rec["kind"], rec["date"], rec["location"]), SAVE_TIMEOUT_S)
         except Exception:  # noqa: BLE001
@@ -216,13 +223,18 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
     s.bookings.append(rec["booking_id"])
     s.pending = None
     s.save_failures = 0
+    phone = rec.get("phone", "")
+    sms = (f"Maruti Suzuki: your {title.lower()} is confirmed. Ref {rec['booking_id']}. "
+           + "; ".join(f"{k}: {v}" for k, v in fields if k not in ("Name", "Mobile")) + ".")
     await R.emit(s, {"card": "confirmation", "status": R.SUCCESS, "source": R.SRC_BOOKING,
-                     "title": title + " confirmed", "reference": rec["booking_id"], "fields": fields})
-    spelled = " ".join(rec["booking_id"].replace("-", " "))
+                     "title": title + " confirmed", "reference": rec["booking_id"], "fields": fields,
+                     "sms": {"to": f"xxxxxx{phone[-4:]}" if phone else "", "text": sms}})
     return R.text(
         "BOOKED", R.SUCCESS,
-        f"Booking ID {rec['booking_id']} (say it as: {spelled}). Tell the customer it is "
-        "confirmed, and mention once that this is a demo booking, not a real appointment.",
+        f"Booking ID {rec['booking_id']}. Tell the customer in one short sentence that it is confirmed "
+        "and the details are sent to their mobile by SMS. Do NOT read out the booking ID unless they "
+        "ask for it. (Demo: the SMS is simulated and shown on screen; say 'demo booking' once per call.) "
+        f"SMS text (simulated, logged): {sms}",
     )
 
 

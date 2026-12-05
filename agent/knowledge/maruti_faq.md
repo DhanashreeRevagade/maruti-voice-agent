@@ -57,7 +57,7 @@ Source: demo configuration
 Meta: category=booking; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Which cities and locations are available for bookings?
-In this demo, test drives and services can be booked in Mumbai, Delhi, Bengaluru and Pune. Slots run every hour from 10 AM to 5 PM, Monday to Saturday, for the next 7 days.
+In this demo (simulated centres), test drives and services can be booked in 16 cities: Mumbai (incl. Thane and Navi Mumbai centres), Delhi, Gurugram, Noida, Bengaluru, Pune, Hyderabad, Chennai, Kolkata, Ahmedabad, Jaipur, Lucknow, Chandigarh, Nagpur, Nashik and Kochi. Slots run every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday, for the next 7 days.
 Source: demo configuration
 Meta: category=booking; models=all; type=demo; verified=2026-12-05; status=approved
 

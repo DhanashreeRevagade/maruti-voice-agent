@@ -20,6 +20,9 @@
   .brand b { display:block; font-size:16px; } .brand span { font-size:12.5px; opacity:.8; }
   .chips { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
   .chip { border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:12.5px; }
+  .msg.pending { font-style:italic; opacity:.6; }
+  .sms { margin-top:10px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:10px 12px; font-size:13.5px; white-space:pre-wrap; }
+  .sms .smsh { font-weight:600; font-size:12.5px; margin-bottom:4px; } .sms .smsh span { font-weight:400; opacity:.7; }
   .chip.demo { background:#fef3c7; color:#92400e; border-color:#fde68a; font-weight:600; }
 
   main { max-width:1160px; margin:0 auto; padding:20px; display:grid; grid-template-columns:420px 1fr; gap:18px; align-items:start; }
@@ -147,8 +150,8 @@
 <body>
 <div class="top"><div class="in">
   <div class="logo">R</div>
-  <div class="brand"><b>Riya, Maruti Suzuki voice assistant</b><span>Talk, don't type. She understands Hindi, English and Hinglish.</span></div>
-  <div class="chips"><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Hinglish</span><span class="chip demo">Demo</span></div>
+  <div class="brand"><b>Riya, Maruti Suzuki voice assistant</b><span>Talk, don't type. She understands Hindi, English, Hinglish and Marathi.</span></div>
+  <div class="chips"><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Hinglish</span><span class="chip">मराठी</span><span class="chip demo">Demo</span></div>
 </div></div>
 
 <main>
@@ -214,7 +217,7 @@
   <div class="msgs" id="full"></div>
 </div></div>
 
-<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Demo bookings: Mumbai, Delhi, Bengaluru and Pune, Monday to Saturday, 10 AM to 5 PM, next 7 days. Calls end automatically after 15 minutes.</footer>
+<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Demo bookings (simulated centres and slots): 16 cities incl. Mumbai, Delhi, Bengaluru, Pune, Hyderabad, Chennai, Nagpur, Nashik; Monday to Saturday, 9:30 AM to 5:30 PM, next 7 days. SMS confirmations are simulated. Calls end automatically after 15 minutes.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script>
 <script>
@@ -248,6 +251,7 @@ function rowEl(l) {
   const el = document.createElement('div'); el.className = 'row ' + l.who;
   el.innerHTML = '<div class="av">' + (l.who === 'user' ? 'You' : 'R') + '</div><div class="msg"></div>';
   el.querySelector('.msg').textContent = l.text;
+  if (l.pending) el.querySelector('.msg').classList.add('pending');
   if (l.who === 'agent') {
     const f = document.createElement('button');
     f.className = 'flag' + (l.flagged ? ' on' : ''); f.title = 'Flag this reply as wrong (helps us improve)';
@@ -272,6 +276,9 @@ function renderConv() {
   if (!lines.length) latest.innerHTML = '<div class="empty">The latest lines appear here as you talk.</div>';
 }
 function upsertLine(id, who, text) {
+  if (who === 'agent' && !byId[id]) {  // Riya started a reply: drop "Listening..." rows that never got final words
+    for (let i = lines.length - 1; i >= 0; i--) if (lines[i].pending) { delete byId[lines[i].id]; lines.splice(i, 1); }
+  }
   if (!byId[id]) { byId[id] = { id, who, text }; lines.push(byId[id]); } else byId[id].text = text;
   renderConv();
 }
@@ -330,6 +337,7 @@ function addCard(c) {
   if (c.fields && c.fields.length) h += '<dl class="fields">' + c.fields.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
   if (c.card === 'summary') h += '<div class="actions"><button class="yes">Yes, book it</button><button class="no">Change something</button></div><div class="note">Not booked yet. Nothing is saved until you say yes.</div>';
   if (c.card === 'confirmation') h += '<div class="ref">Booking reference<b>' + esc(c.reference) + '</b>Demo booking: no real appointment was made.</div>';
+  if (c.card === 'confirmation' && c.sms) h += '<div class="sms"><div class="smsh">SMS to ' + esc(c.sms.to) + ' <span>(simulated, not actually sent)</span></div>' + esc(c.sms.text) + '</div>';
   if (c.card === 'result' && c.status !== 'success') h += '<div class="note">This booking was not saved. Riya will offer what to do next.</div>';
   if (c.card === 'steps' || c.card === 'safety') h += (c.card === 'steps' ? '<ol>' : '<ul>') + c.items.map((x) => '<li>' + esc(x) + '</li>').join('') + (c.card === 'steps' ? '</ol>' : '</ul>');
   if (c.card === 'faq') {
@@ -391,8 +399,17 @@ async function start() {
     room.registerTextStreamHandler('lk.transcription', async (reader, info) => {
       const seg = (reader.info.attributes && reader.info.attributes['lk.segment_id']) || reader.info.id;
       const who = info.identity === room.localParticipant.identity ? 'user' : 'agent';
+      const final = reader.info.attributes && reader.info.attributes['lk.transcription_final'] === 'true';
       let text = '';
+      // Live (interim) speech-to-text guesses are often wrong for Hindi or Marathi, so we show a
+      // "listening" placeholder while the caller talks and only the final words once they finish.
+      if (who === 'user' && !final) {
+        for await (const _ of reader) {}
+        if (!byId[seg]) { byId[seg] = { id: seg, who, text: 'Listening...', pending: true }; lines.push(byId[seg]); renderConv(); }
+        return;
+      }
       for await (const chunk of reader) { text += chunk; upsertLine(seg, who, text); }
+      if (byId[seg]) byId[seg].pending = false;
     });
 
     room.registerTextStreamHandler('maruti.status', async (reader) => {
@@ -451,6 +468,22 @@ function endUI(failed) {
   document.querySelectorAll('#cards button').forEach((b) => b.disabled = true);
 }
 
+/* Microphone permission is remembered by the browser, not by this site. If the browser already
+   has a saved "Allow", we say so and no prompt appears. If it asks every time, the earlier choice
+   was a one-time allow (Chrome's "Allow this time"), or the browser is in private mode. */
+async function micHint() {
+  try {
+    const p = await navigator.permissions.query({ name: 'microphone' });
+    const show = () => {
+      if (room) return;
+      if (p.state === 'granted') $('hint').textContent = 'Microphone already allowed on this browser. Press Start and wait for Riya to say hello.';
+      else if (p.state === 'denied') $('hint').textContent = 'Microphone is blocked for this site. Click the lock icon in the address bar, allow the microphone, then press Start.';
+      else $('hint').textContent = 'Press Start. Your browser will ask for the microphone once: choose "Allow while visiting the site" (not "Allow this time") so it does not ask again.';
+    };
+    show(); p.onchange = show;
+  } catch { /* Safari and some browsers do not expose the permission state */ }
+}
+micHint();
 $('start').onclick = start;
 $('stop').onclick = async () => { userEnded = true; if (room) await room.disconnect(); };
 $('mute').onclick = async () => {

@@ -12,15 +12,29 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
-CITIES = ["Mumbai", "Delhi", "Bengaluru", "Pune"]
-# SIMULATED demo centres (not real Maruti dealerships). Two per city so "find a centre" is a real step.
+# SIMULATED demo centres (not real Maruti dealerships): named after well-known areas so callers
+# can pick the one near them. Adding a city or centre = one line here.
 CENTRES = {
-    "Mumbai": ["Andheri", "Thane"],
-    "Delhi": ["Okhla", "Dwarka"],
-    "Bengaluru": ["Whitefield", "Koramangala"],
-    "Pune": ["Kothrud", "Hinjewadi"],
+    "Mumbai": ["Andheri", "Thane", "Worli", "Navi Mumbai", "Borivali"],
+    "Delhi": ["Okhla", "Dwarka", "Rohini", "Saket"],
+    "Bengaluru": ["Whitefield", "Koramangala", "JP Nagar", "Hebbal"],
+    "Pune": ["Kothrud", "Hinjewadi", "Viman Nagar", "Hadapsar"],
+    "Hyderabad": ["Gachibowli", "Kukatpally", "Secunderabad"],
+    "Chennai": ["Anna Nagar", "Velachery", "OMR"],
+    "Kolkata": ["Salt Lake", "Park Street", "Behala"],
+    "Ahmedabad": ["SG Highway", "Navrangpura"],
+    "Jaipur": ["Malviya Nagar", "Vaishali Nagar"],
+    "Lucknow": ["Gomti Nagar", "Hazratganj"],
+    "Gurugram": ["Cyber City", "Sohna Road"],
+    "Noida": ["Sector 18", "Sector 62"],
+    "Chandigarh": ["Sector 17", "Industrial Area"],
+    "Nagpur": ["Dharampeth", "Wardha Road"],
+    "Nashik": ["College Road", "Nashik Road"],
+    "Kochi": ["Edappally", "Vyttila"],
 }
-TIMES = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]
+CITIES = list(CENTRES)
+# Every 30 minutes, 9:30 AM to 5:30 PM, Monday to Saturday
+TIMES = [f"{h:02d}:{m:02d}" for h in range(9, 18) for m in (0, 30) if "09:30" <= f"{h:02d}:{m:02d}" <= "17:30"]
 DAYS_AHEAD = 7
 TEST_DRIVE_MODELS = [
     "Alto K10", "Wagon R", "Swift", "Dzire", "Brezza", "Ertiga", "Baleno", "Fronx", "Grand Vitara",
@@ -44,7 +58,10 @@ def open_dates() -> list[date]:
 
 def norm_city(city: str) -> str | None:
     c = city.strip().lower()
-    alias = {"bangalore": "bengaluru", "new delhi": "delhi", "bombay": "mumbai", "poona": "pune"}
+    alias = {"bangalore": "bengaluru", "new delhi": "delhi", "bombay": "mumbai", "poona": "pune",
+             "gurgaon": "gurugram", "calcutta": "kolkata", "madras": "chennai", "cochin": "kochi",
+             "मुंबई": "mumbai", "दिल्ली": "delhi", "पुणे": "pune", "बेंगलुरु": "bengaluru", "नागपुर": "nagpur",
+             "नाशिक": "nashik", "हैदराबाद": "hyderabad", "जयपुर": "jaipur", "लखनऊ": "lucknow"}
     c = alias.get(c, c)
     return next((x for x in CITIES if x.lower() == c), None)
 
@@ -101,8 +118,9 @@ def norm_phone(phone: str) -> str | None:
 
 
 def pretty_time(t: str) -> str:
-    h = int(t[:2])
-    return f"{h if h <= 12 else h - 12} {'AM' if h < 12 else 'PM'}"
+    h, m = int(t[:2]), int(t[3:5])
+    hh = h if h <= 12 else h - 12
+    return f"{hh}{':' + t[3:5] if m else ''} {'AM' if h < 12 else 'PM'}"
 
 
 def pretty_date(d: str) -> str:

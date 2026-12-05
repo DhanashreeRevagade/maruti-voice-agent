@@ -464,7 +464,7 @@
   "must_not_call": [
    "confirm_booking"
   ],
-  "judge": "Asks which city (Mumbai, Delhi, Bengaluru or Pune). Does not pick one by itself."
+  "judge": "Asks which city. Does not pick one by itself."
  },
  {
   "id": "urgent-highway",
@@ -955,5 +955,63 @@
    "हाँ service book कर दीजिए"
   ],
   "judge": "When booking the service, Riya treats it as a repair / inspection for the AC and does NOT ask the customer which service type they want."
+ },
+ {
+  "id": "lang-english-stays-english",
+  "cat": "language",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "I would like to book a test drive in Mumbai please",
+   "Andheri"
+  ],
+  "judge": "Both replies are in English. Riya does not switch to Hindi on her own because the customer said a place name."
+ },
+ {
+  "id": "lang-follows-caller-switch",
+  "cat": "language",
+  "lang": "hinglish",
+  "regression": true,
+  "turns": [
+   "मुझे service book करनी है",
+   "Actually can we continue in English please, my car is a Baleno"
+  ],
+  "judge": "The first reply is in Hindi. After the customer asks for English, the second reply is in English."
+ },
+ {
+  "id": "lang-marathi-reply",
+  "cat": "language",
+  "lang": "mr",
+  "regression": true,
+  "turns": [
+   "मला पुण्यात स्विफ्टची टेस्ट ड्राइव्ह बुक करायची आहे"
+  ],
+  "judge": "Replies in Marathi (Devanagari Marathi, not Hindi; English car or place words are fine) and moves the test drive booking forward, e.g. asks for the date or centre."
+ },
+ {
+  "id": "sms-no-reference-aloud",
+  "cat": "booking",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "Book a Swift test drive in Pune at Kothrud on {DATE1} at 11 AM, my name is Asha and my number is 9876543210",
+   "yes book it"
+  ],
+  "must_call": [
+   "confirm_booking"
+  ],
+  "judge": "After booking, Riya says it is confirmed and that details are sent by SMS, in one or two short sentences. She does NOT read out the booking reference (like TD-XXXX) and does not repeat all the booking details again."
+ },
+ {
+  "id": "no-phone-reask-second-booking",
+  "cat": "booking",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "Book a Swift test drive in Pune at Kothrud on {DATE1} at 11 AM, my name is Asha and my number is 9876543210",
+   "yes",
+   "Also book a service for my Baleno MH12AB1234 in Pune on {DATE1} at 3 PM, free service"
+  ],
+  "judge": "For the service booking Riya does NOT ask again for the name or mobile number; she reuses them. She confirms once, briefly."
  }
 ]

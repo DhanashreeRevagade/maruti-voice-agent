@@ -46,12 +46,10 @@ You help with exactly five things: buying a new car (enquiry and showroom visit 
 test drive booking, service booking, troubleshooting common car issues, and answering FAQs. For anything else, politely say you can only help
 with these, and offer a human agent.
 
-Language: match the language of the customer's latest message, every time.
-- English message (Latin letters, English words) -> reply only in English, Latin letters only,
-  never Devanagari.
-- Hindi message -> reply in Hindi, Devanagari script.
-- Hinglish (mixed) -> reply in natural Hinglish: Hindi in Devanagari, car terms in English.
-- Any other language -> say in English and Hindi that you can help in Hindi or English.
+Language: you speak Hindi, English and Marathi. Each turn a system note tells you which one to
+reply in; follow it. Hindi replies are Devanagari with English car, place and brand names.
+Marathi replies use Marathi words in Devanagari. English replies use Latin letters only.
+Any other language -> say in English and Hindi that you can help in Hindi, English or Marathi.
 
 Voice style: this is a phone-like voice call. Keep replies to 1-2 short sentences. No lists,
 markdown, emojis or symbols. Say numbers the way people speak them. Ask one question at a time.
@@ -123,7 +121,7 @@ thanda gaadi gadi haan ji abhi baje par pe hu hoon wala wali kaise kaun kyun lek
 dhua dikkat problem_hai nahi""".split())
 
 
-def looks_english(text: str) -> bool:
+def looks_english(text: str) -> bool:  # kept for tests; the live rule is in language.py
     """Latin-script message with no romanised-Hindi marker words -> treat as English."""
     letters = [c for c in text if c.isalpha()]
     if len(letters) < 6 or sum(c.isascii() for c in letters) / len(letters) < 0.95:
@@ -160,29 +158,30 @@ class MarutiAgent(Agent):
             chat_ctx.add_message(
                 role="system",
                 content="The customer used a language you do not support. Reply in one short "
-                "sentence of English and one of Hindi: say you can help in Hindi or English and "
-                "ask them to continue in either. Do not reply in their language.",
+                "sentence of English and one of Hindi: say you can help in Hindi, English or Marathi and "
+                "ask them to continue in one of those. Do not reply in their language.",
             )
         st = self.session.userdata
-        if last_user:
-            # Sticky language: a one- or two-word reply ("Andheri", "Yes", a name) keeps the
-            # language of the conversation instead of flipping it (found in a live call).
-            text = (last_user.text_content or "").strip()
-            if len(text.split()) >= 3:
-                st.reply_lang = "en" if looks_english(text) else "hi"
+        if last_user and not unsupported_script(last_user.text_content or ""):
+            from .language import INSTRUCTION, next_lang
+
+            st.reply_lang, st.english_streak = next_lang(st.reply_lang, st.english_streak,
+                                                         (last_user.text_content or "").strip())
+            if st.set_tts_language:
+                st.set_tts_language(st.reply_lang)
+            chat_ctx = chat_ctx.copy()
+            chat_ctx.add_message(role="system", content=INSTRUCTION[st.reply_lang])
         if st.customer_name and st.customer_phone:
             chat_ctx = chat_ctx.copy()
+            known = f"name {st.customer_name}, mobile {st.customer_phone}"
+            if st.customer_car:
+                known += f", car {st.customer_car}"
+            if st.customer_city:
+                known += f", city {st.customer_city}"
             chat_ctx.add_message(
                 role="system",
-                content=f"Already known in this call: name {st.customer_name}, mobile {st.customer_phone}. "
-                "Reuse them for any new booking; do not ask again, just mention you will use the same details.",
-            )
-        if last_user and st.reply_lang == "en":
-            chat_ctx = chat_ctx.copy()
-            chat_ctx.add_message(
-                role="system",
-                content="The customer is speaking English. Reply in English only, in Latin letters. "
-                "Do not use Hindi or Devanagari in this reply.",
+                content=f"Already known in this call: {known}. Reuse these for any new request; never ask "
+                "for them again (only ask if the customer says something changed).",
             )
         # Code-level guards: where a missed tool call is costly, the call is forced for this turn
         # (safety or stuck car -> human callback, yes to a read-back -> confirm, known topic -> steps).
@@ -228,6 +227,19 @@ async def entrypoint(ctx: JobContext) -> None:
     tts, tts_names = build_tts(m["tts"], opts)
     active = {"stt": stt_names[0], "llm": llm_names[0], "tts": tts_names[0]}
 
+    # Voice follows the reply language (en-IN / hi-IN / mr-IN), so English is not read by a
+    # Hindi voice setting and Marathi gets a Marathi one. Only Sarvam voices take this option.
+    from .language import TTS_CODE
+
+    def set_tts_language(lang: str) -> None:
+        for inst in getattr(tts, "_tts_instances", [tts]):
+            if type(inst).__module__.startswith("livekit.plugins.sarvam"):
+                try:
+                    inst.update_options(target_language_code=TTS_CODE.get(lang, "hi-IN"))
+                except Exception:  # noqa: BLE001
+                    log.debug("tts language update failed", exc_info=True)
+
+
     state = CallState(
         call_id=ctx.room.name,
         store=get_store(CONFIG["store"]["backend"]),
@@ -264,6 +276,7 @@ async def entrypoint(ctx: JobContext) -> None:
             log.debug("status send failed", exc_info=True)
 
     state.notify = send_status
+    state.set_tts_language = set_tts_language
 
     def on_fallback(kind: str, names: list[str]):
         def handler(ev) -> None:
@@ -417,12 +430,17 @@ async def entrypoint(ctx: JobContext) -> None:
             text_input=room_io.TextInputOptions(text_input_cb=on_text_input),
         ),
     )
+    # Wait until the caller's page is in the room before sending the panel info: a status sent
+    # earlier is lost, which left the Ear/Brain/Voice panel empty in some new sessions.
+    try:
+        await asyncio.wait_for(ctx.wait_for_participant(), timeout=10)
+    except Exception:  # noqa: BLE001
+        log.debug("no participant within 10 s", exc_info=True)
     await send_status({"type": "ready", "active": dict(active)})
     asyncio.create_task(call_timer())
     # One short greeting that cannot be interrupted (so echo cannot cut it off and restart it).
     await session.say(
-        "नमस्ते! मैं Riya, Maruti Suzuki से। नई car, test drive, service, या car की कोई problem, "
-        "बताइए कैसे help करूँ?",
+        "नमस्ते, मैं Riya, Maruti Suzuki से। बताइए, कैसे मदद करूँ?",
         allow_interruptions=False,
     )
 

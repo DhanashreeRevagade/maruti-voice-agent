@@ -38,9 +38,13 @@ class CallState:
     recent_agent_text: str = ""  # for the echo guard
     agent_speaking: bool = False
     agent_stopped_at: float = 0.0
-    reply_lang: str = "hi"  # sticky reply language; changes only on a message of 3+ words
+    reply_lang: str = "hi"  # sticky reply language, see language.py
+    english_streak: int = 0
+    set_tts_language: Any = None  # callable(lang) set by the session
     customer_name: str = ""  # remembered after the first valid booking details in this call
     customer_phone: str = ""
+    customer_car: str = ""
+    customer_city: str = ""
     notify: Any = None  # async callable(dict): pushes a status message to the web page
 
 

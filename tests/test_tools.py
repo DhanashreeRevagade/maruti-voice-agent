@@ -65,7 +65,7 @@ def test_booking_needs_yes_and_blocks_double_booking(tmp_path):
 
 def test_invalid_inputs_rejected(tmp_path):
     c = ctx(tmp_path)
-    out = call(test_drive.prepare_test_drive, c, "Fortuner", "Chennai", "2020-01-01", "9 pm", "", "123")
+    out = call(test_drive.prepare_test_drive, c, "Fortuner", "Shimla", "2020-01-01", "9 pm", "", "123")
     assert out.startswith("INVALID") and "model" in out and "city" in out and "mobile" in out
 
 
@@ -355,9 +355,50 @@ def test_registration_unknown_allowed_and_fake_state_code_rejected(tmp_path):
 def test_slots_result_names_the_earliest(tmp_path):
     c = ctx(tmp_path)
     d = slots.open_dates()[0].isoformat()
-    assert "Earliest: 10 AM" in call(test_drive.check_test_drive_slots, c, "Mumbai", d, "Andheri")
+    assert "Earliest: 9:30 AM" in call(test_drive.check_test_drive_slots, c, "Mumbai", d, "Andheri")
 
 
 def test_popularity_question_finds_no_unrelated_entry():
     hits = KB.search("most popular best selling car models")
     assert not any("warranty" in h.question.lower() for h in hits)
+
+
+# ---------- language stays with the caller (live-call feedback, 5 Dec) ----------
+
+def test_language_is_sticky():
+    from agent.language import next_lang
+
+    lang, st = "hi", 0
+    for msg, want in [("मुझे test drive बुकिंग करना है।", "hi"), ("Andheri", "hi"), ("Yes", "hi"),
+                      ("I want the best car, most popular one", "en"),   # caller switched: follow
+                      ("Andheri", "en"),                                 # short reply: no switch
+                      ("Ok", "en"),
+                      ("मुझे नया गाड़ी लेना है", "hi")]:
+        lang, st = next_lang(lang, st, msg)
+        assert lang == want, (msg, lang)
+    assert next_lang("hi", 0, "Can you speak in English please")[0] == "en"
+
+
+def test_marathi_detected():
+    from agent.language import detect, next_lang
+
+    assert detect("मला उद्या Pune मध्ये test drive पाहिजे") == "mr"
+    assert detect("माझी गाडी सुरू होत नाही") == "mr"
+    assert detect("मुझे कल Pune में test drive चाहिए") == "hi"
+    assert next_lang("hi", 0, "नाही")[0] == "mr"
+
+
+def test_language_follows_caller_never_self_switches():
+    from agent import language as L
+    # one-word or place-name replies keep the current language
+    assert L.next_lang("en", 0, "Andheri")[0] == "en"
+    assert L.next_lang("hi", 0, "Andheri")[0] == "hi"
+    # an explicit ask switches
+    assert L.next_lang("hi", 0, "can we continue in English please")[0] == "en"
+    # Marathi is detected
+    assert L.detect("मला पुण्यात स्विफ्टची टेस्ट ड्राइव्ह बुक करायची आहे") == "mr"
+
+
+def test_new_cities_and_half_hour_slots():
+    assert slots.norm_city("Gurgaon") == "Gurugram" and slots.norm_city("Nagpur") == "Nagpur"
+    assert "09:30" in slots.TIMES and "17:30" in slots.TIMES

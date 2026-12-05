@@ -25,7 +25,7 @@ async def check_service_slots(
     """Free workshop slots at a centre for a date.
 
     Args:
-        city: one of Mumbai, Delhi, Bengaluru, Pune
+        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
         date: YYYY-MM-DD
         centre: workshop name from find_centres; leave empty for the city's first centre
     """
@@ -52,7 +52,7 @@ async def prepare_service_booking(
         car_model: any Maruti model the customer owns
         registration_number: e.g. MH 12 AB 1234
         service_type: free service | paid periodic service | repair / inspection
-        city: Mumbai, Delhi, Bengaluru or Pune
+        city: a city from the demo list
         date: YYYY-MM-DD
         time: HH:MM in 24h
         customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
@@ -82,7 +82,7 @@ async def prepare_service_booking(
     if c:
         ctr = slots.norm_centre(c, centre) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
     d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")
-    t = slots.norm_time(time) or errs.append("time must be on the hour, 10 AM to 5 PM")
+    t = slots.norm_time(time) or errs.append("time must be every 30 minutes, 9:30 AM to 5:30 PM")
     p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
     if not customer_name.strip() or not car_model.strip():
         errs.append("name and car model are needed")

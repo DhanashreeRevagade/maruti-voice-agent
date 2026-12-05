@@ -33,7 +33,7 @@ async def check_new_car_visit_slots(
     """Free showroom visit slots for a new car purchase discussion.
 
     Args:
-        city: one of Mumbai, Delhi, Bengaluru, Pune
+        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
         date: YYYY-MM-DD
         centre: showroom from find_centres; empty = the city's first centre
     """
@@ -61,7 +61,7 @@ async def prepare_new_car_booking(
 
     Args:
         car_model: e.g. Swift, Brezza, Grand Vitara
-        city: Mumbai, Delhi, Bengaluru or Pune
+        city: a city from the demo list
         customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
         mobile_number: 10 digits
         contact_mode: "showroom visit" or "callback"
@@ -91,7 +91,7 @@ async def prepare_new_car_booking(
     d = t = None
     if mode == "visit":
         d = slots.norm_date(date) or errs.append("visit date must be one of the next 7 days, not Sunday")
-        t = slots.norm_time(time) or errs.append("visit time must be on the hour, 10 AM to 5 PM")
+        t = slots.norm_time(time) or errs.append("visit time must be every 30 minutes, 9:30 AM to 5:30 PM")
     if errs:
         return R.text("INVALID", R.VALIDATION_FAILURE, "Ask the customer to fix: " + "; ".join(errs))
 
@@ -102,8 +102,10 @@ async def prepare_new_car_booking(
     if mode == "visit":
         date_s, time_s = d.isoformat(), t
         when = f"a showroom visit at {ctr}, {c} on {slots.pretty_date(date_s)} at {slots.pretty_time(t)}"
-    else:  # a callback has no slot; the time field carries the reference so it never collides
-        date_s, time_s = slots.today().isoformat(), f"callback {booking_id}"
+    else:  # a callback has no slot: the Time column says so in words, with the request time
+        from datetime import datetime as _dt
+
+        date_s, time_s = slots.today().isoformat(), f"Callback - requested {_dt.now(slots.IST):%H:%M}"
         when = f"a call back from the {ctr}, {c} sales team within 1 working day"
     record = {
         "kind": "new_car", "booking_id": booking_id, "car_model": m,
