@@ -49,6 +49,29 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Why:** Reading full transcripts is the fastest way to find failures. One less account.
 - **At scale:** Proper observability (LiveKit Cloud insights, an eval pipeline on sampled calls).
 
+## 10. Idempotent bookings and graceful failure
+- **What:** the booking ID is generated once when the booking is read back, and reused on every retry. A repeated "confirm" or a repeated request for the same slot and phone returns the same booking, never a second one. If the sheet fails: one silent retry (8 second timeout), then the caller is told honestly and asked if they want one more try; after a second failure a human callback is logged and the agent must not claim a booking. The Apps Script also ignores a repeated booking ID.
+- **Why:** voice calls get repeated words, model retries and flaky networks. Without this, one hiccup produces two bookings or a false "confirmed".
+- **Trade-off:** a second failure ends the booking attempt on the call instead of looping.
+- **At scale:** use a database transaction with a unique key on (centre, slot) and an idempotency key per request.
+
+## 11. Centre finder and urgent breakdowns
+- **What:** find centres, check slots at that centre, then book (centres are simulated, two per city). A stuck-now caller ("broke down on the highway", "बीच रास्ते में") is routed to roadside help (1800-102-1800) and a high-priority human callback, not to a routine service booking.
+- **Why:** separating "I need a service next week" from "I am stuck now" is the difference between helpful and tone-deaf.
+- **Trade-off:** keyword detection can miss unusual phrasing; the model prompt is a second layer.
+- **At scale:** real dealer locator and a small classifier for urgency, reviewed from logs.
+
+## 12. Verified facts versus simulated data
+- **What:** the page, README and agent say plainly that Maruti facts come from official pages copied on 5 Dec 2026 (every KB entry carries its URL), while centres, slots, booking IDs and callbacks are simulated. Prices are never quoted.
+- **Why:** reviewers and customers must never confuse a demo booking with a real one, or a demo fact with an official one.
+- **At scale:** facts from a managed content source with owners and refresh dates; bookings from the real system.
+
+## 13. Evaluation design: 55 cases, three levels
+- **What:** hard checks (tools, booking state, call counts) plus an LLM judge on every case; categories include API failures, interruptions, ambiguous requests, urgent versus routine, duplicates and adversarial. Reported as customer, agent-quality and business levels. Language match is measured in code, not by the judge.
+- **Why:** one pass rate hides what matters. A bot can be fluent and still double-book, or safe and still useless.
+- **Trade-off:** text mode does not exercise speech recognition or timing, and a free-tier judge is noisy, so single runs are indicative only.
+- **Next:** 25 audio clips, 3 runs per case with medians, human review of failures.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |
@@ -60,4 +83,4 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 | Knowledge base | `[knowledge]` + `agent/knowledge/maruti_faq.md` | Edit the markdown to change answers. New search method: one class with `search()`. |
 | Use cases | `[usecases] enabled` | Add `agent/usecases/<name>.py` with NAME, INSTRUCTIONS, TOOLS. Remove from the list to switch off. |
 | Limits | `[limits]` | Tool steps per turn, max call length, timeouts. |
-| Slots, cities, models | `agent/usecases/slots.py` | Lists at the top of the file. |
+| Slots, cities, centres, models | `agent/usecases/slots.py` | Lists at the top of the file. |

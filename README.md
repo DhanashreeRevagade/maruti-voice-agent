@@ -38,7 +38,7 @@ for why each choice was made and how to swap it.
 | `agent/knowledge/` | FAQ markdown + search |
 | `agent/stores/` | Storage interface, Google Sheets and local JSON implementations |
 | `web/` | The public page and a token endpoint (Vercel) |
-| `evals/` | 26 scripted conversations (incl. adversarial) + runner with tool checks and an LLM judge |
+| `evals/` | 55 scripted conversations (API failures, interruptions, ambiguity, urgent, duplicates, adversarial) + runner with tool checks and an LLM judge |
 | `tests/` | Fast checks of the hard rules (no keys needed) |
 | `docs/` | Decision log, eval report, business case, Sheet script |
 
@@ -56,5 +56,13 @@ python -m evals.run_text_evals --llm sarvam --judge gemini
 
 Deploys: pushing to `main` deploys the agent to LiveKit Cloud (`.github/workflows/deploy-agent.yml`);
 Vercel serves `web/`.
+
+## What is real and what is simulated
+
+- **Verified:** Maruti facts (warranty, extended warranty, service schedule, Smart Maintenance Plan, nine model summaries), each from an official page with its URL and fetch date (5 Dec 2026) in `agent/knowledge/maruti_faq.md`.
+- **Simulated:** centres, appointment slots, booking IDs, human callbacks.
+- **Never quoted:** prices, offers, waiting periods.
+
+See also [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (personas, journeys, North Star, 12-section case study), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md).
 
 Independent demo, not affiliated with Maruti Suzuki India Ltd. Bookings are not real.
