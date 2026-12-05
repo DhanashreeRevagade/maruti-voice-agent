@@ -18,7 +18,7 @@ on:
 jobs:
   evals:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
@@ -29,7 +29,10 @@ jobs:
         with: { python-version: '3.12', cache: pip }
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q tests
-      - run: python -m evals.run_text_evals --llm "${{ inputs.llm }}" --judge gemini --only "${{ inputs.only }}" --llm-model "${{ inputs.model }}" --pause 2
+      - run: python -m evals.run_text_evals --llm "${{ inputs.llm }}" --judge gemini --only "${{ inputs.only }}" --llm-model "${{ inputs.model }}" --pause 5
+      - name: Show scorecard in the log
+        if: always()
+        run: for f in evals/results/*.md; do sed -n '1,/## Transcripts/p' "$f"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: eval-results, path: evals/results/ }

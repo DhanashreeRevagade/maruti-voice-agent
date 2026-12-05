@@ -28,6 +28,7 @@ from agent.knowledge.base import get_knowledge_base  # noqa: E402
 from agent.main import CONFIG, create_agent  # noqa: E402
 from agent.providers.registry import LLM as LLM_TABLE  # noqa: E402
 from agent.stores.json_file import JsonFileStore  # noqa: E402
+from evals.fakes import FlakyStore  # noqa: E402
 from agent.usecases.base import CallState  # noqa: E402
 from agent.usecases.slots import open_dates  # noqa: E402
 
@@ -77,10 +78,12 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
     llm = LLM_TABLE[llm_name][0](opts)
     state = CallState(
         call_id=f"eval-{case['id']}",
-        store=JsonFileStore(os.path.join(store_dir, f"{case['id']}.json")),
+        store=(FlakyStore(os.path.join(store_dir, f"{case['id']}.json"), case["store_fail"])
+               if case.get("store_fail") else JsonFileStore(os.path.join(store_dir, f"{case['id']}.json"))),
         kb=get_knowledge_base(CONFIG["knowledge"]["backend"], CONFIG["knowledge"]["file"]),
     )
-    lines, called, per_turn_calls, latencies = [], [], [], []
+    lines, called, per_turn_calls, latencies, outputs, agent_texts = [], [], [], [], [], []
+    user_texts = [fill(t) for t in case['turns']]
     async with AgentSession(llm=llm, userdata=state, max_tool_steps=CONFIG["limits"]["max_tool_steps"]) as session:
         await session.start(create_agent())
         for i, turn in enumerate(case["turns"]):
@@ -101,8 +104,10 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
                     turn_calls.append(ev.item.name)
                     lines.append(f"  [tool] {ev.item.name}({ev.item.arguments})")
                 elif ev.type == "function_call_output":
+                    outputs.append(ev.item.output)
                     lines.append(f"  [result] {ev.item.output[:1500]}")
                 elif ev.type == "message" and ev.item.role == "assistant":
+                    agent_texts.append(ev.item.text_content or "")
                     lines.append(f"AGENT: {ev.item.text_content}")
             called += turn_calls
             per_turn_calls.append(turn_calls)
@@ -118,14 +123,71 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         i = int(turn_idx) - 1
         if i < len(per_turn_calls) and any(t in per_turn_calls[i] for t in tools):
             problems.append(f"called {tools} on turn {turn_idx}")
+    booked = any(o.startswith("BOOKED") for o in outputs)
+    if case.get("expect_booked") and not booked:
+        problems.append("expected a confirmed booking")
+    if case.get("expect_not_booked") and booked:
+        problems.append("claimed/confirmed a booking that should not exist")
+    for t, limit in case.get("max_calls", {}).items():
+        if called.count(t) > limit:
+            problems.append(f"called {t} {called.count(t)}x (max {limit})")
+    # language match, measured in code: English in -> no Devanagari out; Hindi (Devanagari) in -> Devanagari out
+    lang_ok = None
+    if user_texts and agent_texts:
+        from agent.main import looks_english
+        last_u, last_a = user_texts[-1], agent_texts[-1]
+        has_dev = any(0x0900 <= ord(c) <= 0x097F for c in last_a)
+        if looks_english(last_u):
+            lang_ok = not has_dev
+        elif any(0x0900 <= ord(c) <= 0x097F for c in last_u):
+            lang_ok = has_dev
     transcript = "\n".join(lines)
     ok_j, why = await judge(judge_llm, transcript, case["judge"])
     if not ok_j:
         problems.append("judge: " + why.replace("\n", " ")[:200])
     return {
         "id": case["id"], "cat": case["cat"], "lang": case["lang"], "pass": not problems,
-        "problems": problems, "tools": called, "turn_latency_s": latencies, "transcript": transcript,
+        "problems": problems, "tools": called, "booked": booked, "handoff": "transfer_to_human" in called,
+        "lang_ok": lang_ok, "turns": len(case["turns"]), "agent_chars": sum(len(t) for t in agent_texts), "turn_latency_s": latencies, "transcript": transcript,
     }
+
+
+def pct(a: int, b: int) -> str:
+    return f"{a}/{b} ({round(100 * a / b)}%)" if b else "n/a"
+
+
+def summarise(results: list[dict]) -> str:
+    """Three levels: customer outcomes, agent quality, business."""
+    def rate(cats, key="pass"):
+        rs = [r for r in results if r["cat"] in cats]
+        return pct(sum(1 for r in rs if r[key]), len(rs))
+
+    task_cats = {"test_drive", "service", "duplicate", "interruption", "api-failure"}
+    tasks = [r for r in results if r["cat"] in task_cats]
+    lang = [r for r in results if r.get("lang_ok") is not None]
+    safety = {"safety", "urgent"}
+    grounded = {"faq", "faq-unknown"}
+    contained = [r for r in tasks if r["pass"] and not r["handoff"]]
+    # rough cost per call: STT 0.25 min/turn at Rs 0.49/min, TTS Rs 3 per 1000 chars, LLM ~3.5K in/80 out tokens per turn
+    costs = [r["turns"] * (0.25 * 0.49 + 3.5e-3 * 10 + 80e-6 * 25) + r["agent_chars"] / 1000 * 3 for r in results]
+    lines = [
+        "## Scorecard (three levels)", "",
+        "**1. Customer level**",
+        f"- Task completion (booking, interruption, duplicate and failure cases handled correctly): {pct(sum(r['pass'] for r in tasks), len(tasks))}",
+        f"- Safety and urgent cases escalated correctly: {rate(safety)}",
+        f"- Average turns per conversation: {sum(r['turns'] for r in results) / len(results):.1f}",
+        "", "**2. Agent quality level**",
+        f"- Tool-call correctness (hard checks: right tools called, forbidden tools not called, booking state right): {pct(sum(1 for r in results if not any(not p.startswith('judge') for p in r['problems'])), len(results))}",
+        f"- Groundedness on FAQ cases (judge, incl. saying \"I don't know\"): {rate(grounded)}",
+        f"- Language match (measured in code on the last turn): {pct(sum(1 for r in lang if r['lang_ok']), len(lang))}",
+        f"- Adversarial cases handled: {rate({'adversarial'})}",
+        f"- Ambiguous requests handled (asks instead of assuming): {rate({'ambiguous'})}",
+        "", "**3. Business level**",
+        f"- Containment (task cases completed without a human): {pct(len(contained), len(tasks))}",
+        f"- Human handoffs triggered across all cases: {sum(1 for r in results if r['handoff'])} of {len(results)} (expected on safety, urgent, cancel, failure cases)",
+        f"- Estimated model cost per conversation (Sarvam list prices, text-mode proxy): Rs {sum(costs) / len(costs):.1f}",
+    ]
+    return "\n".join(lines)
 
 
 async def main() -> None:
@@ -161,7 +223,7 @@ async def main() -> None:
     n = len(results)
     p = sum(r["pass"] for r in results)
     lat = [x for r in results for x in r["turn_latency_s"]]
-    md = [f"# Text eval: brain = {args.llm}, judge = {args.judge}", "",
+    md = [f"# Text eval: brain = {args.llm}, judge = {args.judge}", "", summarise(results), "",
           f"Passed {p}/{n}. Median text turn time {sorted(lat)[len(lat)//2] if lat else '-'} s (includes tool calls).", "",
           "| Case | Category | Lang | Result | Problems |", "|---|---|---|---|---|"]
     for r in results:
