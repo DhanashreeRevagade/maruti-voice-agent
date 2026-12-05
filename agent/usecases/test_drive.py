@@ -2,25 +2,30 @@ from livekit.agents import RunContext, function_tool
 
 from . import slots
 from .base import CallState
-from .booking_flow import check_availability, confirm_booking, discard_pending_booking, prepare
+from .booking_flow import (
+    check_availability, confirm_booking, discard_pending_booking, find_centres, prepare,
+)
 
 NAME = "test_drive"
 INSTRUCTIONS = """
 Test drives: collect car model, city, date, time, name and 10-digit mobile number, one or
-two at a time. Use check_test_drive_slots before offering times. Then call
+two at a time. Use find_centres to offer centres, then check_test_drive_slots before offering times. Then call
 prepare_test_drive, read the details back, and call confirm_booking only after a clear yes.
 """
 
 
 @function_tool
-async def check_test_drive_slots(context: RunContext[CallState], city: str, date: str) -> str:
-    """Free test drive times for a city and date.
+async def check_test_drive_slots(
+    context: RunContext[CallState], city: str, date: str, centre: str = ""
+) -> str:
+    """Free test drive times at a centre for a date.
 
     Args:
         city: one of Mumbai, Delhi, Bengaluru, Pune
         date: YYYY-MM-DD
+        centre: centre name from find_centres; leave empty for the city's first centre
     """
-    return await check_availability(context.userdata, "test_drive", city, date)
+    return await check_availability(context.userdata, "test_drive", city, date, centre)
 
 
 @function_tool
@@ -32,6 +37,7 @@ async def prepare_test_drive(
     time: str,
     customer_name: str,
     mobile_number: str,
+    centre: str = "",
 ) -> str:
     """Validate a test drive booking and get the read-back text.
 
@@ -42,10 +48,14 @@ async def prepare_test_drive(
         time: HH:MM in 24h, e.g. 15:00
         customer_name: as the customer said it
         mobile_number: 10 digits
+        centre: centre name from find_centres; empty = the city's first centre
     """
     errs = []
     m = slots.norm_model(car_model) or errs.append(f"model must be one of {slots.TEST_DRIVE_MODELS}")
     c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
+    ctr = None
+    if c:
+        ctr = slots.norm_centre(c, centre) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
     d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")
     t = slots.norm_time(time) or errs.append("time must be on the hour, 10 AM to 5 PM")
     p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
@@ -56,14 +66,14 @@ async def prepare_test_drive(
     record = {
         "kind": "test_drive",
         "booking_id": slots.new_booking_id("TD"),
-        "car_model": m, "location": c, "date": d.isoformat(), "time": t,
+        "car_model": m, "location": slots.location_key(c, ctr), "date": d.isoformat(), "time": t,
         "name": customer_name.strip(), "phone": p, "details": "",
     }
     record["readback"] = (
-        f"Test drive of {m} in {c} on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, "
+        f"Test drive of {m} at the {ctr} centre in {c} on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, "
         f"for {record['name']}, mobile {slots.spoken_phone(p)}."
     )
     return await prepare(context.userdata, record)
 
 
-TOOLS = [check_test_drive_slots, prepare_test_drive, confirm_booking, discard_pending_booking]
+TOOLS = [find_centres, check_test_drive_slots, prepare_test_drive, confirm_booking, discard_pending_booking]

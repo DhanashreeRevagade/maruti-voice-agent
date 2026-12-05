@@ -14,7 +14,7 @@ NAME = "troubleshooting"
 INSTRUCTIONS = """
 Troubleshooting: call get_troubleshooting_steps with the issue and the customer's own words.
 Give at most 2 steps at a time, then check if it helped. If steps don't fix it, offer a
-service booking. If the tool says SAFETY, do not give any advice: tell the customer to stop
+service booking. If the tool says URGENT_BREAKDOWN, roadside help comes first, not a booking. If the tool says SAFETY, do not give any advice: tell the customer to stop
 driving if it is safe to do so, and call transfer_to_human with priority high.
 """
 
@@ -26,6 +26,13 @@ SAFETY_PATTERNS = [
     r"fire", r"आग", r"\baag\b", r"burning smell", r"जलने की", r"fuel leak", r"petrol leak",
     r"leak", r"accident", r"एक्सीडेंट", r"crash", r"seat ?belt", r"tyre burst", r"tire burst",
     r"वार्निंग",
+]
+
+# Urgent breakdown = the car is stuck NOW. Different from routine service: roadside help first.
+URGENT_PATTERNS = [
+    r"stuck", r"stranded", r"broke down", r"broken down", r"breakdown", r"on the (highway|road)",
+    r"middle of the (road|highway)", r"need (a )?tow", r"towing", r"tow truck", r"can'?t move",
+    r"रास्ते में", r"बीच रास्ते", r"फंस", r"हाईवे", r"highway pe", r"rasta?e? mein", r"bich rast",
 ]
 
 ISSUES = {
@@ -66,6 +73,11 @@ def is_safety_issue(text: str) -> bool:
     return any(re.search(p, t) for p in SAFETY_PATTERNS)
 
 
+def is_urgent_breakdown(text: str) -> bool:
+    t = text.lower()
+    return any(re.search(p, t) for p in URGENT_PATTERNS)
+
+
 @function_tool
 async def get_troubleshooting_steps(
     context: RunContext[CallState], issue: str, customer_words: str
@@ -80,6 +92,13 @@ async def get_troubleshooting_steps(
         return (
             "SAFETY. This may be a safety issue. Give NO repair advice. Tell the customer to stop "
             "driving if it is safe, and call transfer_to_human with priority high."
+        )
+    if is_urgent_breakdown(customer_words):
+        return (
+            "URGENT_BREAKDOWN. The car is stuck now, so skip routine steps. Tell the customer to move "
+            "to a safe spot with hazard lights on, and to call Maruti roadside assistance on "
+            "1800-102-1800 for towing or on-site help. Then call transfer_to_human with priority "
+            "high so a specialist follows up. Do not offer a service booking until they are safe."
         )
     steps = ISSUES.get(issue.strip().lower())
     if not steps:

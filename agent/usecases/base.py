@@ -30,6 +30,8 @@ class CallState:
     pending_at_turn: int = -1
     bookings: list[str] = field(default_factory=list)
     handoff_done: bool = False
+    confirmed: dict[str, str] = field(default_factory=dict)  # idempotency: booking key -> booking id
+    save_failures: int = 0
     notify: Any = None  # async callable(dict): pushes a status message to the web page
 
 

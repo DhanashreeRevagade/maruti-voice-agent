@@ -13,6 +13,13 @@ from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 CITIES = ["Mumbai", "Delhi", "Bengaluru", "Pune"]
+# SIMULATED demo centres (not real Maruti dealerships). Two per city so "find a centre" is a real step.
+CENTRES = {
+    "Mumbai": ["Andheri", "Thane"],
+    "Delhi": ["Okhla", "Dwarka"],
+    "Bengaluru": ["Whitefield", "Koramangala"],
+    "Pune": ["Kothrud", "Hinjewadi"],
+}
 TIMES = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"]
 DAYS_AHEAD = 7
 TEST_DRIVE_MODELS = [
@@ -40,6 +47,19 @@ def norm_city(city: str) -> str | None:
     alias = {"bangalore": "bengaluru", "new delhi": "delhi", "bombay": "mumbai", "poona": "pune"}
     c = alias.get(c, c)
     return next((x for x in CITIES if x.lower() == c), None)
+
+
+def norm_centre(city: str, centre: str) -> str | None:
+    """Centre inside a (normalised) city. Blank means the city's first centre."""
+    options = CENTRES[city]
+    if not centre.strip():
+        return options[0]
+    c = centre.strip().lower()
+    return next((x for x in options if x.lower() in c or c in x.lower()), None)
+
+
+def location_key(city: str, centre: str) -> str:
+    return f"{city} - {centre}"
 
 
 def norm_model(model: str) -> str | None:

@@ -49,6 +49,10 @@ function doPost(e) {
   try {
     if (body.action === 'booking') {
       const sh = sheetFor('booking');
+      // Idempotency: the agent retries with the same Booking ID after a timeout; never write it twice
+      if (sh.getDataRange().getDisplayValues().slice(1).some(x => x[1] === r.booking_id)) {
+        return json({ ok: true, duplicate: true });
+      }
       // Double-booking guard: refuse if the slot was taken a moment ago
       const rows = sh.getDataRange().getDisplayValues().slice(1);
       if (rows.some(x => x[2] === r.kind && x[3] === r.date && x[4] === r.time && x[8] === (r.location || ''))) {

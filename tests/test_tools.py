@@ -78,3 +78,72 @@ def test_language_detection():
     assert not looks_english("मेरी गाड़ी का AC ठंडा नहीं कर रहा")
     assert unsupported_script("எனக்கு ஒரு டெஸ்ட் டிரைவ் வேண்டும்")
     assert not unsupported_script("मुझे test drive चाहिए")
+
+
+class FlakyStore(JsonFileStore):
+    """Fails the first N save_booking calls, to test graceful failure and idempotency."""
+
+    def __init__(self, path, fail_times):
+        super().__init__(path)
+        self.fail_times = fail_times
+        self.saves = 0
+
+    async def save_booking(self, record):
+        self.saves += 1
+        if self.fail_times > 0:
+            self.fail_times -= 1
+            raise RuntimeError("sheet down")
+        await super().save_booking(record)
+
+
+def _prep(c, **kw):
+    d = slots.open_dates()[1].isoformat()
+    args = dict(car_model="Swift", city="Mumbai", date=d, time="12:00", customer_name="Asha",
+                mobile_number="9876543210")
+    args.update(kw)
+    return call(test_drive.prepare_test_drive, c, **args)
+
+
+def test_confirm_is_idempotent_and_does_not_double_book(tmp_path):
+    c = ctx(tmp_path)
+    assert _prep(c).startswith("READ_BACK")
+    c.userdata.user_turns += 1
+    first = call(booking_flow.confirm_booking, c)
+    assert first.startswith("BOOKED")
+    # model calls confirm again, or the caller asks again: same booking, no second row
+    c.userdata.pending = None
+    assert _prep(c).startswith("ALREADY_BOOKED")
+    assert len(run(c.userdata.store.taken_slots("test_drive", slots.open_dates()[1].isoformat(), "Mumbai - Andheri"))) == 1
+
+
+def test_sheet_failure_is_graceful_then_handed_to_human(tmp_path):
+    st = types.SimpleNamespace(userdata=CallState(call_id="t", store=FlakyStore(str(tmp_path / "f.json"), 99), kb=KB))
+    assert _prep(st).startswith("READ_BACK")
+    st.userdata.user_turns += 1
+    r1 = call(booking_flow.confirm_booking, st)
+    assert r1.startswith("SAVE_FAILED.") and st.userdata.pending  # kept, same id on retry
+    r2 = call(booking_flow.confirm_booking, st)
+    assert r2.startswith("SAVE_FAILED_TWICE") and st.userdata.handoff_done and not st.userdata.pending
+
+
+def test_retry_after_one_failure_reuses_same_id(tmp_path):
+    st = types.SimpleNamespace(userdata=CallState(call_id="t", store=FlakyStore(str(tmp_path / "g.json"), 1), kb=KB))
+    _prep(st)
+    st.userdata.user_turns += 1
+    bid = st.userdata.pending["booking_id"]
+    out = call(booking_flow.confirm_booking, st)  # first attempt fails, internal retry succeeds
+    assert out.startswith("BOOKED") and bid in out and st.userdata.store.saves == 2
+
+
+def test_centres(tmp_path):
+    c = ctx(tmp_path)
+    assert "Andheri" in call(booking_flow.find_centres, c, "bombay")
+    assert slots.norm_centre("Pune", "hinjewadi") == "Hinjewadi" and slots.norm_centre("Pune", "Andheri") is None
+
+
+def test_urgent_breakdown_is_separate_from_routine(tmp_path):
+    c = ctx(tmp_path)
+    urgent = call(troubleshooting.get_troubleshooting_steps, c, "wont_start", "my car broke down on the highway and won't start")
+    assert urgent.startswith("URGENT_BREAKDOWN") and "1800-102-1800" in urgent
+    routine = call(troubleshooting.get_troubleshooting_steps, c, "wont_start", "car won't start in the morning, clicking sound")
+    assert routine.startswith("Steps")
