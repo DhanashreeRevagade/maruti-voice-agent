@@ -22,3 +22,34 @@ jobs:
         run: |
           curl -sSL -G "$URL" --data-urlencode "action=taken" --data-urlencode "kind=test_drive" \
             --data-urlencode "date=2030-01-01" --data-urlencode "location=Pune" --data-urlencode "secret=$SECRET" | head -c 400; echo
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Same code path the agent uses (SheetsStore)
+        env:
+          SHEETS_WEBAPP_URL: ${{ secrets.SHEETS_WEBAPP_URL }}
+          SHEETS_SECRET: ${{ secrets.SHEETS_SECRET }}
+        run: |
+          pip install -q httpx
+          python - <<'PY'
+          import asyncio, importlib.util
+          spec = importlib.util.spec_from_file_location("sheets", "agent/stores/sheets.py")
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          async def main():
+              s = m.SheetsStore()
+              print("taken before:", await s.taken_slots("service", "2030-01-02", "Pune"))
+              await s.save_booking({"booking_id": "TEST-0002", "kind": "service", "date": "2030-01-02", "time": "10:00",
+                                    "name": "TEST via agent code - delete", "phone": "9000000001", "car_model": "Baleno (MH12AB1234)",
+                                    "location": "Pune", "details": "free service", "call_id": "test"})
+              print("taken after:", await s.taken_slots("service", "2030-01-02", "Pune"))
+              try:
+                  await s.save_booking({"booking_id": "TEST-0003", "kind": "service", "date": "2030-01-02", "time": "10:00",
+                                        "name": "dup", "phone": "9000000002", "location": "Pune"})
+                  print("DOUBLE BOOKING ALLOWED (bad)")
+              except Exception as e:
+                  print("double booking refused:", e)
+              await s.save_handoff({"call_id": "test", "reason": "connectivity test", "priority": "normal", "name": "TEST", "phone": "9000000003"})
+              await s.save_transcript({"call_id": "test", "duration_s": 1, "models": "test", "turns": [{"role": "user", "text": "hi"}]})
+              print("handoff + transcript written")
+          asyncio.run(main())
+          PY
