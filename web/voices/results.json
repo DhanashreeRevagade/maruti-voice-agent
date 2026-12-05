@@ -1,0 +1,119 @@
+[
+ {
+  "id": "current-v3-priya",
+  "note": "Current voice (Bulbul v3, priya)",
+  "model": "bulbul:v3",
+  "speaker": "priya",
+  "file": "current-v3-priya.mp3",
+  "first_audio_s": 1.7,
+  "clarity": 89,
+  "heard": [
+   "Hello, I am Ria from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at our Baner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v3-ishita",
+  "note": "Bulbul v3, ishita (Sarvam's recommended English female)",
+  "model": "bulbul:v3",
+  "speaker": "ishita",
+  "file": "v3-ishita.mp3",
+  "first_audio_s": 1.29,
+  "clarity": 94,
+  "heard": [
+   "Hello, I am Riya from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at our Banner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v4-simran-customer",
+  "note": "Bulbul v4 Flash, Simran, customer care",
+  "model": "bulbul:v4-flash",
+  "speaker": "simran_en_customer",
+  "file": "v4-simran-customer.mp3",
+  "first_audio_s": 0.76,
+  "clarity": 100,
+  "heard": [
+   "Hello, I am Riya from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at our Baner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v4-ishita-customer",
+  "note": "Bulbul v4 Flash, Ishita, customer care",
+  "model": "bulbul:v4-flash",
+  "speaker": "ishita_en_customer",
+  "file": "v4-ishita-customer.mp3",
+  "first_audio_s": 0.77,
+  "clarity": 100,
+  "heard": [
+   "Hello, I am Riya from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at our Baner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v4-neha-customer",
+  "note": "Bulbul v4 Flash, Neha, customer care",
+  "model": "bulbul:v4-flash",
+  "speaker": "neha_en_customer",
+  "file": "v4-neha-customer.mp3",
+  "first_audio_s": 0.75,
+  "clarity": 89,
+  "heard": [
+   "Hello, I am Ria from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at our Baner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v4-shalini-customer",
+  "note": "Bulbul v4 Flash, Shalini, customer care",
+  "model": "bulbul:v4-flash",
+  "speaker": "shalini_en_customer",
+  "file": "v4-shalini-customer.mp3",
+  "first_audio_s": 0.88,
+  "clarity": 94,
+  "heard": [
+   "Hello, I am Riya from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at a Barnar showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v4-simran-automobile",
+  "note": "Bulbul v4 Flash, Simran, automobile",
+  "model": "bulbul:v4-flash",
+  "speaker": "simran_en_automobile",
+  "file": "v4-simran-automobile.mp3",
+  "first_audio_s": 0.76,
+  "clarity": 94,
+  "heard": [
+   "Hello, I am Riya from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at our Banner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "v4-simran-conversation",
+  "note": "Bulbul v4 Flash, Simran, conversational",
+  "model": "bulbul:v4-flash",
+  "speaker": "simran_en_conversation",
+  "file": "v4-simran-conversation.mp3",
+  "first_audio_s": 0.76,
+  "clarity": 94,
+  "heard": [
+   "Hello, I am Riya from Maruti Suzuki. How can I help you today?",
+   "Your Brezza test drive at R Banner showroom in Pune is confirmed for Monday at eleven thirty in the morning. The details are sent to your mobile by SMS.",
+   "Is there anything else I can help you with?"
+  ]
+ },
+ {
+  "id": "gemini-kore",
+  "note": "Gemini TTS, Kore (backup voice, free tier)",
+  "error": "APIStatusError: message='gemini tts: client error', status_code=400, retryable=False, body={\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Invalid JSON payload received. Unknown name \\\"speechConfig\\\" "
+ }
+]
