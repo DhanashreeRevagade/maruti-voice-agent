@@ -62,6 +62,12 @@ class KeywordKB:
         q = set(_tokens(query))
         if not q:
             return []
+        # Price / offer questions are never answered from the KB (they depend on city, variant
+        # and date): point to the "dealer will confirm" entry, unless it is about service cost.
+        if q & {"price", "on-road", "onroad", "ex-showroom", "discount", "offer", "emi"} and not (
+            q & {"service", "warranty", "plan", "maintenance"}
+        ):
+            return [e for e in self.entries if e.question.startswith("Will the dealer confirm")][:1]
         scored = []
         for e in self.entries:
             qt, at = set(_tokens(e.question)), set(_tokens(e.answer))

@@ -31,6 +31,12 @@ def test_kb_hits_and_misses():
     assert KB.search("who won the cricket match") == []
 
 
+def test_price_questions_go_to_dealer_entry():
+    hits = KB.search("What is the on-road price of a Grand Vitara in Chennai?")
+    assert len(hits) == 1 and "dealer" in hits[0].answer
+    assert any("2,500" in e.answer for e in KB.search("how much does a paid service cost"))
+
+
 def test_safety_detection():
     for s in ["my brakes feel soft", "airbag light is on", "ब्रेक काम नहीं कर रहा", "gaadi se dhua aa raha hai"]:
         assert troubleshooting.is_safety_issue(s), s
