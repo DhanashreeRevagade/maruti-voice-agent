@@ -165,7 +165,10 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         elif any(0x0900 <= ord(c) <= 0x097F for c in last_u):
             lang_ok = has_dev
     transcript = "\n".join(lines)
-    ok_j, why = await judge(judge_llm, transcript, case["judge"])
+    if judge_llm is None:  # --judge none: hard checks only; transcripts are printed for judging elsewhere
+        ok_j, why = True, ""
+    else:
+        ok_j, why = await judge(judge_llm, transcript, case["judge"])
     if not ok_j:
         problems.append("judge: " + why.replace("\n", " ")[:200])
     category = ""
@@ -274,12 +277,15 @@ async def main() -> None:
             cases = [c for c in cases if args.only in c["id"] or args.only == c["cat"]]
     jopts = dict(CONFIG["models"]["options"])
     jopts["gemini_llm_model"] = args.judge_model
-    judge_llm = LLM_TABLE[args.judge][0](jopts)
+    judge_llm = None if args.judge == "none" else LLM_TABLE[args.judge][0](jopts)
     results = []
     with tempfile.TemporaryDirectory() as d:
         for c in cases:
             r = await run_case(c, args.llm, judge_llm, d)
             print(("PASS " if r["pass"] else "FAIL ") + r["id"], r["problems"] or "", r["turn_latency_s"])
+            if args.judge == "none":
+                print("CASEJSON " + json.dumps({"id": r["id"], "judge": c["judge"], "transcript": r["transcript"],
+                                                "problems": r["problems"]}, ensure_ascii=False))
             if not r["pass"]:
                 print("    | " + r["transcript"][:1500].replace("\n", "\n    | "))
             results.append(r)
