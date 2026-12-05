@@ -2,166 +2,217 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2a6f">
 <title>Maruti Suzuki Voice Support (Demo)</title>
 <style>
-  :root { --blue:#1b3c8c; --ink:#1d2433; --muted:#667085; --bg:#f4f6fb; --card:#fff; --ok:#12805c; --warn:#b54708; }
+  :root { --blue:#0b2a6f; --blue2:#1b4fd8; --ink:#1b2333; --muted:#667085; --bg:#f3f5fa; --card:#fff;
+          --ok:#12805c; --warn:#b54708; --danger:#d92d20; --line:#e4e7ee; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--blue); color:#fff; padding:18px 24px; }
-  header h1 { margin:0; font-size:20px; font-weight:600; }
-  header p { margin:4px 0 0; opacity:.85; font-size:14px; }
-  main { max-width:760px; margin:24px auto; padding:0 16px; }
-  .card { background:var(--card); border-radius:14px; padding:20px; box-shadow:0 1px 3px rgba(16,24,40,.08); margin-bottom:16px; }
-  .callrow { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
-  button { font:inherit; border:0; border-radius:999px; padding:14px 26px; font-size:16px; font-weight:600; cursor:pointer; }
-  #start { background:var(--blue); color:#fff; }
-  #stop { background:#d92d20; color:#fff; display:none; }
-  button:disabled { opacity:.5; cursor:default; }
-  #status { color:var(--muted); font-size:14px; }
-  .orb { width:18px; height:18px; border-radius:50%; background:#cfd4dc; transition:transform .1s; }
-  .orb.listening { background:var(--ok); } .orb.speaking { background:var(--blue); } .orb.thinking { background:#f79009; }
-  #banner { display:none; background:#fffaeb; color:var(--warn); border:1px solid #fedf89; border-radius:10px; padding:10px 14px; font-size:14px; margin-top:14px; }
-  #log { display:flex; flex-direction:column; gap:10px; min-height:120px; max-height:52vh; overflow-y:auto; }
-  .msg { max-width:85%; padding:10px 14px; border-radius:14px; line-height:1.45; font-size:15px; white-space:pre-wrap; }
-  .user { align-self:flex-end; background:#e8eefc; }
-  .agent { align-self:flex-start; background:#f2f4f7; }
-  .empty { color:var(--muted); font-size:14px; }
-  .meta { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:12px; }
+  html,body { margin:0; }
+  body { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
+  header { background:linear-gradient(135deg,var(--blue),var(--blue2)); color:#fff; padding:22px 20px 56px; }
+  .wrap { max-width:820px; margin:0 auto; }
+  header h1 { margin:0; font-size:22px; font-weight:650; letter-spacing:.2px; }
+  header p { margin:6px 0 0; opacity:.9; font-size:14.5px; line-height:1.5; }
+  .langs { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .chip { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:999px; padding:4px 12px; font-size:13px; }
+  main { max-width:820px; margin:-36px auto 0; padding:0 14px 28px; }
+  .card { background:var(--card); border-radius:16px; padding:18px; box-shadow:0 2px 10px rgba(16,24,40,.07); margin-bottom:14px; }
+
+  /* call panel */
+  .stage { display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 0 4px; }
+  .orbwrap { position:relative; width:112px; height:112px; margin-bottom:10px; }
+  .orb { position:absolute; inset:18px; border-radius:50%; background:#cfd4dc; transition:background .2s; }
+  .ring { position:absolute; inset:0; border-radius:50%; border:3px solid transparent; }
+  .state-listening .orb { background:var(--ok); } .state-listening .ring { border-color:rgba(18,128,92,.35); animation:pulse 1.6s infinite; }
+  .state-speaking .orb { background:var(--blue2); } .state-speaking .ring { border-color:rgba(27,79,216,.35); animation:pulse .9s infinite; }
+  .state-thinking .orb { background:#f79009; } .state-thinking .ring { border-color:rgba(247,144,9,.35); animation:pulse 1.2s infinite; }
+  @keyframes pulse { 0%{transform:scale(.88);opacity:1} 100%{transform:scale(1.12);opacity:0} }
+  #status { font-size:17px; font-weight:600; min-height:24px; }
+  #hint { color:var(--muted); font-size:13.5px; margin-top:4px; min-height:20px; }
+  .btnrow { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  button { font:inherit; border:0; border-radius:999px; padding:15px 30px; font-size:16.5px; font-weight:650; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #start { background:var(--blue2); color:#fff; box-shadow:0 4px 14px rgba(27,79,216,.35); }
+  #stop { background:var(--danger); color:#fff; display:none; }
+  #mute { background:#eef1f7; color:var(--ink); display:none; padding:15px 22px; }
+  button:disabled { opacity:.55; cursor:default; }
+
+  .banner { display:none; border-radius:12px; padding:11px 14px; font-size:14px; line-height:1.45; margin-top:14px; text-align:left; }
+  #fallback { background:#fffaeb; color:var(--warn); border:1px solid #fedf89; }
+  #handoff { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }
+  #errbox { background:#fef3f2; color:#b42318; border:1px solid #fecdca; }
+
+  .meta { display:none; justify-content:center; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:14px; }
   .meta b { color:var(--ink); font-weight:600; }
-  ul.try { margin:8px 0 0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.7; }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:20px; }
+
+  /* transcript */
+  h2 { font-size:15px; margin:0 0 10px; }
+  #log { display:flex; flex-direction:column; gap:10px; min-height:110px; max-height:46vh; overflow-y:auto; padding-right:2px; }
+  .msg { max-width:86%; padding:10px 14px; border-radius:16px; line-height:1.5; font-size:15.5px; white-space:pre-wrap; word-wrap:break-word; }
+  .user { align-self:flex-end; background:#e6edff; border-bottom-right-radius:4px; }
+  .agent { align-self:flex-start; background:#f2f4f7; border-bottom-left-radius:4px; }
+  .who { display:block; font-size:11px; color:var(--muted); margin-bottom:2px; text-transform:uppercase; letter-spacing:.5px; }
+  .empty { color:var(--muted); font-size:14px; }
+
+  /* try-saying */
+  .uc { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+  .uc div { border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.55; }
+  .uc b { display:block; font-size:13px; color:var(--blue); margin-bottom:4px; }
+  .uc i { color:var(--ink); font-style:normal; display:block; }
+  .note { color:var(--muted); font-size:13px; line-height:1.55; margin-top:10px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:6px 16px 26px; line-height:1.6; }
+  @media (max-width:480px) { header h1{font-size:19px} .msg{max-width:92%} button{width:100%} #mute{width:100%} .btnrow{width:100%} }
 </style>
 </head>
 <body>
-<header>
+<header><div class="wrap">
   <h1>Maruti Suzuki Voice Support</h1>
-  <p>Talk in Hindi, English or Hinglish. Test drives, service bookings, car problems and FAQs.</p>
-</header>
+  <p>Talk to our assistant Riya about test drives, service bookings, car problems and common questions.</p>
+  <div class="langs"><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Hinglish</span></div>
+</div></header>
+
 <main>
-  <div class="card">
-    <div class="callrow">
-      <button id="start">Start talking</button>
-      <button id="stop">End call</button>
-      <div class="orb" id="orb"></div>
-      <span id="status">Click start and allow microphone access.</span>
+  <section class="card">
+    <div class="stage" id="stage">
+      <div class="orbwrap"><div class="ring"></div><div class="orb"></div></div>
+      <div id="status">Ready when you are</div>
+      <div id="hint">Press the button and allow the microphone. Speak in Hindi, English or Hinglish. You can interrupt Riya any time.</div>
+      <div class="btnrow">
+        <button id="start">Start talking</button>
+        <button id="mute">Mute mic</button>
+        <button id="stop">End call</button>
+      </div>
     </div>
-    <div id="banner"></div>
-    <div class="meta" id="meta" style="display:none">
-      <span>Models: <b id="models">-</b></span>
-      <span>Last reply latency: <b id="lat">-</b></span>
+    <div class="banner" id="fallback" role="status"></div>
+    <div class="banner" id="handoff" role="status"></div>
+    <div class="banner" id="errbox" role="alert"></div>
+    <div class="meta" id="meta">
+      <span>Ear <b id="m-stt">-</b></span><span>Brain <b id="m-llm">-</b></span><span>Voice <b id="m-tts">-</b></span>
+      <span>Last reply <b id="lat">-</b></span>
     </div>
-  </div>
+  </section>
 
-  <div class="card">
-    <div id="log"><div class="empty">The conversation will appear here.</div></div>
-  </div>
+  <section class="card">
+    <h2>Conversation</h2>
+    <div id="log"><div class="empty">Your conversation will appear here as you talk.</div></div>
+  </section>
 
-  <div class="card">
-    <b>Things to try</b>
-    <ul class="try">
-      <li>"Mujhe kal Pune mein Swift ka test drive book karna hai"</li>
-      <li>"I want to book a free service for my Baleno in Mumbai"</li>
-      <li>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</li>
-      <li>"What is the warranty on a new Brezza?"</li>
-      <li>You can interrupt the assistant any time, just start speaking.</li>
-    </ul>
-  </div>
+  <section class="card">
+    <h2>Things you can say</h2>
+    <div class="uc">
+      <div><b>Book a test drive</b><i>"Mujhe kal Pune mein Swift ka test drive book karna hai"</i><i>"I'd like to test drive a Brezza in Bengaluru"</i></div>
+      <div><b>Book a service</b><i>"Meri Wagon R ki free service book karni hai"</i><i>"Book a service for my Baleno in Mumbai"</i></div>
+      <div><b>Car problem</b><i>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</i><i>"My car won't start, it just clicks"</i></div>
+      <div><b>Questions</b><i>"Warranty kitne saal ki hoti hai?"</i><i>"What is the Smart Maintenance Plan?"</i></div>
+    </div>
+    <p class="note">For safety issues such as brakes, airbags, warning lights or smoke, Riya will not give repair advice. She will ask you to stop driving if it is safe and arrange a callback from a human specialist.
+    Demo bookings are available in Mumbai, Delhi, Bengaluru and Pune, Monday to Saturday, 10 AM to 5 PM, for the next 7 days.</p>
+  </section>
 </main>
-<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Bookings are not real.</footer>
+<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Bookings are not real.<br>
+Calls are transcribed and logged to improve the demo. Please do not share real personal details.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script>
 <script>
 const LK = window.LivekitClient;
 const $ = (id) => document.getElementById(id);
-let room = null;
+let room = null, muted = false;
 const bubbles = {};
 
-function setStatus(text, state) {
+function setState(text, state, hint) {
   $('status').textContent = text;
-  $('orb').className = 'orb ' + (state || '');
+  $('stage').className = 'stage ' + (state ? 'state-' + state : '');
+  if (hint !== undefined) $('hint').textContent = hint;
 }
+function banner(id, text) { const b = $(id); b.textContent = text; b.style.display = text ? 'block' : 'none'; }
 
 function upsertBubble(id, who, text) {
   const log = $('log');
-  const empty = log.querySelector('.empty');
-  if (empty) empty.remove();
+  const empty = log.querySelector('.empty'); if (empty) empty.remove();
   let el = bubbles[id];
   if (!el) {
     el = document.createElement('div');
     el.className = 'msg ' + who;
-    log.appendChild(el);
-    bubbles[id] = el;
+    el.innerHTML = '<span class="who">' + (who === 'user' ? 'You' : 'Riya') + '</span><span class="t"></span>';
+    log.appendChild(el); bubbles[id] = el;
   }
-  el.textContent = text;
+  el.querySelector('.t').textContent = text;
   log.scrollTop = log.scrollHeight;
 }
 
 async function start() {
   $('start').disabled = true;
-  setStatus('Connecting...', 'thinking');
+  banner('errbox', ''); banner('fallback', ''); banner('handoff', '');
+  setState('Connecting...', 'thinking', 'Setting up a secure voice connection.');
   try {
     const r = await fetch('/api/token');
-    const { url, token, error } = await r.json();
-    if (error) throw new Error(error);
+    const data = await r.json();
+    if (!r.ok || data.error) throw new Error(data.error || 'server error');
 
     room = new LK.Room({ adaptiveStream: true, dynacast: true });
-
     room.on(LK.RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind === 'audio') document.body.appendChild(track.attach());
+      if (track.kind === 'audio') { const el = track.attach(); el.setAttribute('playsinline', ''); document.body.appendChild(el); }
     });
     room.on(LK.RoomEvent.ParticipantAttributesChanged, (changed, p) => {
       const s = p.attributes && p.attributes['lk.agent.state'];
       if (!s) return;
-      const map = { listening: ['Listening... go ahead', 'listening'], thinking: ['Thinking...', 'thinking'],
-                    speaking: ['Speaking (you can interrupt)', 'speaking'], initializing: ['Starting...', 'thinking'] };
-      if (map[s]) setStatus(map[s][0], map[s][1]);
+      const map = {
+        initializing: ['Riya is joining...', 'thinking'],
+        listening: ['Listening... go ahead', 'listening'],
+        thinking: ['Thinking...', 'thinking'],
+        speaking: ['Riya is speaking', 'speaking'],
+      };
+      if (map[s]) setState(map[s][0], map[s][1], s === 'speaking' ? 'You can interrupt by just talking.' : 'Speak naturally in Hindi, English or Hinglish.');
     });
-    room.on(LK.RoomEvent.Disconnected, () => endUI('Call ended.'));
+    room.on(LK.RoomEvent.Disconnected, () => endUI('Call ended', 'Press the button to start a new call.'));
 
-    // Live captions for both sides
     room.registerTextStreamHandler('lk.transcription', async (reader, info) => {
-      const seg = reader.info.attributes?.['lk.segment_id'] || reader.info.id;
+      const seg = (reader.info.attributes && reader.info.attributes['lk.segment_id']) || reader.info.id;
       const who = info.identity === room.localParticipant.identity ? 'user' : 'agent';
       let text = '';
-      for await (const chunk of reader) {
-        text += chunk;
-        upsertBubble(seg, who, text);
-      }
+      for await (const chunk of reader) { text += chunk; upsertBubble(seg, who, text); }
     });
 
-    // Status from the agent: active models, latency, fallback notices
     room.registerTextStreamHandler('maruti.status', async (reader) => {
       const msg = JSON.parse(await reader.readAll());
       if (msg.active) {
         $('meta').style.display = 'flex';
-        $('models').textContent = `ear ${msg.active.stt} / brain ${msg.active.llm} / voice ${msg.active.tts}`;
+        $('m-stt').textContent = msg.active.stt; $('m-llm').textContent = msg.active.llm; $('m-tts').textContent = msg.active.tts;
       }
-      if (msg.type === 'latency' && msg.response_s) $('lat').textContent = msg.response_s.toFixed(2) + ' s';
-      if (msg.type === 'fallback') { $('banner').style.display = 'block'; $('banner').textContent = msg.message; }
+      if (msg.type === 'latency' && msg.response_s) $('lat').textContent = msg.response_s.toFixed(1) + ' s';
+      if (msg.type === 'fallback') banner('fallback', 'Usage limit reached on the primary service, so the call switched to a backup. Voice or accuracy may differ slightly. (' + msg.message + ')');
+      if (msg.type === 'handoff') banner('handoff', 'A human specialist will call you back' + (msg.priority === 'high' ? ' shortly, as this may be a safety issue. If the car is unsafe, please stop driving and call 1800-102-1800.' : '.'));
     });
 
-    await room.connect(url, token);
+    await room.connect(data.url, data.token);
     await room.localParticipant.setMicrophoneEnabled(true);
-    setStatus('Connected. Waiting for the assistant...', 'thinking');
-    $('stop').style.display = 'inline-block';
-    $('start').style.display = 'none';
+    setState('Connected', 'thinking', 'Waiting for Riya to say hello.');
+    $('start').style.display = 'none'; $('stop').style.display = 'inline-block'; $('mute').style.display = 'inline-block';
   } catch (e) {
     console.error(e);
-    endUI('Could not connect: ' + e.message);
+    const denied = /permission|denied|NotAllowed/i.test(String(e));
+    banner('errbox', denied ? 'Microphone access was blocked. Please allow the microphone in your browser and try again.'
+                            : 'Could not connect: ' + e.message + '. Please try again in a moment.');
+    endUI('Not connected', 'Press the button to try again.');
   }
 }
 
-function endUI(text) {
-  setStatus(text, '');
-  $('start').disabled = false;
-  $('start').style.display = 'inline-block';
-  $('start').textContent = 'Start a new call';
-  $('stop').style.display = 'none';
+function endUI(text, hint) {
+  setState(text, '', hint);
+  muted = false; $('mute').textContent = 'Mute mic';
+  $('start').disabled = false; $('start').style.display = 'inline-block'; $('start').textContent = 'Start talking';
+  $('stop').style.display = 'none'; $('mute').style.display = 'none';
 }
 
 $('start').onclick = start;
 $('stop').onclick = async () => { if (room) await room.disconnect(); };
+$('mute').onclick = async () => {
+  if (!room) return;
+  muted = !muted;
+  await room.localParticipant.setMicrophoneEnabled(!muted);
+  $('mute').textContent = muted ? 'Unmute mic' : 'Mute mic';
+};
 </script>
 </body>
 </html>

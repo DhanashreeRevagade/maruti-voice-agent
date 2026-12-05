@@ -167,6 +167,8 @@ async def entrypoint(ctx: JobContext) -> None:
         except Exception:  # noqa: BLE001
             log.debug("status send failed", exc_info=True)
 
+    state.notify = send_status
+
     def on_fallback(kind: str, names: list[str]):
         def handler(ev) -> None:
             if not ev.available and active[kind] == names[0] and len(names) > 1:

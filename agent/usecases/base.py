@@ -30,6 +30,7 @@ class CallState:
     pending_at_turn: int = -1
     bookings: list[str] = field(default_factory=list)
     handoff_done: bool = False
+    notify: Any = None  # async callable(dict): pushes a status message to the web page
 
 
 @dataclass

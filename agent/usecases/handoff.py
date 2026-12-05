@@ -48,6 +48,8 @@ async def transfer_to_human(
     except Exception:  # noqa: BLE001
         return "SAVE_FAILED. Ask them to call 1800-102-1800 directly."
     s.handoff_done = True
+    if s.notify:
+        await s.notify({"type": "handoff", "priority": "high" if priority.lower() == "high" else "normal"})
     when = "within 15 minutes" if priority.lower() == "high" else "within 2 working hours"
     extra = "" if phone else " Since we don't have their number, also give them 1800-102-1800."
     return f"LOGGED. Tell the customer a support specialist will call back {when}.{extra}"
