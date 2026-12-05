@@ -144,6 +144,8 @@ async def main() -> None:
         for c in cases:
             r = await run_case(c, args.llm, judge_llm, d)
             print(("PASS " if r["pass"] else "FAIL ") + r["id"], r["problems"] or "", r["turn_latency_s"])
+            if not r["pass"]:
+                print("    | " + r["transcript"][:1500].replace("\n", "\n    | "))
             results.append(r)
             await asyncio.sleep(args.pause)
     out = HERE / "results"
