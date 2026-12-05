@@ -1,0 +1,24 @@
+# Writes one clearly-marked TEST row to the bookings sheet and reads availability back.
+name: Check bookings sheet
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      URL: ${{ secrets.SHEETS_WEBAPP_URL }}
+      SECRET: ${{ secrets.SHEETS_SECRET }}
+    steps:
+      - name: Availability read
+        run: |
+          curl -sSL -G "$URL" --data-urlencode "action=taken" --data-urlencode "kind=test_drive" \
+            --data-urlencode "date=2030-01-01" --data-urlencode "location=Pune" --data-urlencode "secret=$SECRET" | head -c 400; echo
+      - name: Write TEST booking
+        run: |
+          curl -sSL -X POST "$URL" -H 'Content-Type: application/json' -d "{\"action\":\"booking\",\"secret\":\"$SECRET\",\"record\":{\"booking_id\":\"TEST-0001\",\"kind\":\"test_drive\",\"date\":\"2030-01-01\",\"time\":\"11:00\",\"name\":\"TEST - please delete\",\"phone\":\"9000000000\",\"car_model\":\"Swift\",\"location\":\"Pune\",\"details\":\"connectivity test\",\"call_id\":\"test\"}}" | head -c 400; echo
+      - name: Read back (slot should now be taken)
+        run: |
+          curl -sSL -G "$URL" --data-urlencode "action=taken" --data-urlencode "kind=test_drive" \
+            --data-urlencode "date=2030-01-01" --data-urlencode "location=Pune" --data-urlencode "secret=$SECRET" | head -c 400; echo
