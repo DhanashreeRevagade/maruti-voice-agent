@@ -259,7 +259,7 @@ async def main() -> None:
     ap.add_argument("--only", default="")
     ap.add_argument("--cases", default="cases", help="cases (main set) or catalogue (50-case interview catalogue)")
     ap.add_argument("--llm-model", default="", help="override the model name of the brain under test")
-    ap.add_argument("--judge-model", default="gemini-3.5-flash")
+    ap.add_argument("--judge-model", default="gemini-3.1-flash-lite")
     ap.add_argument("--gate", action="store_true",
                     help="exit 1 if any hard check fails (wrong tools, wrong booking state). Judge verdicts are reported, not gating")
     ap.add_argument("--pause", type=float, default=0, help="seconds between cases (free-tier rate limits)")
