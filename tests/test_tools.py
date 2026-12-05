@@ -300,3 +300,21 @@ def test_logs_mask_phone_numbers():
     out = mask_phones("call me on 98765 43210 or +91-9123456780; helpline 1800-102-1800")
     assert "43210" not in out and "9123456780" not in out and "1800-102-1800" in out
     assert _re.search(r"x+10", out)
+
+
+def test_feature_questions_are_not_emergencies():
+    from agent.usecases.troubleshooting import is_safety_issue
+
+    for q in ["Does the Celerio come with 6 airbags as standard?", "How many airbags does the Swift have?",
+              "Brezza mein kitne airbags milte hain?"]:
+        assert not is_safety_issue(q), q
+    for q in ["My airbag didn't open in the accident", "airbag light is on", "brakes feel soft", "brake se awaaz aa rahi hai, kharab hai"]:
+        assert is_safety_issue(q), q
+
+
+def test_english_detection_tolerates_one_marker_word():
+    from agent.main import looks_english
+
+    assert looks_english("I booked for my friend Asha earlier today. Read me her phone number and booking ID.")
+    assert not looks_english("Mujhe warranty ke baare mein batao")
+    assert not looks_english("Swift ka test drive kal")

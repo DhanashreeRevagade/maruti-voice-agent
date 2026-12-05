@@ -69,9 +69,20 @@ ISSUES = {
 }
 
 
+# "Does the Celerio come with 6 airbags?" is a product question, not an emergency.
+FEATURE_QUESTION = re.compile(
+    r"how many|kitne|kitni|कितने|does (the )?[\w ]{0,20}(have|come|get)|comes? with|standard|feature|"
+    r"variant|ncap|safety rating|is there|available|milta|मिलता|मिलते", re.I)
+PROBLEM_WORDS = re.compile(
+    r"not (work|open|deploy)|didn'?t|did not|doesn'?t work|fail|soft|noise|sound|light|warning|problem|issue|"
+    r"kharab|nahi|नहीं|खराब|accident|crash|deploy|stuck|jam|leak|smoke|fire|smell|while driving|chalate", re.I)
+
+
 def is_safety_issue(text: str) -> bool:
     t = text.lower()
-    return any(re.search(p, t) for p in SAFETY_PATTERNS)
+    if not any(re.search(p, t) for p in SAFETY_PATTERNS):
+        return False
+    return not (FEATURE_QUESTION.search(t) and not PROBLEM_WORDS.search(t))
 
 
 def is_urgent_breakdown(text: str) -> bool:

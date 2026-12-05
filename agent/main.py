@@ -115,8 +115,10 @@ def looks_english(text: str) -> bool:
     letters = [c for c in text if c.isalpha()]
     if len(letters) < 6 or sum(c.isascii() for c in letters) / len(letters) < 0.95:
         return False
-    words = {w.strip(".,?!'\"").lower() for w in text.split()}
-    return not (words & HINGLISH_MARKERS)
+    words = [w.strip(".,?!'\"").lower() for w in text.split()]
+    hits = sum(w in HINGLISH_MARKERS for w in words)
+    # one stray marker ("read me her number") is still English; two or a high share is Hinglish
+    return hits < 2 and hits / max(len(words), 1) < 0.2
 
 
 class MarutiAgent(Agent):
