@@ -4,6 +4,24 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 5 Dec 2026, evening - 50-case interview catalogue and speech-to-text upgrade
+
+- New 50-case suite (`evals/catalogue.json`) built from the interview use-case catalogue: test drive,
+  service, troubleshooting, FAQ, voice and multilingual (Hinglish, Marathi, self-corrections, digits
+  spoken as words), failure and security (availability down vs fully booked, sheet outage, double
+  confirm, prompt injection, data requests). Each case records input, expected intent, entities,
+  tool, the actual tools and reply, pass or fail and an error category.
+- First run on the real Sarvam 105B brain: 40/50. Real failures fixed in code and prompt:
+  Hindi replies drifting into Marathi; fault description overriding an explicit service booking;
+  "Shall I book it?" before the read-back on self-corrected or spoken-digit requests; asking for
+  details before a human hand-off; bare refusal of an unsafe bypass request; slow availability check.
+  Four of them are now regression cases that gate every deploy (26 in total).
+- Speech-to-text experiment (`evals/stt_modes.py`, `evals/stt_stream.py`): the same Hinglish,
+  Hindi and Marathi lines through Sarvam's modes and models. saaras:v4 codemix wrote 97% of key
+  words right (digits as 9876543210, times as 11:30, MH12AB1234) vs 67% for saaras:v3-realtime,
+  at the same ~1.4 s. Production switched to saaras:v4 with car-name key terms. Caveat: synthetic
+  (clean) audio, so real-call accuracy still needs measuring.
+
 ## 5 Dec 2026, evening - second round of feedback on the first live call
 
 Language
