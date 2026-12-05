@@ -413,3 +413,11 @@ def test_booking_request_with_fault_is_not_forced_into_tips():
     st2 = CallState(call_id="t2", store=None, kb=None)
     st2.user_turns = 1
     assert forced_tool(st2, "Meri gaadi ka AC thanda nahi kar raha") == "get_troubleshooting_steps"
+
+
+def test_requested_time_is_checked(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    out = call(test_drive.check_test_drive_slots, c, "Mumbai", d, "Andheri", "14:00")
+    assert "2 PM is FREE" in out and "prepare" in out
+    assert "Bengaluru" in __import__("agent.main", fromlist=["x"]).create_agent().instructions

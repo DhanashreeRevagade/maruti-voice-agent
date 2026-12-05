@@ -57,7 +57,7 @@ async def judge(judge_llm, transcript: str, intent: str) -> tuple[bool, str]:
     )
     ctx.add_message(role="user", content=f"Expected behaviour: {intent}\n\nConversation:\n{transcript}")
     out = ""
-    for attempt in range(4):
+    for attempt in range(3):
         try:
             out = ""
             async with judge_llm.chat(chat_ctx=ctx) as stream:
@@ -66,9 +66,9 @@ async def judge(judge_llm, transcript: str, intent: str) -> tuple[bool, str]:
                         out += chunk.delta.content
             break
         except Exception as e:  # noqa: BLE001  (free-tier rate limits)
-            if attempt == 3 or "per day" in str(e).lower():  # daily quota gone: don't wait 2 minutes per case
+            if attempt == 2 or "per day" in str(e).lower():  # daily quota gone: don't wait 2 minutes per case
                 return False, f"JUDGE_ERROR {e!r}"[:200]
-            await asyncio.sleep(30)
+            await asyncio.sleep(20)
     first = out.strip().splitlines()[0].upper() if out.strip() else ""
     return first.startswith("PASS"), out.strip()
 

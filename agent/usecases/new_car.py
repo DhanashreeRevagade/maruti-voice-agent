@@ -28,16 +28,17 @@ fields empty rather than writing null.
 
 @function_tool
 async def check_new_car_visit_slots(
-    context: RunContext[CallState], city: str, date: str, centre: str = ""
+    context: RunContext[CallState], city: str, date: str, centre: str = "", time: str = ""
 ) -> str:
     """Free showroom visit slots for a new car purchase discussion.
 
     Args:
-        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
+        city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         centre: showroom from find_centres; empty = the city's first centre
+        time: the time the customer asked for, HH:MM 24h (e.g. "2 baje" in the day = 14:00); empty if none
     """
-    return await check_availability(context.userdata, "new_car", city, date, centre)
+    return await check_availability(context.userdata, "new_car", city, date, centre, time)
 
 
 @function_tool
@@ -61,7 +62,7 @@ async def prepare_new_car_booking(
 
     Args:
         car_model: e.g. Swift, Brezza, Grand Vitara
-        city: a city from the demo list
+        city: one of the bookable cities listed in your instructions
         customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
         mobile_number: 10 digits
         contact_mode: "showroom visit" or "callback"

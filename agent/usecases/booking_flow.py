@@ -41,7 +41,7 @@ async def find_centres(context: RunContext[CallState], city: str) -> str:
     """List the demo centres available in a city (test drive showrooms and service workshops).
 
     Args:
-        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
+        city: one of the bookable cities listed in your instructions
     """
     s = context.userdata
     c = slots.norm_city(city)
@@ -52,7 +52,8 @@ async def find_centres(context: RunContext[CallState], city: str) -> str:
     return R.text("CENTRES", R.SUCCESS, f"Demo centres in {c}: " + ", ".join(slots.CENTRES[c]) + ".")
 
 
-async def check_availability(state: CallState, kind: str, city: str, date_iso: str, centre: str) -> str:
+async def check_availability(state: CallState, kind: str, city: str, date_iso: str, centre: str,
+                             wanted: str = "") -> str:
     c = slots.norm_city(city)
     if not c:
         return R.text("INVALID_CITY", R.VALIDATION_FAILURE, f"Available cities: {', '.join(slots.CITIES)}.")
@@ -79,6 +80,16 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
                          "items": [slots.pretty_time(t) for t in free]})
     if not free:
         return R.text("FULL", R.NO_RESULTS, f"No free slots at {ctr}, {c} on {d.isoformat()}. Offer another date or the other centre.")
+    w = slots.norm_time(wanted) if wanted else None
+    if w and w in free:
+        return R.text("SLOTS", R.SUCCESS, f"The requested time {slots.pretty_time(w)} is FREE at {ctr}, {c} on "
+                      f"{slots.pretty_date(d.isoformat())}. If you have every other detail, call the prepare tool "
+                      "NOW with this time; do not offer other times or ask 'Shall I book it?' yourself.")
+    if w:
+        near = sorted(free, key=lambda t: abs(int(t[:2]) * 60 + int(t[3:]) - int(w[:2]) * 60 - int(w[3:])))[:3]
+        return R.text("SLOTS", R.SUCCESS, f"The requested time {slots.pretty_time(w)} is NOT free at {ctr}, {c} on "
+                      f"{slots.pretty_date(d.isoformat())}. Nearest free times: "
+                      + ", ".join(slots.pretty_time(t) for t in sorted(near)) + ". Offer these.")
     return R.text("SLOTS", R.SUCCESS, f"Free slots at {ctr}, {c} on {slots.pretty_date(d.isoformat())}: " + ", ".join(
         slots.pretty_time(t) for t in free
     ) + f". Earliest: {slots.pretty_time(free[0])}. Offer only these times, at most 3 aloud; "

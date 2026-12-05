@@ -20,16 +20,17 @@ read back, and confirm_booking only after a clear yes.
 
 @function_tool
 async def check_service_slots(
-    context: RunContext[CallState], city: str, date: str, centre: str = ""
+    context: RunContext[CallState], city: str, date: str, centre: str = "", time: str = ""
 ) -> str:
     """Free workshop slots at a centre for a date.
 
     Args:
-        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
+        city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         centre: workshop name from find_centres; leave empty for the city's first centre
+        time: the time the customer asked for, HH:MM 24h (e.g. "2 baje" in the day = 14:00); empty if none
     """
-    return await check_availability(context.userdata, "service", city, date, centre)
+    return await check_availability(context.userdata, "service", city, date, centre, time)
 
 
 @function_tool
@@ -52,7 +53,7 @@ async def prepare_service_booking(
         car_model: any Maruti model the customer owns
         registration_number: e.g. MH 12 AB 1234
         service_type: free service | paid periodic service | repair / inspection
-        city: a city from the demo list
+        city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         time: HH:MM in 24h
         customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell

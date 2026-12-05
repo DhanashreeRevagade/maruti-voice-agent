@@ -17,16 +17,17 @@ prepare_test_drive, read the details back, and call confirm_booking only after a
 
 @function_tool
 async def check_test_drive_slots(
-    context: RunContext[CallState], city: str, date: str, centre: str = ""
+    context: RunContext[CallState], city: str, date: str, centre: str = "", time: str = ""
 ) -> str:
     """Free test drive times at a centre for a date.
 
     Args:
-        city: a city from the demo list (e.g. Mumbai, Delhi, Pune, Nagpur)
+        city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         centre: centre name from find_centres; leave empty for the city's first centre
+        time: the time the customer asked for, HH:MM 24h (e.g. "2 baje" in the day = 14:00); empty if none
     """
-    return await check_availability(context.userdata, "test_drive", city, date, centre)
+    return await check_availability(context.userdata, "test_drive", city, date, centre, time)
 
 
 @function_tool
@@ -44,7 +45,7 @@ async def prepare_test_drive(
 
     Args:
         car_model: e.g. Swift, Brezza, Grand Vitara
-        city: a city from the demo list
+        city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         time: HH:MM in 24h, e.g. 15:00
         customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
