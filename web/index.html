@@ -4,177 +4,239 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a6f">
-<title>Maruti Suzuki Voice Support (Demo)</title>
+<title>Riya - Maruti Suzuki voice assistant (demo)</title>
 <style>
-  :root { --blue:#0b2a6f; --blue2:#1b4fd8; --ink:#1b2333; --muted:#667085; --bg:#f3f5fa; --card:#fff;
-          --ok:#12805c; --warn:#b54708; --danger:#d92d20; --line:#e4e7ee; }
+  :root { --navy:#0b2a6f; --blue:#1b4fd8; --ink:#141b2d; --muted:#5f6b80; --bg:#f2f4f9; --card:#fff;
+          --line:#e3e7ef; --ok:#0f8a5f; --warn:#b54708; --danger:#d92d20; --amber:#f59e0b; }
   * { box-sizing:border-box; }
   html,body { margin:0; }
-  body { font-family: system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
-  header { background:linear-gradient(135deg,var(--blue),var(--blue2)); color:#fff; padding:22px 20px 56px; }
-  .wrap { max-width:820px; margin:0 auto; }
-  header h1 { margin:0; font-size:22px; font-weight:650; letter-spacing:.2px; }
-  header p { margin:6px 0 0; opacity:.9; font-size:14.5px; line-height:1.5; }
-  .langs { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  .chip { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:999px; padding:4px 12px; font-size:13px; }
-  main { max-width:820px; margin:-36px auto 0; padding:0 14px 28px; }
-  .card { background:var(--card); border-radius:16px; padding:18px; box-shadow:0 2px 10px rgba(16,24,40,.07); margin-bottom:14px; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
 
-  /* call panel */
-  .stage { display:flex; flex-direction:column; align-items:center; text-align:center; padding:8px 0 4px; }
-  .orbwrap { position:relative; width:112px; height:112px; margin-bottom:10px; }
-  .orb { position:absolute; inset:18px; border-radius:50%; background:#cfd4dc; transition:background .2s; }
-  .ring { position:absolute; inset:0; border-radius:50%; border:3px solid transparent; }
-  .state-listening .orb { background:var(--ok); } .state-listening .ring { border-color:rgba(18,128,92,.35); animation:pulse 1.6s infinite; }
-  .state-speaking .orb { background:var(--blue2); } .state-speaking .ring { border-color:rgba(27,79,216,.35); animation:pulse .9s infinite; }
-  .state-thinking .orb { background:#f79009; } .state-thinking .ring { border-color:rgba(247,144,9,.35); animation:pulse 1.2s infinite; }
-  @keyframes pulse { 0%{transform:scale(.88);opacity:1} 100%{transform:scale(1.12);opacity:0} }
-  #status { font-size:17px; font-weight:600; min-height:24px; }
-  #hint { color:var(--muted); font-size:13.5px; margin-top:4px; min-height:20px; }
-  .btnrow { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
-  button { font:inherit; border:0; border-radius:999px; padding:15px 30px; font-size:16.5px; font-weight:650; cursor:pointer; -webkit-tap-highlight-color:transparent; }
-  #start { background:var(--blue2); color:#fff; box-shadow:0 4px 14px rgba(27,79,216,.35); }
-  #stop { background:var(--danger); color:#fff; display:none; }
-  #mute { background:#eef1f7; color:var(--ink); display:none; padding:15px 22px; }
-  button:disabled { opacity:.55; cursor:default; }
+  .top { background:var(--navy); color:#fff; }
+  .top .in { max-width:1120px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .logo { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#1b4fd8); display:grid; place-items:center; font-weight:800; font-size:17px; }
+  .brand b { display:block; font-size:16px; } .brand span { font-size:12.5px; opacity:.8; }
+  .chips { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:12.5px; }
+  .chip.demo { background:#fef3c7; color:#92400e; border-color:#fde68a; font-weight:600; }
 
-  .banner { display:none; border-radius:12px; padding:11px 14px; font-size:14px; line-height:1.45; margin-top:14px; text-align:left; }
-  #fallback { background:#fffaeb; color:var(--warn); border:1px solid #fedf89; }
-  #handoff { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }
-  #errbox { background:#fef3f2; color:#b42318; border:1px solid #fecdca; }
+  main { max-width:1120px; margin:0 auto; padding:20px; display:grid; grid-template-columns:400px 1fr; gap:18px; align-items:start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .side { display:flex; flex-direction:column; gap:18px; position:sticky; top:16px; }
+  h2 { font-size:15px; margin:0 0 12px; } h3 { font-size:13px; margin:0 0 6px; color:var(--navy); }
 
-  .meta { display:none; justify-content:center; gap:16px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin-top:14px; }
+  /* call card */
+  .call { text-align:center; }
+  .avatar { position:relative; width:150px; height:150px; margin:6px auto 14px; }
+  .avatar .halo { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,rgba(27,79,216,.18),transparent 70%); opacity:0; transition:opacity .3s; }
+  .avatar .face { position:absolute; inset:24px; border-radius:50%; background:linear-gradient(135deg,#dbe4ff,#c7d2fe); display:grid; place-items:center; font-size:38px; font-weight:700; color:var(--navy); transition:background .3s; }
+  .bars { display:flex; gap:4px; justify-content:center; align-items:flex-end; height:22px; margin:-4px 0 8px; opacity:0; transition:opacity .2s; }
+  .bars i { width:4px; height:6px; border-radius:2px; background:var(--blue); }
+  .s-speaking .bars { opacity:1 } .s-speaking .bars i { animation:eq .8s ease-in-out infinite; }
+  .bars i:nth-child(2){animation-delay:.1s} .bars i:nth-child(3){animation-delay:.2s} .bars i:nth-child(4){animation-delay:.3s} .bars i:nth-child(5){animation-delay:.15s}
+  @keyframes eq { 0%,100%{height:6px} 50%{height:22px} }
+  .s-listening .halo, .s-speaking .halo, .s-thinking .halo { opacity:1; animation:pulse 1.6s infinite; }
+  .s-listening .face { background:linear-gradient(135deg,#d1fae5,#a7f3d0); color:#065f46; }
+  .s-thinking .face { background:linear-gradient(135deg,#fef3c7,#fde68a); color:#92400e; }
+  .s-speaking .face { background:linear-gradient(135deg,#bfdbfe,#93c5fd); }
+  @keyframes pulse { 0%{transform:scale(.9)} 50%{transform:scale(1.06)} 100%{transform:scale(.9)} }
+  #status { font-size:18px; font-weight:650; min-height:26px; }
+  #hint { color:var(--muted); font-size:13.5px; line-height:1.5; margin-top:4px; min-height:40px; }
+  #timer { display:none; font-variant-numeric:tabular-nums; font-size:13px; color:var(--muted); margin-top:6px; }
+  .btns { display:flex; gap:10px; justify-content:center; margin-top:16px; }
+  button { font:inherit; border:0; border-radius:999px; cursor:pointer; font-weight:650; -webkit-tap-highlight-color:transparent; }
+  #start { background:var(--blue); color:#fff; padding:15px 34px; font-size:16.5px; box-shadow:0 6px 18px rgba(27,79,216,.3); }
+  #start:hover { background:#1640b8; } button:disabled { opacity:.55; cursor:default; }
+  #mute, #stop { display:none; padding:13px 24px; font-size:15px; }
+  #mute { background:#eef1f7; color:var(--ink); } #mute.on { background:#fee4e2; color:#b42318; }
+  #stop { background:var(--danger); color:#fff; }
+  .tip { font-size:12.5px; color:var(--muted); margin-top:14px; }
+  .banner { display:none; border-radius:12px; padding:10px 13px; font-size:13.5px; line-height:1.45; margin-top:12px; text-align:left; }
+  #b-fallback, #b-time { background:#fffaeb; color:var(--warn); border:1px solid #fedf89; }
+  #b-handoff { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }
+  #b-err { background:#fef3f2; color:#b42318; border:1px solid #fecdca; }
+  .meta { display:none; justify-content:center; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
   .meta b { color:var(--ink); font-weight:600; }
 
-  /* transcript */
-  h2 { font-size:15px; margin:0 0 10px; }
-  #log { display:flex; flex-direction:column; gap:10px; min-height:110px; max-height:46vh; overflow-y:auto; padding-right:2px; }
-  .msg { max-width:86%; padding:10px 14px; border-radius:16px; line-height:1.5; font-size:15.5px; white-space:pre-wrap; word-wrap:break-word; }
-  .user { align-self:flex-end; background:#e6edff; border-bottom-right-radius:4px; }
-  .agent { align-self:flex-start; background:#f2f4f7; border-bottom-left-radius:4px; }
-  .who { display:block; font-size:11px; color:var(--muted); margin-bottom:2px; text-transform:uppercase; letter-spacing:.5px; }
-  .empty { color:var(--muted); font-size:14px; }
+  /* capabilities */
+  .caps { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .cap { border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.4; }
+  .cap b { display:block; font-size:13.5px; margin-bottom:2px; } .cap span { color:var(--muted); }
+  .cap.full { grid-column:1 / -1; }
 
-  /* try-saying */
-  .uc { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
-  .uc div { border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.55; }
-  .uc b { display:block; font-size:13px; color:var(--blue); margin-bottom:4px; }
-  .uc i { color:var(--ink); font-style:normal; display:block; }
-  .note { color:var(--muted); font-size:13px; line-height:1.55; margin-top:10px; }
-  footer { text-align:center; color:var(--muted); font-size:12px; padding:6px 16px 26px; line-height:1.6; }
-  @media (max-width:480px) { header h1{font-size:19px} .msg{max-width:92%} button{width:100%} #mute{width:100%} .btnrow{width:100%} }
+  /* conversation */
+  .conv { display:flex; flex-direction:column; min-height:560px; }
+  .conv-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .conv-head h2 { margin:0; } #lat { font-size:12px; color:var(--muted); }
+  #log { flex:1; display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:62vh; padding:4px 2px; }
+  .row { display:flex; gap:10px; align-items:flex-end; max-width:88%; }
+  .row.user { align-self:flex-end; flex-direction:row-reverse; }
+  .av { flex:0 0 28px; height:28px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; }
+  .row.agent .av { background:#dbe4ff; color:var(--navy); } .row.user .av { background:#e7e9ee; color:#344054; }
+  .msg { padding:10px 14px; border-radius:16px; line-height:1.55; font-size:15.5px; white-space:pre-wrap; word-wrap:break-word; }
+  .row.agent .msg { background:#f2f4f7; border-bottom-left-radius:4px; }
+  .row.user .msg { background:var(--blue); color:#fff; border-bottom-right-radius:4px; }
+  .sys { align-self:center; font-size:12.5px; color:var(--muted); background:#f5f6f9; border-radius:999px; padding:4px 12px; }
+  .empty { margin:auto; text-align:center; color:var(--muted); font-size:14px; max-width:420px; }
+  .empty h3 { color:var(--ink); font-size:15px; margin:0 0 6px; }
+  .ex { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+  .ex span { border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--ink); background:#fff; }
+
+  /* facts */
+  .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px; }
+  .fact { border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.5; color:#344054; }
+  .fact b { display:block; font-size:13px; margin-bottom:3px; }
+  .f1 { background:#ecfdf3; } .f1 b { color:#067647; }
+  .f2 { background:#fffaeb; } .f2 b { color:var(--warn); }
+  .f3 { background:#fff; border:1px solid var(--line); } .f3 b { color:#344054; }
+  footer { max-width:1120px; margin:0 auto; padding:4px 20px 28px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
+
+  @media (max-width:900px) {
+    main { grid-template-columns:1fr; padding:14px; gap:14px; }
+    .side { display:contents; } .call { order:1; } .convcol { order:2; } .capscard { order:3; }
+    .conv { min-height:340px; } #log { max-height:55vh; }
+    .facts { grid-template-columns:1fr; }
+    .chips { margin-left:0; width:100%; }
+  }
+  @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .row { max-width:96%; } .caps { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <h1>Maruti Suzuki Voice Support</h1>
-  <p>Talk to our assistant Riya about test drives, service bookings, car problems and common questions.</p>
-  <div class="langs"><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Hinglish</span></div>
-</div></header>
+<div class="top"><div class="in">
+  <div class="logo">R</div>
+  <div class="brand"><b>Riya, Maruti Suzuki voice assistant</b><span>Talk, don't type. She understands Hindi, English and Hinglish.</span></div>
+  <div class="chips"><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Hinglish</span><span class="chip demo">Demo</span></div>
+</div></div>
 
 <main>
-  <section class="card">
-    <div class="stage" id="stage">
-      <div class="orbwrap"><div class="ring"></div><div class="orb"></div></div>
+  <div class="side">
+    <section class="card call s-idle" id="call">
+      <div class="avatar"><div class="halo"></div><div class="face">R</div></div>
+      <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
       <div id="status">Ready when you are</div>
-      <div id="hint">Press the button and allow the microphone. Speak in Hindi, English or Hinglish. You can interrupt Riya any time.</div>
-      <div class="btnrow">
-        <button id="start">Start talking</button>
-        <button id="mute">Mute mic</button>
+      <div id="hint">Press Start, allow the microphone, and wait for Riya to say hello.</div>
+      <div id="timer">00:00 / 15:00</div>
+      <div class="btns">
+        <button id="start">Start call</button>
+        <button id="mute">Mute</button>
         <button id="stop">End call</button>
       </div>
-    </div>
-    <div class="banner" id="fallback" role="status"></div>
-    <div class="banner" id="handoff" role="status"></div>
-    <div class="banner" id="errbox" role="alert"></div>
-    <div class="meta" id="meta">
-      <span>Ear <b id="m-stt">-</b></span><span>Brain <b id="m-llm">-</b></span><span>Voice <b id="m-tts">-</b></span>
-      <span>Last reply <b id="lat">-</b></span>
-    </div>
-  </section>
+      <div class="tip">Tip: headphones give the cleanest call. You can interrupt Riya any time.</div>
+      <div class="banner" id="b-fallback" role="status"></div>
+      <div class="banner" id="b-time" role="status"></div>
+      <div class="banner" id="b-handoff" role="status"></div>
+      <div class="banner" id="b-err" role="alert"></div>
+      <div class="meta" id="meta">
+        <span>Ear <b id="m-stt">-</b></span><span>Brain <b id="m-llm">-</b></span><span>Voice <b id="m-tts">-</b></span>
+      </div>
+    </section>
 
-  <section class="card">
-    <h2>Conversation</h2>
-    <div id="log"><div class="empty">Your conversation will appear here as you talk.</div></div>
-  </section>
+    <section class="card capscard">
+      <h2>What Riya can do</h2>
+      <div class="caps">
+        <div class="cap"><b>Buy a new car</b><span>Showroom visit or a sales callback</span></div>
+        <div class="cap"><b>Test drive</b><span>Pick a city, centre and time</span></div>
+        <div class="cap"><b>Book a service</b><span>Free, paid or repair visit</span></div>
+        <div class="cap"><b>Car problems</b><span>Simple checks for 5 common issues</span></div>
+        <div class="cap full"><b>Questions</b><span>Warranty, service plans, models and features, answered only from Maruti's own pages. Safety issues go straight to a human.</span></div>
+      </div>
+    </section>
+  </div>
 
-  <section class="card">
-    <h2>What is real and what is simulated</h2>
-    <div class="uc">
-      <div><b>Verified from Maruti's website</b>Warranty, extended warranty, Smart Maintenance Plan, free and periodic service schedule, and model details (engine, claimed mileage, safety features). Each answer comes from an official Maruti page, copied on 5 Dec 2026.</div>
-      <div><b>Simulated for this demo</b>Dealership and workshop centres, appointment slots, booking IDs and human callbacks. Nothing you book is real, and no dealer will call you.</div>
-      <div><b>Never quoted</b>Prices, offers, discounts and waiting periods. They change by city and dealer, so Riya says the dealer will confirm.</div>
-    </div>
-  </section>
+  <div class="convcol">
+    <section class="card conv">
+      <div class="conv-head"><h2>Conversation</h2><span id="lat"></span></div>
+      <div id="log">
+        <div class="empty" id="empty">
+          <h3>Try saying</h3>
+          Speak the way you normally would. Mixing Hindi and English is fine.
+          <div class="ex">
+            <span>"Mujhe nayi Brezza leni hai"</span>
+            <span>"Kal Pune mein Swift ka test drive"</span>
+            <span>"Book a service for my Baleno"</span>
+            <span>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</span>
+            <span>"Warranty kitne saal ki hai?"</span>
+            <span>"My car won't start, it just clicks"</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section class="card">
-    <h2>Things you can say</h2>
-    <div class="uc">
-      <div><b>Book a test drive</b><i>"Mujhe kal Pune mein Swift ka test drive book karna hai"</i><i>"I'd like to test drive a Brezza in Bengaluru"</i></div>
-      <div><b>Book a service</b><i>"Meri Wagon R ki free service book karni hai"</i><i>"Book a service for my Baleno in Mumbai"</i></div>
-      <div><b>Car problem</b><i>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</i><i>"My car won't start, it just clicks"</i></div>
-      <div><b>Questions</b><i>"Warranty kitne saal ki hoti hai?"</i><i>"What is the Smart Maintenance Plan?"</i></div>
+    <div class="facts">
+      <div class="fact f1"><b>Verified</b>Warranty, extended warranty, service plans, service schedule and model details come from official Maruti pages, copied on 5 Dec 2026.</div>
+      <div class="fact f2"><b>Simulated</b>Centres, time slots, booking IDs and callbacks. Nothing you book is real and no dealer will call you.</div>
+      <div class="fact f3"><b>Never quoted</b>Prices, offers, discounts and waiting periods change by city and dealer, so Riya says the dealer will confirm.</div>
     </div>
-    <p class="note">For safety issues such as brakes, airbags, warning lights or smoke, Riya will not give repair advice. She will ask you to stop driving if it is safe and arrange a callback from a human specialist.
-    Demo bookings are available at simulated centres in Mumbai, Delhi, Bengaluru and Pune, Monday to Saturday, 10 AM to 5 PM, for the next 7 days. If your car is stuck on the road, Riya will point you to Maruti roadside assistance first.</p>
-  </section>
+  </div>
 </main>
-<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Bookings are not real.<br>
-Calls are transcribed and logged to improve the demo. Please do not share real personal details.</footer>
+<footer>Independent demo built for an interview assignment. Not affiliated with Maruti Suzuki India Ltd. Demo bookings: Mumbai, Delhi, Bengaluru and Pune, Monday to Saturday, 10 AM to 5 PM, next 7 days.<br>
+Calls are transcribed and logged to improve the demo. Please do not share real personal details. Calls end automatically after 15 minutes.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script>
 <script>
 const LK = window.LivekitClient;
 const $ = (id) => document.getElementById(id);
-let room = null, muted = false;
+const LIMIT = 15 * 60;
+let room = null, muted = false, t0 = 0, tick = null, endReason = '';
 const bubbles = {};
 
-function setState(text, state, hint) {
-  $('status').textContent = text;
-  $('stage').className = 'stage ' + (state ? 'state-' + state : '');
-  if (hint !== undefined) $('hint').textContent = hint;
+const STATES = {
+  connecting: ['Connecting...', 'thinking', 'Setting up a secure voice connection.'],
+  joining: ['Riya is joining...', 'thinking', 'She will greet you in a moment. Please wait for her hello.'],
+  listening: ['Listening', 'listening', 'Go ahead, speak naturally.'],
+  thinking: ['Thinking...', 'thinking', 'Riya is working on your request.'],
+  speaking: ['Riya is speaking', 'speaking', 'You can interrupt by just talking.'],
+};
+function setState(key, override) {
+  const [text, cls, hint] = override || STATES[key];
+  $('status').textContent = text; $('hint').textContent = hint;
+  $('call').className = 'card call s-' + (cls || 'idle');
 }
-function banner(id, text) { const b = $(id); b.textContent = text; b.style.display = text ? 'block' : 'none'; }
+function banner(id, text) { const b = $(id); b.textContent = text || ''; b.style.display = text ? 'block' : 'none'; }
+function clearEmpty() { const e = $('empty'); if (e) e.remove(); }
+function sysNote(text) { clearEmpty(); const d = document.createElement('div'); d.className = 'sys'; d.textContent = text; $('log').appendChild(d); $('log').scrollTop = 1e9; }
 
 function upsertBubble(id, who, text) {
-  const log = $('log');
-  const empty = log.querySelector('.empty'); if (empty) empty.remove();
+  clearEmpty();
   let el = bubbles[id];
   if (!el) {
     el = document.createElement('div');
-    el.className = 'msg ' + who;
-    el.innerHTML = '<span class="who">' + (who === 'user' ? 'You' : 'Riya') + '</span><span class="t"></span>';
-    log.appendChild(el); bubbles[id] = el;
+    el.className = 'row ' + who;
+    el.innerHTML = '<div class="av">' + (who === 'user' ? 'You' : 'R') + '</div><div class="msg"></div>';
+    $('log').appendChild(el); bubbles[id] = el;
   }
-  el.querySelector('.t').textContent = text;
-  log.scrollTop = log.scrollHeight;
+  el.querySelector('.msg').textContent = text;
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function startTimer() {
+  t0 = Date.now(); $('timer').style.display = 'block';
+  tick = setInterval(() => { $('timer').textContent = fmt(Math.min(LIMIT, Math.floor((Date.now() - t0) / 1000))) + ' / 15:00'; }, 500);
 }
 
 async function start() {
-  $('start').disabled = true;
-  banner('errbox', ''); banner('fallback', ''); banner('handoff', '');
-  setState('Connecting...', 'thinking', 'Setting up a secure voice connection.');
+  $('start').disabled = true; endReason = '';
+  ['b-err', 'b-fallback', 'b-handoff', 'b-time'].forEach((b) => banner(b, ''));
+  setState('connecting');
   try {
     const r = await fetch('/api/token');
     const data = await r.json();
     if (!r.ok || data.error) throw new Error(data.error || 'server error');
 
-    room = new LK.Room({ adaptiveStream: true, dynacast: true });
+    room = new LK.Room({
+      adaptiveStream: true, dynacast: true,
+      audioCaptureDefaults: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
     room.on(LK.RoomEvent.TrackSubscribed, (track) => {
       if (track.kind === 'audio') { const el = track.attach(); el.setAttribute('playsinline', ''); document.body.appendChild(el); }
     });
     room.on(LK.RoomEvent.ParticipantAttributesChanged, (changed, p) => {
       const s = p.attributes && p.attributes['lk.agent.state'];
-      if (!s) return;
-      const map = {
-        initializing: ['Riya is joining...', 'thinking'],
-        listening: ['Listening... go ahead', 'listening'],
-        thinking: ['Thinking...', 'thinking'],
-        speaking: ['Riya is speaking', 'speaking'],
-      };
-      if (map[s]) setState(map[s][0], map[s][1], s === 'speaking' ? 'You can interrupt by just talking.' : 'Speak naturally in Hindi, English or Hinglish.');
+      if (s === 'initializing') setState('joining');
+      else if (STATES[s]) setState(s);
     });
-    room.on(LK.RoomEvent.Disconnected, () => endUI('Call ended', 'Press the button to start a new call.'));
+    room.on(LK.RoomEvent.Disconnected, () => endUI());
 
     room.registerTextStreamHandler('lk.transcription', async (reader, info) => {
       const seg = (reader.info.attributes && reader.info.attributes['lk.segment_id']) || reader.info.id;
@@ -184,34 +246,47 @@ async function start() {
     });
 
     room.registerTextStreamHandler('maruti.status', async (reader) => {
-      const msg = JSON.parse(await reader.readAll());
+      let msg; try { msg = JSON.parse(await reader.readAll()); } catch { return; }
       if (msg.active) {
         $('meta').style.display = 'flex';
         $('m-stt').textContent = msg.active.stt; $('m-llm').textContent = msg.active.llm; $('m-tts').textContent = msg.active.tts;
       }
-      if (msg.type === 'latency' && msg.response_s) $('lat').textContent = msg.response_s.toFixed(1) + ' s';
-      if (msg.type === 'fallback') banner('fallback', 'Usage limit reached on the primary service, so the call switched to a backup. Voice or accuracy may differ slightly. (' + msg.message + ')');
-      if (msg.type === 'handoff') banner('handoff', 'A human specialist will call you back' + (msg.priority === 'high' ? ' shortly, as this may be a safety issue. If the car is unsafe, please stop driving and call 1800-102-1800.' : '.'));
+      if (msg.type === 'latency' && msg.response_s) $('lat').textContent = 'Last reply in ' + msg.response_s.toFixed(1) + ' s';
+      if (msg.type === 'fallback') banner('b-fallback', 'The main service hit its free usage limit, so the call switched to a backup. The voice or accuracy may differ slightly.');
+      if (msg.type === 'handoff') {
+        banner('b-handoff', msg.priority === 'high'
+          ? 'A human specialist will call you back shortly. If the car feels unsafe, please stop driving and call Maruti roadside assistance on 1800-102-1800.'
+          : 'A human specialist will call you back. (Demo: no real call will be made.)');
+        sysNote('Handed over to a human specialist');
+      }
+      if (msg.type === 'time_warning') banner('b-time', 'About one minute left in this demo call. You can start a new call afterwards.');
+      if (msg.type === 'ended' && msg.reason === 'time_limit') endReason = 'This demo call reached its 15 minute limit. Press Start call to begin a new one.';
     });
 
     await room.connect(data.url, data.token);
     await room.localParticipant.setMicrophoneEnabled(true);
-    setState('Connected', 'thinking', 'Waiting for Riya to say hello.');
+    setState('joining');
+    startTimer();
     $('start').style.display = 'none'; $('stop').style.display = 'inline-block'; $('mute').style.display = 'inline-block';
   } catch (e) {
     console.error(e);
     const denied = /permission|denied|NotAllowed/i.test(String(e));
-    banner('errbox', denied ? 'Microphone access was blocked. Please allow the microphone in your browser and try again.'
-                            : 'Could not connect: ' + e.message + '. Please try again in a moment.');
-    endUI('Not connected', 'Press the button to try again.');
+    banner('b-err', denied ? 'Microphone access was blocked. Please allow the microphone for this site in your browser settings and try again.'
+                           : 'Could not connect right now. Please try again in a moment.');
+    if (room) { try { await room.disconnect(); } catch {} }
+    endUI(true);
   }
 }
 
-function endUI(text, hint) {
-  setState(text, '', hint);
-  muted = false; $('mute').textContent = 'Mute mic';
-  $('start').disabled = false; $('start').style.display = 'inline-block'; $('start').textContent = 'Start talking';
-  $('stop').style.display = 'none'; $('mute').style.display = 'none';
+function endUI(failed) {
+  clearInterval(tick); tick = null;
+  if (!failed && t0) sysNote('Call ended after ' + fmt(Math.floor((Date.now() - t0) / 1000)));
+  t0 = 0; room = null; muted = false;
+  setState(null, [failed ? 'Not connected' : 'Call ended', 'idle', endReason || 'Press Start call to talk to Riya again.']);
+  banner('b-time', '');
+  $('mute').textContent = 'Mute'; $('mute').classList.remove('on');
+  $('start').disabled = false; $('start').style.display = 'inline-block';
+  $('stop').style.display = 'none'; $('mute').style.display = 'none'; $('timer').style.display = 'none';
 }
 
 $('start').onclick = start;
@@ -220,7 +295,8 @@ $('mute').onclick = async () => {
   if (!room) return;
   muted = !muted;
   await room.localParticipant.setMicrophoneEnabled(!muted);
-  $('mute').textContent = muted ? 'Unmute mic' : 'Mute mic';
+  $('mute').textContent = muted ? 'Unmute' : 'Mute'; $('mute').classList.toggle('on', muted);
+  $('status').textContent = muted ? 'Microphone muted' : 'Listening';
 };
 </script>
 </body>
