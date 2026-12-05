@@ -98,6 +98,21 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **What:** each call stops at 15 minutes (was 10). The page warns 1 minute before and explains why when it ends.
 - **Why:** protects the small free credit from a call left open. The first live call hit the old 10-minute limit without warning, which felt like a crash.
 
+## 18. One result contract and a page that shows only what tools returned
+A second product review asked for the architecture itself, not the prompt, to stop invented answers.
+- Every tool result starts with a code and one of six statuses (success, no_results, validation_failure,
+  slot_unavailable, service_unavailable, error); the prompt says how to answer each (`usecases/results.py`).
+- The same results go to the page as cards: centres, free times (with the time checked), the summary waiting
+  for a yes, the confirmation with the store's reference. The page never makes up options; taps are sent to
+  Riya as speech would be, so a tapped yes obeys the same read-back rule.
+- The slot is re-checked right before saving; a failed or timed-out save is followed by a status check
+  (`Store.booking_status`) before any retry, so a slow sheet can never cause a double booking.
+- Knowledge entries carry category, models, type (official, third-party, demo), verified date and status;
+  expired (over 365 days), unapproved and instruction-like entries are skipped at load.
+- Consent note on the start screen, phone numbers masked in transcripts, rate limit on call tokens.
+- Not done, on purpose: Postgres/Supabase and FastAPI (the Sheet store and in-agent tools already enforce the
+  same rules, and moving is one file), developer diagnostics view, embeddings, real human transfer.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

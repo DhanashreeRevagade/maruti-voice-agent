@@ -65,6 +65,8 @@ Vercel serves `web/`.
 - **Simulated:** centres, appointment slots, booking IDs, human callbacks.
 - **Never quoted:** prices, offers, waiting periods.
 
+Product spec (PRD and agent behaviour): https://claude.ai/artifact/7Uru7xcnX17eNnEyRTq5am
+
 See also [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (personas, journeys, North Star, 12-section case study), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md).
 
 Independent demo, not affiliated with Maruti Suzuki India Ltd. Bookings are not real.
