@@ -13,7 +13,7 @@ using list prices checked on 5 Dec 2026. Prices exclude GST. USD converted at Rs
 | Agent hosting (LiveKit Cloud, Ship/Scale overage) | 3 agent minutes | $0.01 / min | Rs 2.55 |
 | **Total** | | | **about Rs 9 per call (Rs 3 per minute)** |
 
-Switching the voice to Bulbul v4 Flash (Rs 2 / 1K chars) brings it to about Rs 7.50.
+English replies already use Bulbul v4 Flash (Rs 2 / 1K chars); moving Hindi and Marathi to it too would bring a call to about Rs 7.50.
 Voice output is the biggest cost, so short replies (which also feel faster) save money directly.
 
 ## Against a human agent
