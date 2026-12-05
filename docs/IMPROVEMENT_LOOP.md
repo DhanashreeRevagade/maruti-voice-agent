@@ -10,7 +10,7 @@ could say which version gave which answer. Improvement is a loop run by people, 
    per-turn latency and the models used are saved to the "Call transcripts" tab of the sheet.
    Phone numbers are masked to the last 2 digits.
 2. **Bad replies are flagged.** On the page, each of Riya's lines has a small Flag button. A flag is
-   stored in the transcript next to that reply. Reviewers can also pick any call from the sheet.
+   stored in the transcript next to that reply. The team can also pick any call from the sheet.
 3. **Flags become test cases.** `python -m evals.calls_to_cases transcript.json` turns each flag
    into a draft eval case (the customer's words up to that point, plus the bad reply). A person
    writes what Riya should have done and adds hard checks, then moves it into `evals/cases.json`
@@ -31,11 +31,11 @@ could say which version gave which answer. Improvement is a loop run by people, 
 - [ ] Check the "Bookings" tab against the transcripts: any booking the caller did not confirm?
 - [ ] Note the median reply latency and any call that switched to a backup model.
 - [ ] Turn every real mistake into a regression case (step 3) before fixing it.
-- [ ] Fix, run the full eval, record the new numbers in `docs/DECISIONS.md`.
+- [ ] Fix, run the full eval, record the new numbers in `docs/RESULTS.md`.
 - [ ] Re-verify knowledge entries older than 6 months; expired ones (over 1 year) are already ignored.
 
 ## What is measured today vs later
 
-Today: transcripts, tool results, latency per turn, flags, 70 eval cases (10 gating), 24 unit tests.
+Today: transcripts, tool results, latency per turn, flags, 93 eval cases (33 gate every deploy), a 50-case use-case catalogue, 37 unit tests.
 Later, with real traffic: task completion rate per use case (the North Star), hand-off rate,
 repeat-question rate, word error rate on recorded audio, and cost per completed task.

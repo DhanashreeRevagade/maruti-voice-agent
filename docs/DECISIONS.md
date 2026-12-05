@@ -1,16 +1,16 @@
 # Decision log
 
-Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
+Each entry: the choice, why, what was given up, and what changes at the scale of a real car maker's contact centre. Newest entries are at the end.
 
 ## 1. One agent with a few focused tools, not a multi-agent system
-- **Why:** Four narrow use cases share one conversation (a caller may ask a FAQ, then book a service). One agent keeps context in one place and avoids hand-off latency and lost context between agents. Follows Sarvam's guidance on building agents: one agent, few tools, details loaded on demand.
+- **Why:** A handful of narrow use cases share one conversation (a caller may ask a FAQ, then book a service). One agent keeps context in one place and avoids hand-off latency and lost context between agents. Follows Sarvam's guidance on building agents: one agent, few tools, details loaded on demand.
 - **Trade-off:** The system prompt grows a little with each use case (each module adds 3-4 lines).
 - **At scale:** If use cases grow past ~10, group them into 2-3 specialist agents (sales, service, support) behind a router.
 
 ## 2. Rules enforced in code, not in the prompt
-- **What:** Bookable slots, cities, models, phone format, registration format, "no confirm without a yes", max 3 bookings per call, no double booking, safety detection, call time limit (10 min), tool-step limit (4 per turn).
+- **What:** Bookable slots, cities, models, phone format, registration format, "no confirm without a yes", max 3 bookings per call, no double booking, safety detection, call time limit (15 min), tool-step limit (4 per turn).
 - **Why:** Prompts are suggestions; code is a guarantee. A model can be talked into "just book 9 PM", the code can't. The confirm tool refuses unless the caller has spoken after the read-back.
-- **Trade-off:** Less flexible (e.g. a 10:30 slot needs a code change).
+- **Trade-off:** Less flexible (changing the slot grid is a code change in `slots.py`).
 - **At scale:** Slots come from the dealer management system (DMS) API instead of a fixed grid; the same tool contract stays.
 
 ## 3. Safety issues never get DIY advice
@@ -20,11 +20,12 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **At scale:** Add a small classifier and log every escalation for review.
 
 ## 4. Sarvam for ears, brain and voice
-- **Why:** Built for Indian languages and code-mixed speech. Saaras "codemix" mode keeps Hinglish as spoken instead of forcing one script; Bulbul has Indian customer-care voices; the 105B model handles Hindi natively. Also the interviewing company's stack.
-- **Trade-off:** Free credit is small (Rs 100, roughly an hour of calls), so we need fallbacks.
+- **Why:** Built for Indian languages and code-mixed speech. Saaras "codemix" mode keeps Hinglish as spoken instead of forcing one script; Bulbul has Indian customer-care voices and speaks Hindi, English and Marathi; the 105B model handles Hindi natively.
+- **Speech-to-text model, measured:** the same Hinglish, Hindi and Marathi lines streamed through Sarvam: saaras:v4 (codemix) wrote 97% of the key words right (digits as 9876543210, "11:30", MH12AB1234) against 67% for saaras:v3-realtime, at the same ~1.4 s. Production uses saaras:v4 with car-name key terms. The test audio was synthetic; real-call accuracy is still to be measured.
+- **Trade-off:** Free credit is small (Rs 100, roughly 30 to 60 minutes of calls), so fallbacks are needed.
 - **At scale:** Negotiate volume pricing; consider self-hosting the open-weights model for cost control.
 
-## 5. Automatic fallbacks so the demo never dies
+## 5. Automatic fallbacks so the public link keeps working
 - **What:** Each slot is a chain in `config.toml`: STT Sarvam -> Deepgram, LLM Sarvam -> Gemini, TTS Sarvam -> Gemini. LiveKit's FallbackAdapter switches when a provider errors or times out (including "out of credit"). The LLM switch is sticky. The web page shows a notice when a switch happens.
 - **Trade-off:** Backup models sound and behave slightly differently.
 - **At scale:** Same mechanism, used for outages instead of credit.
@@ -35,12 +36,12 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **At scale:** Paid plan, or self-host LiveKit server; add telephony (SIP) so customers can call a phone number.
 
 ## 7. Google Sheets for bookings (behind a store interface)
-- **Why:** Reviewers can watch bookings arrive live; no database to keep alive (free Postgres tiers pause when idle). Uses an Apps Script web app, so no Google Cloud project or service account.
+- **Why:** Anyone with access can watch bookings arrive live; no database to keep alive (free Postgres tiers pause when idle). Uses an Apps Script web app, so no Google Cloud project or service account.
 - **Trade-off:** Not a real database: slow (~1 s per write), limited concurrency (a script lock prevents double-booking).
 - **At scale:** Postgres or the DMS. One new class implementing 4 methods.
 
 ## 8. Small keyword knowledge base instead of embeddings
-- **Why:** 35 FAQ entries (warranty, service, extended warranty, Smart Maintenance Plan, 8 model summaries), each with its source URL and fetch date, taken from Maruti's own pages on 5 Dec 2026. Prices and city/date dependent facts are excluded on purpose; where a page was silent or contradicted itself, the entry says the dealer will confirm. Keyword search is instant, free and predictable. The model translates the question to English before searching, so Hindi questions still match. If nothing matches, the tool says so and the model says "I don't know".
+- **Why:** 61 entries (warranty, extended warranty, Smart Maintenance Plan, service, all 17 current models, starting prices, CNG and airbags, contact), each with its source URL and fetch date, taken only from Maruti's own websites on 5 Dec 2026. On-road prices and other city or date dependent facts are excluded on purpose; where a page was silent or contradicted itself, the entry says the dealer will confirm. Keyword search is instant, free and predictable. The model translates the question to English before searching, so Hindi questions still match. If nothing matches, the tool says so and the model says "I don't know".
 - **Trade-off:** Misses paraphrases with no shared words.
 - **At scale:** Embeddings + a vector DB over manuals and policy docs, same `search()` contract.
 
@@ -62,15 +63,16 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **At scale:** real dealer locator and a small classifier for urgency, reviewed from logs.
 
 ## 12. Verified facts versus simulated data
-- **What:** the page, README and agent say plainly that Maruti facts come from official pages copied on 5 Dec 2026 (every KB entry carries its URL), while centres, slots, booking IDs and callbacks are simulated. Prices are never quoted.
-- **Why:** reviewers and customers must never confuse a demo booking with a real one, or a demo fact with an official one.
+- **What:** the page, README and agent say plainly that Maruti facts come from official pages copied on 5 Dec 2026 (every KB entry carries its URL), while centres, slots, booking IDs, SMS confirmations and callbacks are simulated. Only official starting ex-showroom prices are quoted (entry 21).
+- **Why:** users must never confuse a demo booking with a real one, or a demo fact with an official one.
 - **At scale:** facts from a managed content source with owners and refresh dates; bookings from the real system.
 
-## 13. Evaluation design: 70 cases, three levels
+## 13. Evaluation design: hard checks plus a judge, three levels
 - **What:** hard checks (tools, booking state, call counts) plus an LLM judge on every case; categories include API failures, interruptions, ambiguous requests, urgent versus routine, duplicates and adversarial. Reported as customer, agent-quality and business levels. Language match is measured in code, not by the judge.
 - **Why:** one pass rate hides what matters. A bot can be fluent and still double-book, or safe and still useless.
 - **Trade-off:** text mode does not exercise speech recognition or timing, and a free-tier judge is noisy, so single runs are indicative only.
 - **Latest measured (5 Dec 2026, Sarvam 105B, text mode):** main set 49/59; task completion 13/20; safety and urgent 7/7; tool-call correctness 56/59; language match 40/40; adversarial 11/11. Guard set (11 cases added after the PRD review): 9/11 on two runs, with no invented slot, discount, ID or booking in either.
+- **Later runs:** see [RESULTS.md](RESULTS.md) for the 50-case use-case catalogue (40/50 before fixes, 49/50 on hard checks after) and the current regression set.
 - **Next:** 25 audio clips, 3 runs per case with medians, human review of failures.
 
 ## 14. Code-forced tool calls at the moments that matter
@@ -86,7 +88,7 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **At scale:** re-run this comparison whenever Sarvam ships a new model; it is one line in the config.
 
 ## 15b. New car purchase flow
-- **What:** a fifth use case, `agent/usecases/new_car.py`. Only four things are required (model, city, name, mobile) plus the next step: a showroom visit at a real free slot, or a sales callback. Fuel, transmission, budget, finance and exchange are captured only if the caller mentions them. Same read-back, yes, idempotent confirm and "simulated" labelling as other bookings. Prices and offers are never quoted.
+- **What:** a fifth use case, `agent/usecases/new_car.py`. Only four things are required (model, city, name, mobile) plus the next step: a showroom visit at a real free slot, or a sales callback. Fuel, transmission, budget, finance and exchange are captured only if the caller mentions them. Same read-back, yes, idempotent confirm and "simulated" labelling as other bookings. Only the official starting ex-showroom price is quoted, never on-road prices or offers.
 - **Why "most efficient":** a buyer who says everything in one sentence gets a read-back immediately; the agent asks only for what is missing, two items at a time.
 - **At scale:** push the lead into the dealer CRM with the preferences, and let the dealer confirm price and availability.
 
@@ -100,7 +102,7 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Why:** protects the small free credit from a call left open. The first live call hit the old 10-minute limit without warning, which felt like a crash.
 
 ## 18. One result contract and a page that shows only what tools returned
-A second product review asked for the architecture itself, not the prompt, to stop invented answers.
+A product review asked for the architecture itself, not the prompt, to stop invented answers.
 - Every tool result starts with a code and one of six statuses (success, no_results, validation_failure,
   slot_unavailable, service_unavailable, error); the prompt says how to answer each (`usecases/results.py`).
 - The same results go to the page as cards: centres, free times (with the time checked), the summary waiting
@@ -123,7 +125,7 @@ A second product review asked for the architecture itself, not the prompt, to st
   would be untraceable. Every change is a reviewed edit to code, knowledge, prompt or settings, tied to a test.
 - **Trade-off:** slower to improve than automatic learning, and the gate costs a few Sarvam credits per deploy.
 
-## 20. Language follows the caller; Marathi; SMS-style confirmation; real phone calls later
+## 20. Language follows the caller; Marathi; SMS-style confirmation; phone calls later
 
 - **Language:** Riya never switches on her own. She keeps the caller's language and switches only on a
   clear switch (3+ words) or an explicit ask. Short replies like a place name never switch. The TTS
@@ -135,11 +137,11 @@ A second product review asked for the architecture itself, not the prompt, to st
 - **Phone calls (roadmap, not built):** LiveKit SIP can bridge a phone number to the same agent with
   no agent changes. Needs a SIP trunk and an Indian number from a provider (paid per minute and per
   month), compliance with Indian telecom rules for business calling, and a recording consent line
-  at the start of the call. Out of scope for a free-tier demo.
+  at the start of the call. Not in scope for now.
 
 ## 21. Starting prices yes, on-road prices no; official sources only
 
-Her call: callers expect a ballpark, so Riya gives the official starting ex-showroom price
+Product decision: callers expect a ballpark, so Riya gives the official starting ex-showroom price
 (dated) and always adds that the on-road price depends on city and variant, then offers the
 nearest dealer. On-road prices, offers, discounts, EMIs and waiting periods change by city, dealer
 and date, so they are never quoted. Every car fact must come from Maruti's own websites; anything

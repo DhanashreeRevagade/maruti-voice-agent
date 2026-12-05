@@ -266,7 +266,7 @@ async def main() -> None:
     ap.add_argument("--llm", default="sarvam")
     ap.add_argument("--judge", default="gemini")
     ap.add_argument("--only", default="")
-    ap.add_argument("--cases", default="cases", help="cases (main set) or catalogue (50-case interview catalogue)")
+    ap.add_argument("--cases", default="cases", help="cases (main set) or catalogue (50-case use-case catalogue)")
     ap.add_argument("--llm-model", default="", help="override the model name of the brain under test")
     ap.add_argument("--judge-model", default="gemini-3.1-flash-lite")
     ap.add_argument("--gate", action="store_true",

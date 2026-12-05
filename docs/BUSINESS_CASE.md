@@ -7,7 +7,7 @@ using list prices checked on 5 Dec 2026. Prices exclude GST. USD converted at Rs
 
 | Part | Usage per call | List price | Cost |
 |---|---|---|---|
-| Speech-to-text (Sarvam streaming) | 3 min of open mic | Rs 0.49 / min | Rs 1.47 |
+| Speech-to-text (Sarvam Saaras v4, streaming) | 3 min of open mic | Rs 0.49 / min | Rs 1.47 |
 | LLM (Sarvam 105B) | ~40K input tokens (most of it the repeated prompt, cacheable), ~800 output | Rs 10 / 1M in, Rs 25 / 1M out | Rs 0.42 |
 | Text-to-speech (Bulbul v3) | ~1,500 characters | Rs 3 / 1K chars | Rs 4.50 |
 | Agent hosting (LiveKit Cloud, Ship/Scale overage) | 3 agent minutes | $0.01 / min | Rs 2.55 |

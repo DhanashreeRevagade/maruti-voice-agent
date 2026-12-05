@@ -18,7 +18,7 @@ on:
         description: 'gemini, sarvam, or none (hard checks only; transcripts printed for offline judging)'
         default: gemini
       cases:
-        description: 'which set: cases (main) or catalogue (50-case interview catalogue)'
+        description: 'which set: cases (main) or catalogue (50-case use-case catalogue)'
         default: cases
 
 jobs:

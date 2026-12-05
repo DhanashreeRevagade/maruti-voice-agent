@@ -1,72 +1,112 @@
-# Maruti Suzuki voice support agent (demo)
+# Riya: a multilingual voice assistant for car customer support
 
-**Live demo:** https://maruti-voice-agent-web.vercel.app
+**Try it:** https://maruti-voice-agent-web.vercel.app
 
-A real-time voice agent for Maruti Suzuki customer support. Open the web page, press **Start call**,
-and speak in Hindi, English or Hinglish. You can interrupt it at any time.
+Riya is a real-time voice agent for Maruti Suzuki customers in India. Open the page, press
+**Start call** and talk in Hindi, English, Hinglish or Marathi. She answers in your language,
+books test drives and services, helps with common car problems, answers questions from Maruti's
+official information, and hands you to a person when that is the right thing to do. You can
+interrupt her at any time, or tap and type instead of speaking.
 
-It does four things:
-1. **Test drive booking** - model, city, date, time, name, mobile; reads it back and books only after you say yes.
-2. **Service booking** - free / paid / repair, with registration number; same read-back.
-3. **Troubleshooting** - 5 common issues (won't start, AC, mileage, Bluetooth, overheating). Safety issues
-   (brakes, airbags, steering, warning lights, smoke, leaks) get **no** DIY advice and go straight to a human callback.
-4. **FAQs** - answered only from a small, sourced knowledge base. If the answer isn't there, it says so.
+It is an independent project built on free tiers. It is not affiliated with Maruti Suzuki India
+Ltd. Centres, time slots, bookings, SMS confirmations and callbacks are simulated, and nothing you
+book is real.
 
-Bookings, human-callback requests and full call transcripts (with every tool call and per-turn latency)
-land in a Google Sheet.
+## What Riya does
+
+| Use case | What happens |
+|---|---|
+| **Buy a new car** | Model, city, name and mobile, then a showroom visit slot or a sales callback. |
+| **Test drive** | Any of the 17 current models, in 16 cities. She checks real free slots, reads the details back once and books only after you say yes. |
+| **Service booking** | Free service, paid service or repair. A described fault means repair / inspection. The registration number is optional and validated. |
+| **Car problems** | Safe self-checks for 5 common issues (won't start, AC, mileage, Bluetooth, overheating). Safety issues (brakes, smoke, airbags, steering) get no DIY advice and go straight to a human callback with the roadside number. |
+| **Questions** | Answered only from a knowledge base built from Maruti's official websites, with source and date on every entry. If the answer isn't there, she says so. |
+| **Human hand-off** | On request, when the caller is upset, or for anything outside these use cases. |
+
+Behaviour rules that matter on a voice call:
+- **The caller leads the language.** Riya never switches on her own. She switches only when the caller clearly does, or asks.
+- **She never asks twice.** Name, mobile, car and city are remembered for the whole call.
+- **One short confirmation.** Details are read back once. After booking she says it is confirmed and the details are sent by SMS. The SMS is simulated, shown on screen and logged.
+- **Prices:** only the official starting ex-showroom price, with the date it was checked. She always adds that the on-road price depends on city and variant, and offers the nearest dealer. Never on-road prices, offers, discounts or EMIs.
+- **What she says matches what you see.** The side panel shows only what the booking and knowledge tools returned: centres, free times, the booking summary and the confirmation.
 
 ## How it works
 
 ```
-Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents)
-                                            |- Ear:   Sarvam Saaras (codemix)   -> fallback Deepgram Nova-3
-                                            |- Brain: Sarvam 105B + 9 tools     -> fallback Gemini Flash
-                                            |- Voice: Sarvam Bulbul             -> fallback Gemini TTS
-                                            |- Knowledge base (markdown + keyword search)
-                                            '- Store (Google Sheet via Apps Script)
+Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
+                                            |- Ear:   Sarvam Saaras v4, codemix       -> fallback Deepgram Nova-3
+                                            |- Brain: Sarvam 105B + 12 tools          -> fallback Gemini Flash-Lite
+                                            |- Voice: Sarvam Bulbul v3 (language set per turn) -> fallback Gemini TTS
+                                            |- Knowledge base (markdown, keyword search)
+                                            '- Store (Google Sheet through an Apps Script web app)
 ```
 
-Everything swappable lives in [`agent/config.toml`](agent/config.toml). See [docs/DECISIONS.md](docs/DECISIONS.md)
-for why each choice was made and how to swap it.
+- **One agent, few tools, rules in code.** Anything that must never go wrong is enforced in Python rather than in the prompt: real slots only, read-back before booking, no booking without a yes, no duplicates, safety escalation, and checking the requested time. See `agent/guards.py` and `agent/usecases/`.
+- **Every tool returns a status:** success, no_results, validation_failure, slot_unavailable, service_unavailable or error. Riya never says "booked" unless the booking tool returned BOOKED.
+- **Automatic fallbacks.** If a provider errors or runs out of free credit, the call switches to the backup and the page says so.
+- **Everything swappable is one line** in [`agent/config.toml`](agent/config.toml). The bookings store, knowledge base, models and use cases each sit behind a small interface. [docs/DECISIONS.md](docs/DECISIONS.md) explains each choice and how to swap it.
 
-## Layout
+## Where the data lives
 
-| Path | What |
-|---|---|
-| `agent/main.py` | Entry point: builds the one agent, session, logging, limits |
-| `agent/config.toml` | Model chains, store, knowledge base, enabled use cases, limits |
-| `agent/providers/registry.py` | STT / LLM / TTS providers by name, with automatic fallback |
-| `agent/usecases/` | One file per use case (instructions + tools). `slots.py` holds the booking rules |
-| `agent/knowledge/` | FAQ markdown + search |
-| `agent/stores/` | Storage interface, Google Sheets and local JSON implementations |
-| `web/` | The public page and a token endpoint (Vercel) |
-| `evals/` | 55 scripted conversations (API failures, interruptions, ambiguity, urgent, duplicates, adversarial) + runner with tool checks and an LLM judge |
-| `tests/` | Fast checks of the hard rules (no keys needed) |
-| `docs/` | Decision log, eval report, business case, Sheet script |
+| Data | Where | Notes |
+|---|---|---|
+| **Bookings** | Google Sheet, tab **Bookings** | Columns: Booked at, Booking ID, Type, Date, Time, Name, Phone, Car model, City / Workshop, Details, Call ID. |
+| **Human callback requests** | Same sheet, tab **Human handoffs** | Requested at, Call ID, Reason, Name, Phone, Priority. |
+| **Call transcripts** | Same sheet, tab **Call transcripts** | Ended at, Call ID, Duration, Models used, Turns, and the full transcript as JSON: every turn, tool call and result, per-turn latency and flagged replies. Phone numbers are masked to the last 2 digits. |
+| **Knowledge base** | [`agent/knowledge/maruti_faq.md`](agent/knowledge/maruti_faq.md) | 61 entries, each with a source URL, verified date, type and status. Entries older than a year are ignored automatically. |
+| **Cities, centres, time slots, models** | [`agent/usecases/slots.py`](agent/usecases/slots.py) | Simulated demo data: 16 cities, slots every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday. |
+| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 93 main cases (33 gate every deploy) and a 50-case use-case catalogue. |
+| **Test results** | GitHub Actions run logs and artifacts; summary in [docs/RESULTS.md](docs/RESULTS.md) | Each eval run prints a scorecard and uploads `evals/results/`. |
+| **Agent logs** | LiveKit Cloud dashboard (Agents) | Server logs for each call. |
+| **Local development** | `data/store.json` (git-ignored) | Used instead of the sheet when `backend = "json"` in `config.toml`. |
+
+**How the sheet is connected.** The sheet holds a small Apps Script, [`docs/sheets_apps_script.js`](docs/sheets_apps_script.js), deployed as a web app. The agent posts bookings, hand-offs and transcripts to that web app with a shared secret word. It also reads taken slots and booking status from it. The web app URL and the secret word are stored only as deployment secrets (`SHEETS_WEBAPP_URL`, `SHEETS_SECRET`), never in this repository. No Google service account is used.
+
+**Who can see it.** Only the sheet owner, plus anyone they share it with. The Bookings and Human handoffs tabs contain the phone numbers callers gave, so share the sheet view-only with specific people. To show it more widely, share a copy with the Phone column removed.
 
 ## Run it yourself
 
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env   # fill in keys
+cp .env.example .env            # add your Sarvam, LiveKit, Google and (optional) Deepgram keys
 python -m agent.main download-files
-python -m agent.main dev        # agent joins rooms on your LiveKit project
-python -m pytest tests          # rule checks
-python -m evals.run_text_evals --llm sarvam --judge gemini
+python -m agent.main dev        # the agent joins rooms on your LiveKit project
+python -m pytest tests          # rule checks, no keys needed
+python -m evals.run_text_evals --llm sarvam --judge gemini --only regression
 ```
 
-Deploys: pushing to `main` deploys the agent to LiveKit Cloud (`.github/workflows/deploy-agent.yml`);
-Vercel serves `web/`.
+For bookings in your own Google Sheet, paste `docs/sheets_apps_script.js` into the sheet's Apps
+Script editor and deploy it as a web app. Then set `SHEETS_WEBAPP_URL` and `SHEETS_SECRET`.
+Without them, set `backend = "json"` in `config.toml`.
 
-## What is real and what is simulated
+**Deploys.** A push to `main` that changes the agent first runs the unit tests and every regression
+case against the real models. If any hard check fails, the deploy stops. Otherwise the agent goes to
+LiveKit Cloud (`.github/workflows/deploy-agent.yml`). Vercel serves `web/`.
 
-- **Verified:** Maruti facts (warranty, extended warranty, service schedule, Smart Maintenance Plan, nine model summaries), each from an official page with its URL and fetch date (5 Dec 2026) in `agent/knowledge/maruti_faq.md`.
-- **Simulated:** centres, appointment slots, booking IDs, human callbacks.
-- **Never quoted:** prices, offers, waiting periods.
+## Layout
 
-Product spec (PRD and agent behaviour): https://claude.ai/artifact/7Uru7xcnX17eNnEyRTq5am
+| Path | What |
+|---|---|
+| `agent/main.py` | Entry point: the agent, prompt, per-turn language and guards, call limits, transcript logging |
+| `agent/language.py` | Which language to reply in (caller-led), and the voice language code |
+| `agent/guards.py` | Moments where code forces a tool call (safety, confirming a yes, troubleshooting topics) |
+| `agent/usecases/` | One file per use case (instructions and tools); `booking_flow.py` holds the shared booking steps |
+| `agent/knowledge/` | Knowledge base file and search |
+| `agent/stores/` | Storage interface, Google Sheets and local JSON implementations |
+| `agent/providers/registry.py` | Speech-to-text, LLM and text-to-speech providers by name, with fallback |
+| `web/` | The public page and the token endpoint (rate-limited) |
+| `evals/` | Test cases, runner (tool checks plus an LLM judge), call-to-test-case converter, speech-to-text experiments |
+| `tests/` | Fast unit checks of the hard rules |
+| `docs/` | Decisions, changelog, results, improvement loop, case study, cost model, sheet script |
 
-See also [docs/CASE_STUDY.md](docs/CASE_STUDY.md) (personas, journeys, North Star, 12-section case study), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md). What changed and why: [docs/CHANGELOG.md](docs/CHANGELOG.md); how Riya improves: [docs/IMPROVEMENT_LOOP.md](docs/IMPROVEMENT_LOOP.md).
+## Documents
 
-Independent demo, not affiliated with Maruti Suzuki India Ltd. Bookings are not real.
+- [docs/CASE_STUDY.md](docs/CASE_STUDY.md): problem, users, journeys, design, evaluation and roadmap
+- [docs/DECISIONS.md](docs/DECISIONS.md): every design decision, the trade-off, and how to swap each piece
+- [docs/RESULTS.md](docs/RESULTS.md): measured test results and the speech-to-text experiment
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed and why, newest first
+- [docs/IMPROVEMENT_LOOP.md](docs/IMPROVEMENT_LOOP.md): how mistakes from real calls become tests and fixes
+- [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md): cost per call against a human agent
+
+Not affiliated with Maruti Suzuki India Ltd. Car facts come from Maruti's public websites, checked on 5 Dec 2026. Bookings are not real.

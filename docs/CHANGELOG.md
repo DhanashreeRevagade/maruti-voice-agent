@@ -25,7 +25,7 @@ marutisuzukicommercial.com) on 5 Dec 2026. What changed:
   Jimny in Hindi, Invicto test drive) and 2 unit tests (every model has facts and a price entry;
   no third-party entries).
 
-## 5 Dec 2026, evening - 50-case interview catalogue and speech-to-text upgrade
+## 5 Dec 2026, evening - 50-case use-case catalogue and speech-to-text upgrade
 
 - New 50-case suite (`evals/catalogue.json`) built from the interview use-case catalogue: test drive,
   service, troubleshooting, FAQ, voice and multilingual (Hinglish, Marathi, self-corrections, digits

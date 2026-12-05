@@ -2,7 +2,7 @@
 
 Live-call finding: matching the language of every single message made Riya flip to English
 (and to an English-accented voice) whenever a Hindi speaker said one English word or sentence
-("Andheri", "Yes", a name). Rule (her product call): Riya never switches on her own. She
+("Andheri", "Yes", a name). Rule (product decision): Riya never switches on her own. She
 continues in the caller's language and switches only when the caller does:
 - a clear message of 3+ words in another language (Hindi/Hinglish, English, Marathi), or
 - an explicit ask ("speak in English", "Hindi mein bolo", "मराठीत बोला").
