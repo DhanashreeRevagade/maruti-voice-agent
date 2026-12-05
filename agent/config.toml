@@ -18,6 +18,9 @@ sarvam_stt_mode = "codemix"           # keeps Hinglish as spoken
 sarvam_llm_model = "sarvam-105b-conversations"
 sarvam_tts_model = "bulbul:v3"
 sarvam_tts_speaker = "priya"         # a "customer care" voice
+# Voice per reply language, "model/speaker". English uses a Bulbul v4 Flash English
+# customer-care voice (smoother English); Hindi and Marathi keep the v3 voice.
+sarvam_tts_voices = { en = "bulbul:v4-flash/simran_en_customer", hi = "bulbul:v3/priya", mr = "bulbul:v3/priya" }
 gemini_llm_model = "gemini-3.5-flash-lite"
 deepgram_stt_model = "nova-3"
 
@@ -33,7 +36,7 @@ file = "maruti_faq.md"
 
 [usecases]
 # Turn a use case on or off by adding or removing it here.
-enabled = ["faq", "new_car", "test_drive", "service", "troubleshooting", "handoff"]
+enabled = ["faq", "new_car", "test_drive", "service", "manage_booking", "troubleshooting", "handoff", "wrap_up"]
 
 [limits]
 max_tool_steps = 4                    # tool calls the brain may chain per turn

@@ -1,4 +1,4 @@
-"""The storage contract. Any database just has to implement these 5 methods.
+"""The storage contract. Any database just has to implement these methods.
 
 To move from Google Sheets to Postgres/Supabase/Firestore: write one new
 class with these methods, register it in get_store(), and change
@@ -12,6 +12,13 @@ import os
 from typing import Protocol
 
 
+INACTIVE = ("cancelled", "rescheduled")  # statuses whose slot is free again
+
+
+def is_active(status: str | None) -> bool:
+    return not str(status or "").lower().startswith(INACTIVE)
+
+
 class Store(Protocol):
     async def taken_slots(self, kind: str, date: str, location: str) -> set[str]:
         """Times already booked for kind ('test_drive' | 'service') at location on date (YYYY-MM-DD)."""
@@ -22,6 +29,19 @@ class Store(Protocol):
     async def booking_status(self, record: dict) -> str:
         """'saved', 'absent' or 'unknown' for record['booking_id']. Used after a timeout, so a
         booking that may already have gone through is checked before it is ever sent again."""
+
+    async def find_bookings(self, phone: str) -> list[dict]:
+        """Active bookings (not cancelled or rescheduled) made with this 10-digit mobile number."""
+
+    async def cancel_booking(self, booking_id: str, phone: str, reason: str) -> None:
+        """Mark a booking Cancelled (the row is kept, never deleted). The phone must match."""
+
+    async def reschedule_booking(self, booking_id: str, phone: str, new_record: dict) -> None:
+        """Mark the old booking 'Rescheduled' and save new_record (a new booking id) in its place,
+        in one step. Raises an error containing 'slot taken' if the new time is not free."""
+
+    async def update_booking(self, booking_id: str, phone: str, changes: dict) -> None:
+        """Change details in place (car_model, details). Status becomes 'Updated'."""
 
     async def save_handoff(self, record: dict) -> None:
         """Persist a request for a human agent to call the customer back."""

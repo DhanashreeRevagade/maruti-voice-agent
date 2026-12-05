@@ -430,6 +430,7 @@ async function start() {
       }
       if (msg.type === 'time_warning') banner('b-time', 'About one minute left in this demo call. You can start a new call afterwards.');
       if (msg.type === 'ended' && msg.reason === 'time_limit') endReason = 'This demo call reached its 15 minute limit. Press Start call to begin a new one.';
+      if (msg.type === 'ended' && msg.reason === 'completed') endReason = 'Riya ended the call after your request was handled. Thank you! Press Start call if you need anything else.';
     });
 
     await room.connect(data.url, data.token);

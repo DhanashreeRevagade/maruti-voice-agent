@@ -36,9 +36,11 @@ TOPICS = {
 BOOK_INTENT = re.compile(r"\bbook|booking|appointment|बुक|अपॉइंटमेंट|अपॉइंटमेंट", re.I)
 
 
-def is_affirmation(text: str) -> bool:
+def is_affirmation(text: str, allow_cancel: bool = False) -> bool:
+    """A short yes. For a cancellation read-back, "yes, cancel it" is a yes too."""
     t = text.strip()
-    return bool(t) and len(t.split()) <= 6 and bool(AFFIRM.search(t)) and not CHANGE_WORDS.search(t)
+    check = re.sub(r"\bcancel\b|कैंसल", "", t, flags=re.I) if allow_cancel else t
+    return bool(t) and len(t.split()) <= 6 and bool(AFFIRM.search(t)) and not CHANGE_WORDS.search(check)
 
 
 def troubleshooting_topic(text: str) -> str | None:
@@ -55,6 +57,9 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         pick = "transfer_to_human"
     elif state.pending and state.user_turns > state.pending_at_turn and is_affirmation(user_text):
         pick = "confirm_booking"
+    elif (getattr(state, "pending_change", None) and state.user_turns > state.pending_change_at_turn
+          and is_affirmation(user_text, allow_cancel=True)):
+        pick = "confirm_booking_change"
     else:
         topic = troubleshooting_topic(user_text)
         if topic and topic not in state.ts_forced and not BOOK_INTENT.search(user_text):

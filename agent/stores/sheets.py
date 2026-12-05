@@ -55,6 +55,23 @@ class SheetsStore:
             return "saved" if record["time"] in taken else "absent"
         return "unknown"
 
+    async def find_bookings(self, phone: str) -> list[dict]:
+        r = await self.client.get(self.url, params={"action": "find", "phone": phone[-10:], "secret": self.secret})
+        r.raise_for_status()
+        body = r.json()
+        if not body.get("ok"):  # e.g. an older sheet script without the "find" action
+            raise RuntimeError(f"sheet rejected find: {body}")
+        return list(body.get("bookings", []))
+
+    async def cancel_booking(self, booking_id: str, phone: str, reason: str) -> None:
+        await self._post("cancel", {"booking_id": booking_id, "phone": phone, "reason": reason})
+
+    async def reschedule_booking(self, booking_id: str, phone: str, new_record: dict) -> None:
+        await self._post("reschedule", {"booking_id": booking_id, "phone": phone, "new": new_record})
+
+    async def update_booking(self, booking_id: str, phone: str, changes: dict) -> None:
+        await self._post("update", {"booking_id": booking_id, "phone": phone, "changes": changes})
+
     async def save_handoff(self, record: dict) -> None:
         await self._post("handoff", record)
 

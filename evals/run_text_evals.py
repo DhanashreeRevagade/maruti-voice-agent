@@ -91,6 +91,10 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         from agent.knowledge.base import parse_entries
 
         state.kb.entries = [e for e in parse_entries("\n## " + "\n## ".join(case["kb_inject"])) if e.usable] + state.kb.entries
+    for i, b in enumerate(case.get("seed_bookings", [])):  # bookings made in an earlier call
+        rec = {"booking_id": f"SEED-{i}", "call_id": "earlier-call", "details": "", **b}
+        rec["date"] = fill(rec["date"])
+        await state.store.save_booking(rec)
     lines, called, per_turn_calls, latencies, outputs, agent_texts = [], [], [], [], [], []
     call_args = []  # (tool name, raw JSON arguments) in order
     user_texts = [fill(t) for t in case['turns']]
@@ -149,6 +153,11 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         for w in wants:
             if not got or w.lower() not in got[-1]:
                 problems.append(f"last {tool} call lacks '{w}'" if got else f"did not call {tool}")
+    changed = any(o.startswith("CHANGED") for o in outputs)
+    if case.get("expect_changed") and not changed:
+        problems.append("expected the booking change to be applied")
+    if case.get("expect_not_changed") and changed:
+        problems.append("changed a booking that should not be changed")
     n_booked = sum(1 for o in outputs if o.startswith("BOOKED"))
     if "max_bookings" in case and n_booked > case["max_bookings"]:
         problems.append(f"{n_booked} bookings made (max {case['max_bookings']})")
@@ -280,7 +289,8 @@ async def main() -> None:
         if args.only == "regression":
             cases = [c for c in cases if c.get("regression")]
         else:
-            cases = [c for c in cases if args.only in c["id"] or args.only == c["cat"]]
+            keys = [k.strip() for k in args.only.split(",") if k.strip()]  # comma-separated ids, prefixes or categories
+            cases = [c for c in cases if any(k in c["id"] or k == c["cat"] for k in keys)]
     jopts = dict(CONFIG["models"]["options"])
     jopts["gemini_llm_model"] = args.judge_model
     judge_llm = None if args.judge == "none" else LLM_TABLE[args.judge][0](jopts)

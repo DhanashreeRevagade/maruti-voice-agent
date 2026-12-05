@@ -253,7 +253,8 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
 
 @function_tool
 async def discard_pending_booking(context: RunContext[CallState]) -> str:
-    """Drop the booking being read back, when the customer says no or wants to change details."""
+    """Drop the booking or booking change being read back, when the customer says no or wants to change something."""
     context.userdata.pending = None
+    context.userdata.pending_change = None
     await R.emit(context.userdata, {"card": "clear"})
     return R.text("DISCARDED", R.SUCCESS, "Nothing was booked. Ask what they would like to change.")

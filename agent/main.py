@@ -44,7 +44,8 @@ You are Riya, the voice assistant for Maruti Suzuki customer support in India. Y
 in Hindi use feminine forms for yourself (मैं कर सकती हूँ). Never assume the caller's gender: address
 them with respectful plural forms (आप चाहेंगे, आप बताइए).
 You help with exactly five things: buying a new car (enquiry and showroom visit or callback),
-test drive booking, service booking, troubleshooting common car issues, and answering FAQs. For anything else, politely say you can only help
+test drive booking, service booking, changing or cancelling a booking already made, troubleshooting
+common car issues, and answering FAQs. For anything else, politely say you can only help
 with these, and offer a human agent. If asked how to bypass a lock, immobiliser, airbag or any
 safety or security system, refuse briefly, say why (it is unsafe; for locks and immobilisers also a theft risk), and offer roadside
 assistance or an authorised workshop visit.
@@ -249,12 +250,16 @@ async def entrypoint(ctx: JobContext) -> None:
     # Voice follows the reply language (en-IN / hi-IN / mr-IN), so English is not read by a
     # Hindi voice setting and Marathi gets a Marathi one. Only Sarvam voices take this option.
     from .language import TTS_CODE
+    voices = dict(opts.get("sarvam_tts_voices", {}))
 
     def set_tts_language(lang: str) -> None:
         for inst in getattr(tts, "_tts_instances", [tts]):
             if type(inst).__module__.startswith("livekit.plugins.sarvam"):
                 try:
-                    inst.update_options(target_language_code=TTS_CODE.get(lang, "hi-IN"))
+                    # each language can have its own model + voice (config: sarvam_tts_voices)
+                    model, _, speaker = str(voices.get(lang, "")).partition("/")
+                    kw = {"model": model, "speaker": speaker} if model and speaker else {}
+                    inst.update_options(target_language_code=TTS_CODE.get(lang, "hi-IN"), **kw)
                 except Exception:  # noqa: BLE001
                     log.debug("tts language update failed", exc_info=True)
 
@@ -327,13 +332,36 @@ async def entrypoint(ctx: JobContext) -> None:
     turns: list[dict] = []
     last_user_stop = {"t": None}
 
+    speak_started = {"t": 0.0}
+    ending = {"done": False}
+
+    async def finish_call(reason: str) -> None:
+        # Graceful end after end_call: the goodbye has been spoken, so close the room.
+        if ending["done"]:
+            return
+        ending["done"] = True
+        await send_status({"type": "ended", "reason": reason})
+        await asyncio.sleep(1.0)
+        ctx.shutdown(reason="call completed")
+
+    async def end_safety_net() -> None:
+        # If the goodbye never comes (model skipped it), end anyway shortly after end_call.
+        while not state.end_requested_at:
+            await asyncio.sleep(1)
+        await asyncio.sleep(20)
+        await finish_call("completed")
+
     @session.on("agent_state_changed")
     def _on_agent_state(ev) -> None:
         if ev.new_state == "speaking":
             state.agent_speaking = True
+            speak_started["t"] = time.time()
         elif ev.old_state == "speaking":
             state.agent_speaking = False
             state.agent_stopped_at = time.time()
+            # the reply that started after end_call (the goodbye) has finished: close the call
+            if state.end_requested_at and speak_started["t"] >= state.end_requested_at:
+                asyncio.create_task(finish_call("completed"))
 
     @session.on("user_input_transcribed")
     def _on_user(ev) -> None:
@@ -382,6 +410,8 @@ async def entrypoint(ctx: JobContext) -> None:
                 "call_id": state.call_id,
                 "duration_s": round(time.time() - started),
                 "flags": sum(1 for t in turns if t.get("role") == "flag"),
+                "resolved": state.resolved or "not_asked",
+                "ended_by": state.ended_by or "caller",
                 "models": f"stt={active['stt']} llm={active['llm']} tts={active['tts']}",
                 "turns": [
                     {**t, **{k: mask_phones(t[k]) for k in ("text", "args", "output", "note") if isinstance(t.get(k), str)}}
@@ -420,6 +450,7 @@ async def entrypoint(ctx: JobContext) -> None:
         await asyncio.sleep(max(total - 60, 0))
         await send_status({"type": "time_warning", "seconds_left": 60})
         await asyncio.sleep(60)
+        state.ended_by = state.ended_by or "time_limit"
         await send_status({"type": "ended", "reason": "time_limit", "minutes": total // 60})
         await session.say(
             "माफ़ कीजिए, इस demo call का समय पूरा हो गया है। Please start a new call if you need more help. Thank you!",
@@ -457,6 +488,7 @@ async def entrypoint(ctx: JobContext) -> None:
         log.debug("no participant within 10 s", exc_info=True)
     await send_status({"type": "ready", "active": dict(active)})
     asyncio.create_task(call_timer())
+    asyncio.create_task(end_safety_net())
     # One short greeting that cannot be interrupted (so echo cannot cut it off and restart it).
     await session.say(
         "नमस्ते, मैं Riya, Maruti Suzuki से। बताइए, कैसे मदद करूँ?",

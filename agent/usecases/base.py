@@ -46,6 +46,16 @@ class CallState:
     customer_car: str = ""
     customer_city: str = ""
     notify: Any = None  # async callable(dict): pushes a status message to the web page
+    # changing or cancelling existing bookings (manage_booking.py)
+    lookup_phones: set = field(default_factory=set)
+    found_bookings: list = field(default_factory=list)
+    pending_change: dict | None = None
+    pending_change_at_turn: int = -1
+    changes_done: int = 0
+    # graceful ending (wrap_up.py)
+    resolved: str = ""  # caller's answer to "was your issue resolved?": yes | no | partly | not_answered
+    end_requested_at: float = 0.0
+    ended_by: str = ""  # agent (after wrap-up) | caller | time_limit
 
 
 @dataclass
