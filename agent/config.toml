@@ -36,5 +36,5 @@ enabled = ["faq", "test_drive", "service", "troubleshooting", "handoff"]
 
 [limits]
 max_tool_steps = 4                    # tool calls the brain may chain per turn
-max_call_seconds = 600                # hard stop for one call (10 min)
+max_call_seconds = 900                # hard stop for one call (15 min), warning shown at 14 min
 tool_timeout_seconds = 8

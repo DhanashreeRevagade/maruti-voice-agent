@@ -167,3 +167,12 @@ def test_guards_force_the_right_tool(tmp_path):
     assert forced_tool(c, "yes") == "confirm_booking"
     c.user_turns = 5
     assert forced_tool(c, "no wait, change it") is None
+
+
+def test_echo_guard():
+    from agent.guards import is_echo
+
+    greet = "नमस्ते! मैं Riya, Maruti Suzuki से। नई car, test drive, service, या car की कोई problem, बताइए कैसे help करूँ?"
+    assert is_echo("नमस्ते मैं Riya Maruti Suzuki से नई car test drive", greet)
+    assert not is_echo("mujhe Swift ka test drive book karna hai Pune mein", greet)
+    assert not is_echo("haan", greet)  # short answers are never treated as echo

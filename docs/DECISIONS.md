@@ -84,6 +84,15 @@ Each entry: the choice, why, what we gave up, and what changes at Maruti scale.
 - **Trade-off:** single runs on a free-tier judge are noisy (a few points either way), so this is a clear direction, not a precise number; repeat runs are planned.
 - **At scale:** re-run this comparison whenever Sarvam ships a new model; it is one line in the config.
 
+## 16. Echo and the self-conversation bug (found in the first live call)
+- **What happened:** on laptop speakers Riya heard her own greeting through the microphone, treated it as the caller, cut herself off and "replied" to herself, which looked like repeated greetings.
+- **Fix, four layers:** (1) the greeting cannot be interrupted; (2) LiveKit Cloud background voice cancellation on the caller's audio plus 3 s of interruption warm-up per reply while the browser echo canceller settles; (3) an interruption needs 0.7 s of real speech, and Riya resumes if it was only noise; (4) a code check drops any "caller" turn that arrives while Riya is speaking (or within 2 s) and is at least 70% her own recent words. Preemptive reply generation is off, trading roughly 0.2 s for stability.
+- **Trade-off:** callers must speak a little longer to interrupt. Headphones still give the cleanest experience.
+
+## 17. Call length limit
+- **What:** each call stops at 15 minutes (was 10). The page warns 1 minute before and explains why when it ends.
+- **Why:** protects the small free credit from a call left open. The first live call hit the old 10-minute limit without warning, which felt like a crash.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

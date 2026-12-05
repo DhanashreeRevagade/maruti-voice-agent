@@ -59,3 +59,16 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
     if pick:
         state.forced_at_turn = state.user_turns
     return pick
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in re.findall(r"[\w\u0900-\u097F]+", text.lower()) if len(w) > 1]
+
+
+def is_echo(user_text: str, recent_agent_text: str) -> bool:
+    """True when the caller's 'speech' is mostly words Riya just said (her voice from the speakers)."""
+    u = _words(user_text)
+    if len(u) < 3 or not recent_agent_text:
+        return False
+    a = set(_words(recent_agent_text))
+    return sum(1 for w in u if w in a) / len(u) >= 0.7

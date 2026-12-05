@@ -105,6 +105,21 @@ def looks_english(text: str) -> bool:
 
 
 class MarutiAgent(Agent):
+    async def on_user_turn_completed(self, turn_ctx, new_message) -> None:
+        # Echo guard: if the "user" text is mostly what Riya just said, it is her own voice
+        # coming back through the speakers. Drop it silently instead of replying to herself.
+        from livekit.agents import StopResponse
+
+        from .guards import is_echo
+
+        st = self.session.userdata
+        # Only while Riya is talking or within 2 s after: genuine replies that reuse her words
+        # ("yes, book the Swift test drive") come later and are never dropped.
+        just_spoke = st.agent_speaking or (time.time() - st.agent_stopped_at) < 2.0
+        if just_spoke and is_echo(new_message.text_content or "", st.recent_agent_text):
+            log.info("dropped echo turn: %s", (new_message.text_content or "")[:80])
+            raise StopResponse()
+
     def llm_node(self, chat_ctx, tools, model_settings):
         # Language limit enforced in code: if the latest customer message is in a script we
         # don't serve, the model gets an explicit instruction for this turn only.
@@ -181,9 +196,20 @@ async def entrypoint(ctx: JobContext) -> None:
         vad=vad,
         userdata=state,
         max_tool_steps=limits["max_tool_steps"],
-        allow_interruptions=True,
-        min_interruption_duration=0.4,
-        preemptive_generation=True,
+        # Echo safety on laptop speakers: ignore interruptions for the first 3 s of each reply
+        # while the browser's echo canceller settles, need 0.7 s of real speech to interrupt,
+        # and resume speaking if the "interruption" turns out to be noise.
+        aec_warmup_duration=3.0,
+        turn_handling={
+            "interruption": {
+                "enabled": True,
+                "min_duration": 0.7,
+                "resume_false_interruption": True,
+                "false_interruption_timeout": 1.5,
+            },
+            "endpointing": {"min_delay": 0.6, "max_delay": 3.0},
+            "preemptive_generation": {"enabled": False},
+        },
     )
 
     # ---------- live status to the web page ----------
@@ -225,6 +251,14 @@ async def entrypoint(ctx: JobContext) -> None:
     turns: list[dict] = []
     last_user_stop = {"t": None}
 
+    @session.on("agent_state_changed")
+    def _on_agent_state(ev) -> None:
+        if ev.new_state == "speaking":
+            state.agent_speaking = True
+        elif ev.old_state == "speaking":
+            state.agent_speaking = False
+            state.agent_stopped_at = time.time()
+
     @session.on("user_input_transcribed")
     def _on_user(ev) -> None:
         if ev.is_final:
@@ -238,6 +272,7 @@ async def entrypoint(ctx: JobContext) -> None:
         rec = {"t": round(time.time() - started, 2), "role": item.role, "text": item.text_content}
         mt = dict(item.metrics or {})
         if item.role == "assistant":
+            state.recent_agent_text = (state.recent_agent_text + " " + (item.text_content or ""))[-600:]
             lat = {k: round(v, 3) for k, v in mt.items() if k in ("llm_node_ttft", "tts_node_ttfb")}
             if last_user_stop["t"] and mt.get("started_speaking_at"):
                 # what the caller feels: end of their speech -> first audio of the reply
@@ -280,21 +315,39 @@ async def entrypoint(ctx: JobContext) -> None:
 
     # ---------- hard call limit ----------
     async def call_timer() -> None:
-        await asyncio.sleep(limits["max_call_seconds"])
+        # Hard cap per call to protect the free credits. The page shows a warning 1 minute before.
+        total = limits["max_call_seconds"]
+        await asyncio.sleep(max(total - 60, 0))
+        await send_status({"type": "time_warning", "seconds_left": 60})
+        await asyncio.sleep(60)
+        await send_status({"type": "ended", "reason": "time_limit", "minutes": total // 60})
         await session.say(
-            "हमारी बात का समय पूरा हो गया है। Thank you for calling Maruti Suzuki. Goodbye!",
+            "माफ़ कीजिए, इस demo call का समय पूरा हो गया है। Please start a new call if you need more help. Thank you!",
             allow_interruptions=False,
         )
         await asyncio.sleep(1)
         ctx.shutdown(reason="max call duration")
 
     agent = create_agent()
-    await session.start(agent=agent, room=ctx.room)
+    from livekit.agents import room_io
+    from livekit.plugins import noise_cancellation
+
+    await session.start(
+        agent=agent,
+        room=ctx.room,
+        # LiveKit Cloud background voice cancellation: removes other voices and noise,
+        # which also cuts down echo of Riya's own voice from laptop speakers.
+        room_options=room_io.RoomOptions(
+            audio_input=room_io.AudioInputOptions(noise_cancellation=noise_cancellation.BVC())
+        ),
+    )
     await send_status({"type": "ready", "active": dict(active)})
     asyncio.create_task(call_timer())
+    # One short greeting that cannot be interrupted (so echo cannot cut it off and restart it).
     await session.say(
-        "नमस्ते! Maruti Suzuki में आपका स्वागत है, मैं Riya हूँ। Test drive, service booking, "
-        "car की किसी problem, या कोई सवाल, बताइए मैं कैसे help कर सकती हूँ?"
+        "नमस्ते! मैं Riya, Maruti Suzuki से। नई car, test drive, service, या car की कोई problem, "
+        "बताइए कैसे help करूँ?",
+        allow_interruptions=False,
     )
 
 

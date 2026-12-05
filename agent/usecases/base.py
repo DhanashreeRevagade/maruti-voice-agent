@@ -35,6 +35,9 @@ class CallState:
     forced_at_turn: int = -1  # guards: at most one forced tool call per user turn
     ts_forced: set = field(default_factory=set)
     last_user_text: str = ""
+    recent_agent_text: str = ""  # for the echo guard
+    agent_speaking: bool = False
+    agent_stopped_at: float = 0.0
     notify: Any = None  # async callable(dict): pushes a status message to the web page
 
 
