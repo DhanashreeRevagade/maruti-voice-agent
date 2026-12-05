@@ -2,7 +2,7 @@
 
 **Live demo:** https://maruti-voice-agent-web.vercel.app
 
-A real-time voice agent for Maruti Suzuki customer support. Open the web page, press **Start talking**,
+A real-time voice agent for Maruti Suzuki customer support. Open the web page, press **Start call**,
 and speak in Hindi, English or Hinglish. You can interrupt it at any time.
 
 It does four things:
