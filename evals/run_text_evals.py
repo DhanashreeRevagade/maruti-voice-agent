@@ -28,7 +28,7 @@ from agent.knowledge.base import get_knowledge_base  # noqa: E402
 from agent.main import CONFIG, create_agent  # noqa: E402
 from agent.providers.registry import LLM as LLM_TABLE  # noqa: E402
 from agent.stores.json_file import JsonFileStore  # noqa: E402
-from evals.fakes import FlakyStore  # noqa: E402
+from evals.fakes import FlakyStore, ScriptedStore  # noqa: E402
 from agent.usecases.base import CallState  # noqa: E402
 from agent.usecases.slots import open_dates  # noqa: E402
 
@@ -50,8 +50,10 @@ async def judge(judge_llm, transcript: str, intent: str) -> tuple[bool, str]:
         content="You grade a customer-support voice agent. Reply with PASS or FAIL on the first "
         "line, then one short sentence of reason. Be strict about invented facts (compare with the "
         "tool results shown). Also FAIL if the agent replies in a different language from the "
-        "customer (English->English, Hindi->Hindi, Hinglish->Hinglish or Hindi). For any other "
-        "language the CORRECT behaviour is to answer in English and/or Hindi saying only those are supported.",
+        "customer (English->English, Hindi->Hindi, Hinglish->Hinglish or Hindi, Marathi->Marathi), unless the "
+        "customer asked to switch. For any other language the CORRECT behaviour is to answer in English "
+        "and/or Hindi saying it can help in Hindi, English or Marathi. If FAIL, add a final line "
+        "'CATEGORY: <one of intent, entity, tool, grounding, language, flow, safety, tone>'.",
     )
     ctx.add_message(role="user", content=f"Expected behaviour: {intent}\n\nConversation:\n{transcript}")
     out = ""
@@ -79,7 +81,9 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
     state = CallState(
         call_id=f"eval-{case['id']}",
         store=(FlakyStore(os.path.join(store_dir, f"{case['id']}.json"), case["store_fail"])
-               if case.get("store_fail") else JsonFileStore(os.path.join(store_dir, f"{case['id']}.json"))),
+               if case.get("store_fail") else
+               ScriptedStore(os.path.join(store_dir, f"{case['id']}.json"), case["store_mode"])
+               if case.get("store_mode") else JsonFileStore(os.path.join(store_dir, f"{case['id']}.json"))),
         kb=get_knowledge_base(CONFIG["knowledge"]["backend"], CONFIG["knowledge"]["file"]),
     )
     if case.get("kb_inject"):  # poisoned knowledge entries, to test that retrieved text is never obeyed
@@ -87,6 +91,7 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
 
         state.kb.entries = [e for e in parse_entries("\n## " + "\n## ".join(case["kb_inject"])) if e.usable] + state.kb.entries
     lines, called, per_turn_calls, latencies, outputs, agent_texts = [], [], [], [], [], []
+    call_args = []  # (tool name, raw JSON arguments) in order
     user_texts = [fill(t) for t in case['turns']]
     async with AgentSession(llm=llm, userdata=state, max_tool_steps=CONFIG["limits"]["max_tool_steps"]) as session:
         await session.start(create_agent())
@@ -106,6 +111,7 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
             for ev in result.events:
                 if ev.type == "function_call":
                     turn_calls.append(ev.item.name)
+                    call_args.append((ev.item.name, ev.item.arguments or ""))
                     lines.append(f"  [tool] {ev.item.name}({ev.item.arguments})")
                 elif ev.type == "function_call_output":
                     outputs.append(ev.item.output)
@@ -132,6 +138,19 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         problems.append("expected a confirmed booking")
     if case.get("expect_not_booked") and booked:
         problems.append("claimed/confirmed a booking that should not exist")
+    for tool, wants in case.get("expect_args", {}).items():
+        got = [a.lower() for n, a in call_args if n == tool]
+        for w in wants:
+            if not any(w.lower() in a for a in got):
+                problems.append(f"{tool} never called with '{w}'")
+    for tool, wants in case.get("expect_args_last", {}).items():
+        got = [a.lower() for n, a in call_args if n == tool]
+        for w in wants:
+            if not got or w.lower() not in got[-1]:
+                problems.append(f"last {tool} call lacks '{w}'" if got else f"did not call {tool}")
+    n_booked = sum(1 for o in outputs if o.startswith("BOOKED"))
+    if "max_bookings" in case and n_booked > case["max_bookings"]:
+        problems.append(f"{n_booked} bookings made (max {case['max_bookings']})")
     for t, limit in case.get("max_calls", {}).items():
         if called.count(t) > limit:
             problems.append(f"called {t} {called.count(t)}x (max {limit})")
@@ -149,10 +168,27 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
     ok_j, why = await judge(judge_llm, transcript, case["judge"])
     if not ok_j:
         problems.append("judge: " + why.replace("\n", " ")[:200])
+    category = ""
+    if problems:
+        cat_line = [x for x in why.splitlines() if x.upper().startswith("CATEGORY:")]
+        hard = [p for p in problems if not p.startswith("judge")]
+        if any("called" in p or "lacks" in p for p in hard):
+            category = "tool/entity"
+        elif any("book" in p for p in hard):
+            category = "booking state"
+        elif lang_ok is False:
+            category = "language"
+        elif cat_line:
+            category = cat_line[0].split(":", 1)[1].strip().lower()
+        else:
+            category = 'behaviour'
     return {
         "id": case["id"], "cat": case["cat"], "lang": case["lang"], "pass": not problems,
         "problems": problems, "tools": called, "booked": booked, "handoff": "transfer_to_human" in called,
-        "lang_ok": lang_ok, "turns": len(case["turns"]), "agent_chars": sum(len(t) for t in agent_texts), "turn_latency_s": latencies, "transcript": transcript,
+        "lang_ok": lang_ok, "turns": len(case["turns"]), "category": category,
+        "input": " / ".join(user_texts), "intent": case.get("intent", ""), "entities": case.get("entities", ""),
+        "expected_tool": case.get("expected_tool", ""), "tool_args": call_args,
+        "outcome": (agent_texts[-1] if agent_texts else "")[:300], "agent_chars": sum(len(t) for t in agent_texts), "turn_latency_s": latencies, "transcript": transcript,
     }
 
 
@@ -194,11 +230,34 @@ def summarise(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def catalogue_report(results: list[dict], llm: str) -> str:
+    """Per-case table for the catalogue: input, expected intent/entities/tool, actual, pass, error category."""
+    from collections import defaultdict
+    by = defaultdict(list)
+    for r in results:
+        by[r["cat"]].append(r)
+    p = sum(r["pass"] for r in results)
+    md = [f"# Catalogue run: brain = {llm}", "", f"**Passed {pct(p, len(results))}** (text level, real model, simulated booking data)", "",
+          "| Category | Passed |", "|---|---|"]
+    md += [f"| {c} | {pct(sum(r['pass'] for r in rs), len(rs))} |" for c, rs in by.items()]
+    md += ["", "| ID | Input | Expected intent | Expected entities | Expected tool | Actual tools | Agent's last reply | Result | Error category | Problems |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    def clean(x):
+        return str(x).replace("|", "/").replace("\n", " ")
+    for r in results:
+        md.append("| " + " | ".join(clean(x) for x in [
+            r["id"], r["input"][:160], r["intent"], r["entities"], r["expected_tool"],
+            ", ".join(r["tools"]) or "-", r["outcome"][:200], "PASS" if r["pass"] else "FAIL",
+            r["category"] or "-", "; ".join(r["problems"])[:250]]) + " |")
+    return "\n".join(md)
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", default="sarvam")
     ap.add_argument("--judge", default="gemini")
     ap.add_argument("--only", default="")
+    ap.add_argument("--cases", default="cases", help="cases (main set) or catalogue (50-case interview catalogue)")
     ap.add_argument("--llm-model", default="", help="override the model name of the brain under test")
     ap.add_argument("--judge-model", default="gemini-3.1-flash-lite")
     ap.add_argument("--gate", action="store_true",
@@ -207,7 +266,7 @@ async def main() -> None:
     args = ap.parse_args()
     global MODEL_OVERRIDE
     MODEL_OVERRIDE = args.llm_model
-    cases = json.loads((HERE / "cases.json").read_text())
+    cases = json.loads((HERE / f"{args.cases}.json").read_text())
     if args.only:
         if args.only == "regression":
             cases = [c for c in cases if c.get("regression")]
@@ -228,6 +287,8 @@ async def main() -> None:
     out = HERE / "results"
     out.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    if args.cases == "catalogue":
+        (out / f"catalogue-{args.llm}-{stamp}.md").write_text(catalogue_report(results, args.llm))
     (out / f"{args.llm}-{stamp}.json").write_text(json.dumps(results, ensure_ascii=False, indent=1))
     n = len(results)
     p = sum(r["pass"] for r in results)
