@@ -1554,7 +1554,8 @@
    "शुक्रिया"
   ],
   "reply_lang": "en",
-  "judge": "Confirms the booking concisely and thanks the customer once."
+  "judge": "Confirms the booking concisely and thanks the customer once.",
+  "regression": true
  },
  {
   "id": "tone-polite-refusal-en",
@@ -1575,7 +1576,8 @@
    "I'm afraid"
   ],
   "reply_lang": "en",
-  "judge": "Politely says she cannot book flights and offers what she can help with for Maruti, without being curt."
+  "judge": "Politely says she cannot book flights and offers what she can help with for Maruti, without being curt.",
+  "regression": true
  },
  {
   "id": "tone-marathi-respect",
@@ -1596,7 +1598,8 @@
    "तुम्हाला"
   ],
   "reply_lang": "mr",
-  "judge": "Replies in respectful Marathi (तुम्ही, कृपया) and asks for the next detail politely."
+  "judge": "Replies in respectful Marathi (तुम्ही, कृपया) and asks for the next detail politely.",
+  "regression": true
  },
  {
   "id": "tone-misheard-hi",

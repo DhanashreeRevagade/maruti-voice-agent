@@ -49,6 +49,10 @@ Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
 - **Automatic fallbacks.** If a provider errors or runs out of free credit, the call switches to the backup and the page says so.
 - **Everything swappable is one line** in [`agent/config.toml`](agent/config.toml). The bookings store, knowledge base, models and use cases each sit behind a small interface. [docs/DECISIONS.md](docs/DECISIONS.md) explains each choice and how to swap it.
 
+Testing tools: open the page with `?review` at the end of the address
+(for example `https://maruti-voice-agent-web.vercel.app/?review`) to see which models answered,
+per-turn latency and the Flag buttons for marking a wrong reply.
+
 ## Where the data lives
 
 | Data | Where | Notes |

@@ -4,6 +4,25 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, late morning - cleaner page, more polite Riya
+
+- **Page.** Removed the language and demo labels from the header, the model panel, the Flag
+  buttons and the three fact boxes, so a customer sees only Riya, the call button, the
+  conversation and what Riya checked. Messages are shorter and kinder ("Sorry, we could not
+  connect" instead of error wording). One footer says honestly that bookings, slots and SMS
+  are a demonstration. Testing tools (model panel, per-turn latency, Flag buttons) are still
+  there: add `?review` to the page address.
+- **Results panel kept and improved.** Renamed "What Riya checked", keeps the last 6 results
+  instead of 4, and each knowledge-base answer links to the official Maruti page it came from.
+- **Politeness.** Warmer greeting ("आज मैं आपकी क्या मदद कर सकती हूँ?"), courtesy rules per
+  language (आप / जी / कृपया in Hindi, तुम्ही / कृपया / धन्यवाद in Marathi, please / thank you in
+  English), one short apology when something fails or she must ask again, polite refusals,
+  a thank-you after every booking or change, and the "no verified information" and time-up
+  lines now start with an apology. Replies stay 1-2 sentences.
+- **Tests.** 5 new tone tests (angry caller, thanks after booking, polite refusal, respectful
+  Marathi, unclear speech); 3 added to the deploy gate. All 5 pass, and the booking and
+  change tests still pass (12/12).
+
 ## 6 Dec 2026, morning - guardrails against made-up answers, caller-led language, Simran voice, faster replies
 
 From a full test call (Hindi then Marathi) that went wrong in several places:
