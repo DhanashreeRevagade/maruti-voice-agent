@@ -208,6 +208,31 @@ of buffering before speech. Full description: `docs/GUARDRAILS.md`.
 
 English uses simran_en_customer (100%, 0.76 s). Samples at `/voices/` on the live site.
 
+## 27. General car knowledge is allowed; Maruti facts stay verified-only
+
+A test call showed the strict rule from decision 25 made Riya unhelpful: she refused to explain
+what Smart Hybrid or 5-star BNCAP means, asked for the caller's priorities and then could not use
+them, and could not list the models. Product decision: questions about general car knowledge (what
+ADAS, ABS, airbags, NCAP ratings, hybrid, CNG, AMT or ground clearance are) may be answered from
+the model's general knowledge, simply and without naming a Maruti model. Anything about Maruti or
+one of its cars (models, features, safety ratings, prices, seats, ground clearance, suitability)
+still needs a verified knowledge base entry. Recommendations are made with facts (models within a
+budget, 7-seaters, the two models whose official pages state 210 mm ground clearance), never with
+Riya's own ranking. Unsafe or dangerous verdicts still need a verified source in every case.
+To support this the knowledge base gained official line-up, SUV, budget, seating and rough-road
+entries and 10 short general explainers, labelled "General car knowledge, not Maruti specific" on
+the page. Enforced in `agent/claims.py` (rules apply to Maruti-specific sentences only). Full
+description: `docs/GUARDRAILS.md`.
+
+## 28. Slot lookups survive a slow bookings sheet
+
+In the same call the first slot check worked but the next two failed, so Riya could not book 11 AM.
+The bookings sheet (Google Apps Script) sometimes takes several seconds to answer. Now the sheet is
+woken with one cheap read at the start of each call, every lookup is tried twice, and if both
+tries are slow Riya reuses this call's answer for the same centre and date from the last 10
+minutes. Double-booking is still impossible because the sheet re-checks the slot when saving.
+If the sheet is down for longer, Riya apologises and offers to try again or a human callback.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

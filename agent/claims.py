@@ -1,7 +1,9 @@
 """Fact check on every sentence Riya is about to speak (the "claim guard").
 
-Riya may only state facts that a tool returned in this call (the knowledge base, the booking
-system). The prompt says so, but a prompt is a request, not a guarantee. So before any sentence
+Riya may only state facts about Maruti and its cars that a tool returned in this call (the
+knowledge base, the booking system). General car knowledge that names no Maruti model ("ADAS helps
+you brake in time") is allowed; rules 1-3 below apply only to Maruti-specific sentences, except
+unsafe or dangerous verdicts, which always need a source. The prompt says so, but a prompt is a request, not a guarantee. So before any sentence
 reaches the voice, code checks it against the text of the tool results of this call:
 
 1. Product facts. A sentence that names a fuel type, engine, gearbox, feature or rating
@@ -48,8 +50,10 @@ NEG_SAFETY = re.compile(
     r"unsafe|not safe|dangerous|danger|risky|\brisk\b|hazard|safe नहीं|सुरक्षित नहीं|असुरक्षित|खतरनाक|खतरा|जोखिम|"
     r"सुरक्षित नाही|धोकादायक|धोका|safe nahi|surakshit nahi", re.I)
 POS_SAFETY = re.compile(r"\bsafe\b|\bsafer\b|safest|सुरक्षित|safety rating", re.I)
-NEG_SAFETY_GROUND = re.compile(r"unsafe|not safe|danger|stop driving|do not drive|don't drive|risk|hazard|theft|"
-                               r"safety issue|safety problem|smoke|brake", re.I)
+# Only a safety-check or self-help result can back an "unsafe" claim, never an FAQ that happens to
+# mention brake pads or theft.
+NEG_SAFETY_GROUND = re.compile(r"unsafe|not safe|danger|stop driving|do not drive|don't drive|hazard|"
+                               r"safety issue|safety problem|^SAFETY \(status", re.I | re.M)
 POS_SAFETY_GROUND = re.compile(r"\bsafe|ncap|airbag|star rating|bncap|esp\b", re.I)
 OPINION = re.compile(
     r"\bbest\b|\bbetter\b|\bworst\b|most popular|number one|\bno\. ?1\b|superior|recommend|"
@@ -126,6 +130,7 @@ class Grounding:
         self.terms = {t for t, rx in FACT_TERMS.items() if re.search(rx, self.tool, re.I)}
         self.nums = _numbers(tool_text) | _numbers(other_text) | _numbers(user_text)
         self.money = _money_values(tool_text)
+        self.user_money = _money_values(user_text)  # the caller's own budget ("under 6 lakh") may be repeated
         # digits with spaces/commas removed, so a phone or registration read back in groups matches
         allt = " ".join((tool_text, other_text, user_text))
         self.digit_blob = "|".join(re.findall(r"\d+", re.sub(r"(?<=\d)[\s,-]+(?=\d)", "", allt)))
@@ -153,10 +158,12 @@ def check(sentence: str, g: Grounding) -> str | None:
         g.topic_specific = True  # "It has ..." in the next sentence is about the same car
     if POS_SAFETY.search(low) and not NEG_SAFETY.search(low) and not g.pos_safety and not is_question and specific:
         return "unverified safety claim"
-    if not is_question and specific:
+    if not is_question and (specific or g.topic_specific):
+        # while the caller is asking about Maruti cars, any "best / good option" is about them
         m = OPINION.search(low)
         if m and m.group(0).lower() not in g.tool:
             return f"opinion or ranking not in the verified facts ({m.group(0)})"
+    if not is_question and specific:
         for term, rx in FACT_TERMS.items():
             if re.search(rx, low, re.I) and term not in g.terms:
                 return f"product fact not looked up in this call ({term})"
@@ -165,7 +172,7 @@ def check(sentence: str, g: Grounding) -> str | None:
         digits = f"{v:.0f}"
         if re.fullmatch(r"[6-9]\d{9}", digits) or (len(digits) >= 6 and digits in g.digit_blob):
             continue  # a mobile number or reference the caller or a tool gave, not a price
-        if not any(abs(v - m) <= 0.01 * m for m in g.money):
+        if not any(abs(v - m) <= 0.01 * m for m in g.money + g.user_money):
             return f"price not in the verified facts ({v:g})"
     for n, unit in UNIT_NUM.findall(s):
         if unit.lower() in ("lakh", "lac", "लाख", "crore", "करोड़"):

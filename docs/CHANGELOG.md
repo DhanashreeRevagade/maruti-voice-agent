@@ -4,6 +4,30 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, afternoon - slots that keep working, model facts, general car knowledge
+
+From a full test call (English, Hindi, Marathi) where Riya was not helpful enough:
+- **Slots not found.** The first check for Park Street, Kolkata worked; the next two (for 11 AM)
+  failed because the bookings sheet did not answer in time. Now the sheet is woken at call start,
+  each lookup is tried twice, and this call's recent answer is reused if the sheet is slow.
+- **A phone number blocked as a "price".** The fact check read the caller's 10-digit number as an
+  unverified price and replaced Riya's sentence. Numbers the caller gave are now recognised.
+- **Mileage treated as a breakdown.** "Road conditions, budget and mileage" (buying priorities)
+  started the low-mileage troubleshooting steps. Troubleshooting now needs a complaint ("mileage
+  has dropped").
+- **No model information.** Riya could not list the models or answer "which SUVs", "under 6 lakh",
+  "7 seats" or "bad roads". Added official entries for the full line-up by type, SUVs, starting
+  prices from lowest to highest, 7-seaters, and the two models whose pages state 210 mm ground
+  clearance with 4x4.
+- **General questions refused.** "Smart Hybrid मतलब क्या?" and "5 star BNCAP म्हणजे काय?" were
+  refused. General car knowledge is now allowed (decision 27) and 10 short explainers were added
+  (ADAS, ABS/EBD/ESP, airbags, NCAP, hybrids, CNG, gearboxes, ground clearance and 4x4, mileage and
+  range, ex-showroom vs on-road). Maruti-specific claims still need a verified source, and new
+  recommendation phrases are caught ("good option", "suitable", "handles roads well"), which
+  Riya used in this call without a source.
+- **Tests.** 8 new conversation tests (general knowledge on both sides, line-up, budget, bad roads,
+  mileage as a priority) and 4 new unit tests.
+
 ## 6 Dec 2026, late morning - cleaner page, more polite Riya
 
 - **Page.** Removed the language and demo labels from the header, the model panel, the Flag

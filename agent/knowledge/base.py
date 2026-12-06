@@ -147,7 +147,8 @@ class KeywordKB:
                      and re.sub(r"[^a-z0-9]", "", e.meta.get("models", "").lower()) in flat][:1]
             if fe:
                 # plus the best keyword match (e.g. the hybrid explainer for "what is smart hybrid")
-                rest = [e for e in self._scored(q, k) if e not in fe + model]
+                rest = [e for e in self._scored(q, k) if e not in fe + model
+                        and e.meta.get("category") in ("glossary", "lineup")]
                 return (fe + model + rest)[: k + 1]
         hits = self._scored(q, k)
         if not hits and _LINEUP_Q.search(query):  # "what cars do you have" has no keywords left

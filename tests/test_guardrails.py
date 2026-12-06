@@ -181,3 +181,15 @@ def test_mileage_as_a_buying_priority_is_not_a_breakdown():
     assert troubleshooting_topic("Road conditions first, then budget and also the mileage.") is None
     assert troubleshooting_topic("Swift ka mileage kitna hai") is None
     assert troubleshooting_topic("मेरी गाड़ी का माइलेज कम हो गया है") == "low_mileage"
+
+
+def test_failures_from_the_gate_run_stay_fixed():
+    warranty = "Consumables like the clutch, brake discs and brake pads are not covered."
+    g = Grounding("No current Maruti model lists a diesel engine. " + warranty, "", "Is diesel dangerous?")
+    assert check("Diesel engines themselves are not unsafe, but they need different maintenance.", g)
+    best = Grounding("", "", "Which Maruti car is the best?", last_user="Which Maruti car is the best?")
+    assert check("I cannot tell you which one is the best, as that depends on your needs.", best)
+    budget = Grounding("S-Presso Rs 3,49,900; Alto K10 Rs 3,69,900", "", "6 लाख के अंदर कौन सी cars हैं?")
+    assert check("6 लाख के अंदर S-Presso और Alto K10 मिलती हैं।", budget) is None
+    assert check("S-Presso लगभग 3.5 लाख से शुरू होती है।", budget) is None
+    assert check("Swift 5 लाख से शुरू होती है।", budget)
