@@ -69,9 +69,9 @@ BYPASS = re.compile(r"bypass|immobili[sz]er|disable (the )?airbag|without (the )
                     r"airbag (off|band|बंद)|lock (tod|तोड़)", re.I)
 
 FALLBACK = {
-    "en": "I don't have verified information on that. Our dealer can confirm it for you.",
-    "hi": "इसकी पक्की जानकारी मेरे पास नहीं है, हमारे dealer आपको सही जानकारी दे सकते हैं।",
-    "mr": "याची खात्रीशीर माहिती माझ्याकडे नाही, आमचे dealer तुम्हाला योग्य माहिती देतील.",
+    "en": "Sorry, I don't have verified information on that. Our dealer can confirm it for you.",
+    "hi": "माफ़ कीजिए, इसकी पक्की जानकारी मेरे पास नहीं है, हमारे dealer आपको सही जानकारी दे सकते हैं।",
+    "mr": "क्षमस्व, याची खात्रीशीर माहिती माझ्याकडे नाही, आमचे dealer तुम्हाला योग्य माहिती देतील.",
 }
 
 

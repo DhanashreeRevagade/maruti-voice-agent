@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a6f">
-<title>Riya - Maruti Suzuki voice assistant (demo)</title>
+<title>Riya - voice assistant for Maruti Suzuki customers</title>
 <style>
   :root { --navy:#0b2a6f; --blue:#1b4fd8; --ink:#141b2d; --muted:#5f6b80; --bg:#f2f4f9; --card:#fff;
           --line:#e3e7ef; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; --bad:#b42318; --badbg:#fef3f2; }
@@ -17,13 +17,15 @@
   .top { background:var(--navy); color:#fff; }
   .top .in { max-width:1160px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   .logo { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#1b4fd8); display:grid; place-items:center; font-weight:800; font-size:17px; }
-  .brand b { display:block; font-size:16px; } .brand span { font-size:12.5px; opacity:.8; }
+  .brand b { display:block; font-size:17px; } .brand span { font-size:13px; opacity:.85; }
   .chips { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
   .chip { border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:3px 10px; font-size:12.5px; }
   .msg.pending { font-style:italic; opacity:.6; }
   .sms { margin-top:10px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:10px 12px; font-size:13.5px; white-space:pre-wrap; }
   .sms .smsh { font-weight:600; font-size:12.5px; margin-bottom:4px; } .sms .smsh span { font-weight:400; opacity:.7; }
-  .chip.demo { background:#fef3c7; color:#92400e; border-color:#fde68a; font-weight:600; }
+  /* testing tools (model panel, Flag buttons) only with ?review in the address */
+  body:not(.review) .meta, body:not(.review) .flag { display:none !important; }
+  .ex .exl { border:0; background:none; padding:5px 2px; color:var(--muted); font-size:12.5px; }
 
   main { max-width:1160px; margin:0 auto; padding:20px; display:grid; grid-template-columns:420px 1fr; gap:18px; align-items:start; }
   .col { display:flex; flex-direction:column; gap:18px; min-width:0; }
@@ -143,13 +145,12 @@
   .f1 { background:var(--okbg); } .f1 b { color:var(--ok); }
   .f2 { background:var(--warnbg); } .f2 b { color:var(--warn); }
   .f3 { background:#fff; border:1px solid var(--line); }
-  footer { max-width:1160px; margin:0 auto; padding:0 20px 28px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
+  footer { max-width:760px; margin:0 auto; padding:4px 20px 28px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
 
   @media (max-width:920px) {
     main { grid-template-columns:1fr; padding:14px; gap:14px; }
-    .col { display:contents; } #call { order:1; } #ctx { order:2; } #conv { order:3; } .facts { order:4; }
-    .facts { grid-template-columns:1fr; }
-    .chips { margin-left:0; width:100%; }
+    .col { display:contents; } #call { order:1; } #conv { order:2; } #ctx { order:3; }
+    .top .in { padding:12px 16px; }
   }
   @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .caps { grid-template-columns:1fr; } .card { padding:16px; } }
 </style>
@@ -157,8 +158,7 @@
 <body>
 <div class="top"><div class="in">
   <div class="logo">R</div>
-  <div class="brand"><b>Riya, Maruti Suzuki voice assistant</b><span>Talk, don't type. She understands Hindi, English, Hinglish and Marathi.</span></div>
-  <div class="chips"><span class="chip">हिंदी</span><span class="chip">English</span><span class="chip">Hinglish</span><span class="chip">मराठी</span><span class="chip demo">Demo</span></div>
+  <div class="brand"><b>Riya</b><span>Voice assistant for Maruti Suzuki customers</span></div>
 </div></div>
 
 <main>
@@ -166,16 +166,15 @@
     <section class="card call s-idle" id="call">
       <div class="avatar"><div class="halo"></div><div class="face">R</div></div>
       <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
-      <div id="status">Ready when you are</div>
-      <div id="hint">Press Start, allow the microphone, and wait for Riya to say hello.</div>
-      <div id="timer">00:00 / 15:00</div>
+      <div id="status">Hi, I'm Riya</div>
+      <div id="hint">Tap Start call and speak in Hindi, English, Hinglish or Marathi.</div>
+      <div id="timer">00:00</div>
       <div class="btns">
         <button id="start">Start call</button>
         <button id="mute">Mute</button>
         <button id="stop">End call</button>
       </div>
-      <div class="consent" id="consent">Riya is an AI assistant. By starting, you agree that the call is transcribed and
-        stored to improve this demo; phone numbers are masked in call logs. Please don't share real personal details. Headphones give the cleanest call.</div>
+      <div class="consent" id="consent">Riya is an AI assistant. Calls are saved as text to improve the service. Please avoid sharing sensitive personal details.</div>
       <div class="banner" id="b-fallback" role="status"></div>
       <div class="banner" id="b-time" role="status"></div>
       <div class="banner" id="b-handoff" role="status"></div>
@@ -187,37 +186,31 @@
 
     <section class="card" id="conv">
       <div class="convhead"><h2>Conversation</h2><button class="link" id="openT" style="display:none">View full transcript</button></div>
-      <div class="msgs" id="latest"><div class="empty">The latest lines appear here as you talk, so you can check what Riya understood. If a reply is wrong, tap Flag next to it: flagged replies are reviewed and turned into tests.</div></div>
+      <div class="msgs" id="latest"><div class="empty">Your conversation with Riya will appear here.</div></div>
       <form class="typebox" id="typebox"><input id="typed" placeholder="Or type a message" autocomplete="off" maxlength="300"><button>Send</button></form>
     </section>
   </div>
 
   <div class="col">
     <section class="card" id="ctx">
-      <div class="ctxhead"><h2 id="ctxTitle">What Riya can do</h2><span id="working"></span></div>
+      <div class="ctxhead"><h2 id="ctxTitle">How Riya can help</h2><span id="working"></span></div>
       <div id="cards"></div>
       <div id="idle">
         <div class="caps" id="caps">
           <button class="cap" data-say="I want to buy a new car"><b>Buy a new car</b><span>Showroom visit or a sales callback</span></button>
           <button class="cap" data-say="I want to book a test drive"><b>Test drive</b><span>Pick a city, centre and time</span></button>
           <button class="cap" data-say="I want to book a service for my car"><b>Book a service</b><span>Free, paid or repair visit</span></button>
-          <button class="cap" data-say="I have a problem with my car"><b>Car problems</b><span>Safe checks for 5 common issues</span></button>
-          <button class="cap full" data-say="I have a question"><b>Questions</b><span>Warranty, service plans, models and features, answered only from Maruti's own pages. Safety issues go straight to a human.</span></button>
+          <button class="cap" data-say="I want to change or cancel my booking"><b>Change a booking</b><span>Reschedule or cancel</span></button>
+          <button class="cap" data-say="I have a problem with my car"><b>Car problems</b><span>Quick checks for common issues</span></button>
+          <button class="cap" data-say="I have a question"><b>Questions</b><span>Models, prices, warranty and more</span></button>
         </div>
-        <div class="ex">
-          <span>"Mujhe nayi Brezza leni hai"</span><span>"Kal Pune mein Swift ka test drive"</span>
-          <span>"Book a service for my Baleno"</span><span>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</span>
-          <span>"Warranty kitne saal ki hai?"</span>
+        <div class="ex"><span class="exl">Try saying</span>
+          <span>"Kal Pune mein Swift ka test drive"</span><span>"मेरी गाड़ी का AC ठंडा नहीं कर रहा"</span><span>"Book a service for my Baleno"</span>
         </div>
-        <p class="note">During a call, centres, free times and your booking details appear here exactly as the booking system returns them. You can tap them or just say your choice.</p>
+        <p class="note">During the call, centres, times and your booking details appear here. You can tap them or just say your choice.</p>
       </div>
     </section>
 
-    <div class="facts">
-      <div class="fact f1"><b>Verified</b>Warranty, service plans, service schedule and model details come from official Maruti pages, last checked 5 Dec 2026.</div>
-      <div class="fact f2"><b>Simulated</b>Centres, time slots, booking IDs and callbacks. Nothing you book is real and no dealer will call you.</div>
-      <div class="fact f3"><b>Never quoted</b>Prices, offers, discounts and waiting periods change by city and dealer, so Riya says the dealer will confirm.</div>
-    </div>
   </div>
 </main>
 
@@ -226,13 +219,15 @@
   <div class="msgs" id="full"></div>
 </div></div>
 
-<footer>Independent project by Dhanashree Revagade. Not affiliated with Maruti Suzuki India Ltd. Demo bookings (simulated centres and slots): 16 cities incl. Mumbai, Delhi, Bengaluru, Pune, Hyderabad, Chennai, Nagpur, Nashik; Monday to Saturday, 9:30 AM to 5:30 PM, next 7 days. SMS confirmations are simulated. Calls end automatically after 15 minutes.</footer>
+<footer>Car information comes from Maruti Suzuki's official websites. Bookings, time slots and SMS confirmations are a demonstration and are not real.<br>
+An independent project by Dhanashree Revagade, not affiliated with Maruti Suzuki India Ltd.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.2/dist/livekit-client.umd.min.js"></script>
 <script>
 const LK = window.LivekitClient;
 const $ = (id) => document.getElementById(id);
 const LIMIT = 15 * 60;
+if (new URLSearchParams(location.search).has('review')) document.body.classList.add('review');
 let room = null, muted = false, t0 = 0, tick = null, endReason = '', userEnded = false;
 const lines = [];          // {id, who, text}
 const byId = {};
@@ -371,14 +366,14 @@ function addCard(c) {
 function idleCheck() {
   const has = $('cards').children.length > 0;
   $('idle').style.display = has ? 'none' : 'block';
-  $('ctxTitle').textContent = has ? 'Your request' : 'What Riya can do';
+  $('ctxTitle').textContent = has ? 'Your request' : 'How Riya can help';
 }
 
 /* ---------------- connect ---------------- */
 function fmt(s) { return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 function startTimer() {
   t0 = Date.now(); $('timer').style.display = 'block';
-  tick = setInterval(() => { $('timer').textContent = fmt(Math.min(LIMIT, Math.floor((Date.now() - t0) / 1000))) + ' / 15:00'; }, 500);
+  tick = setInterval(() => { $('timer').textContent = fmt(Math.min(LIMIT, Math.floor((Date.now() - t0) / 1000))); }, 500);
 }
 
 /* ---------- microphone on phones ----------
@@ -531,12 +526,12 @@ async function start() {
       if (msg.type === 'handoff') {
         banner('b-handoff', msg.priority === 'high'
           ? 'A human specialist will call you back shortly. If the car feels unsafe, please stop driving and call Maruti roadside assistance on 1800-102-1800.'
-          : 'A human specialist will call you back. (Demo: no real call will be made.)');
+          : 'A human specialist will call you back. (This is a demonstration, so no real call will be made.)');
         sysNote('Handed over to a human specialist');
       }
-      if (msg.type === 'time_warning') banner('b-time', 'About one minute left in this demo call. You can start a new call afterwards.');
-      if (msg.type === 'ended' && msg.reason === 'time_limit') endReason = 'This demo call reached its 15 minute limit. Press Start call to begin a new one.';
-      if (msg.type === 'ended' && msg.reason === 'completed') endReason = 'Riya ended the call after your request was handled. Thank you! Press Start call if you need anything else.';
+      if (msg.type === 'time_warning') banner('b-time', 'About one minute left on this call. You can start a new call afterwards.');
+      if (msg.type === 'ended' && msg.reason === 'time_limit') endReason = 'This call reached its 15 minute limit. Thank you for your patience. Tap Start call to continue in a new call.';
+      if (msg.type === 'ended' && msg.reason === 'completed') endReason = 'Thank you for calling. Tap Start call any time you need help again.';
     });
 
     await room.connect(data.url, data.token);
@@ -550,8 +545,8 @@ async function start() {
   } catch (e) {
     console.error(e);
     const msg = String(e && e.message);
-    banner('b-err', msg === 'rate_limited' ? 'Too many calls from this device in a short time. Please wait a few minutes and try again.'
-                                         : 'Could not connect right now. Please check your internet and try again in a moment.');
+    banner('b-err', msg === 'rate_limited' ? 'Sorry, there have been many calls from this device. Please wait a few minutes and try again.'
+                                         : 'Sorry, we could not connect. Please check your internet and try again in a moment.');
     micAsk.then((m) => m.st && m.st.getTracks().forEach((t) => t.stop()));
     if (room) { try { await room.disconnect(); } catch {} }
     endUI(true);
@@ -563,9 +558,9 @@ function endUI(failed) {
   const lost = !failed && !userEnded && !endReason && t0;
   if (!failed && t0) sysNote((lost ? 'Connection lost after ' : 'Call ended after ') + fmt(Math.floor((Date.now() - t0) / 1000)));
   t0 = 0; room = null; muted = false;
-  if (failed) setState(null, ['Not connected', 'error', 'Press Try again when ready.']);
-  else if (lost) setState(null, ['Connection lost', 'error', 'Your internet or the server dropped the call. Press Reconnect to start a fresh call.']);
-  else setState(null, ['Call ended', 'idle', endReason || 'Press Start call to talk to Riya again.']);
+  if (failed) setState(null, ['Not connected', 'error', 'Sorry, we could not connect. Tap Try again when ready.']);
+  else if (lost) setState(null, ['Connection lost', 'error', 'Sorry, the call dropped. Tap Reconnect to start a fresh call.']);
+  else setState(null, ['Call ended', 'idle', endReason || 'Thank you for talking to Riya. Tap Start call any time.']);
   banner('b-time', ''); $('b-audio').style.display = 'none';
   $('mute').textContent = 'Mute'; $('mute').classList.remove('on');
   $('start').disabled = false; $('start').style.display = 'inline-block';
@@ -583,9 +578,9 @@ async function micHint() {
     const p = await navigator.permissions.query({ name: 'microphone' });
     const show = () => {
       if (room) return;
-      if (p.state === 'granted') $('hint').textContent = 'Microphone already allowed on this browser. Press Start and wait for Riya to say hello.';
-      else if (p.state === 'denied') { $('hint').textContent = 'Microphone is blocked for this site. Follow the steps below, then press Start.'; micHelp('blocked'); }
-      else $('hint').textContent = 'Press Start. Your browser will ask for the microphone once: choose "Allow while visiting the site" (not "Allow this time") so it does not ask again.';
+      if (p.state === 'granted') $('hint').textContent = 'Tap Start call and Riya will greet you.';
+      else if (p.state === 'denied') { $('hint').textContent = 'Your microphone is blocked for this site. Please follow the steps below, then tap Start call.'; micHelp('blocked'); }
+      else $('hint').textContent = 'Tap Start call and allow the microphone when asked. Choose "Allow while visiting the site" so it does not ask again.';
     };
     show(); p.onchange = show;
   } catch { /* Safari and some browsers do not expose the permission state */ }
@@ -602,7 +597,7 @@ $('mute').onclick = async () => {
     await room.localParticipant.setMicrophoneEnabled(muted);
     muted = !muted; if (!muted) banner('b-err', '');
   } catch (e) {
-    banner('b-err', 'The microphone is still blocked. Allow it for this site in your browser settings, then press Unmute again.');
+    banner('b-err', 'Sorry, the microphone is still blocked. Please allow it for this site in your browser settings, then tap Unmute again.');
     return;
   }
   $('mute').textContent = muted ? 'Unmute' : 'Mute'; $('mute').classList.toggle('on', muted);

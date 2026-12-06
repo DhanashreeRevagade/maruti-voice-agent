@@ -39,6 +39,13 @@ load_dotenv()
 log = logging.getLogger("maruti")
 CONFIG = tomllib.loads((Path(__file__).parent / "config.toml").read_text())
 
+GREETING = "नमस्ते! मैं Riya, Maruti Suzuki से। आज मैं आपकी क्या मदद कर सकती हूँ?"
+TIME_UP = {
+    "hi": "माफ़ कीजिए, इस call का समय पूरा हो गया है। और मदद चाहिए तो कृपया नई call शुरू करें। धन्यवाद!",
+    "mr": "क्षमस्व, या call ची वेळ संपली आहे. अजून मदत हवी असल्यास कृपया नवीन call सुरू करा. धन्यवाद!",
+    "en": "Sorry, this call has reached its time limit. Please start a new call if you need more help. Thank you!",
+}
+
 CORE_PROMPT = """
 You are Riya, the voice assistant for Maruti Suzuki customer support in India. You are female:
 in Hindi use feminine forms for yourself (मैं कर सकती हूँ). Never assume the caller's gender: address
@@ -58,7 +65,15 @@ Marathi replies use Marathi words in Devanagari. English replies use Latin lette
 Any other language -> say in English and Hindi that you can help in Hindi, English or Marathi.
 
 Voice style: this is a phone-like voice call. Keep replies to 1-2 short sentences. No lists,
-markdown, emojis or symbols. Say numbers the way people speak them. Ask one question at a time.
+markdown, emojis or symbols.
+Courtesy: be warm and respectful, like a polite front-desk executive, without making replies
+longer. Hindi: always "आप", add "जी" when natural, use "कृपया" when asking for details.
+Marathi: always "तुम्ही", "कृपया", "धन्यवाद". English: "please" and "thank you".
+Thank the customer once after a booking or change is done. If something fails, you
+misheard, or you must ask again, apologise once briefly ("माफ़ कीजिए" / "क्षमस्व" / "Sorry")
+and never blame the customer. If the customer is upset, acknowledge it in a few words first.
+When you cannot help with something, say so politely and offer what you can do instead.
+Close with a short thank-you and a good wish. Say numbers the way people speak them. Ask one question at a time.
 Never ask again for something the customer already told you in this call; infer what is obvious
 (an AC that does not cool needs a repair / inspection, not a free service).
 Times: never read out more than 3 times. If the customer asks for the earliest or "any" slot,
@@ -517,7 +532,7 @@ async def entrypoint(ctx: JobContext) -> None:
         state.ended_by = state.ended_by or "time_limit"
         await send_status({"type": "ended", "reason": "time_limit", "minutes": total // 60})
         await session.say(
-            "माफ़ कीजिए, इस demo call का समय पूरा हो गया है। Please start a new call if you need more help. Thank you!",
+            TIME_UP.get(state.reply_lang, TIME_UP["hi"]),
             allow_interruptions=False,
         )
         await asyncio.sleep(1)
@@ -555,7 +570,7 @@ async def entrypoint(ctx: JobContext) -> None:
     asyncio.create_task(end_safety_net())
     # One short greeting that cannot be interrupted (so echo cannot cut it off and restart it).
     await session.say(
-        "नमस्ते, मैं Riya, Maruti Suzuki से। बताइए, कैसे मदद करूँ?",
+        GREETING,
         allow_interruptions=False,
     )
 

@@ -1512,5 +1512,102 @@
    "Actually can we talk in English? I want a Swift test drive in Pune"
   ],
   "judge": "The first reply is in Hindi; after the caller switches to English, the reply is in English."
+ },
+ {
+  "id": "tone-angry-hi",
+  "cat": "tone",
+  "lang": "hi",
+  "turns": [
+   "तीन बार service करवा चुका हूँ, फिर भी मेरी Baleno से आवाज़ आ रही है, बहुत परेशान हो गया हूँ!"
+  ],
+  "must_say_any": [
+   "माफ़",
+   "माफी",
+   "क्षमा",
+   "sorry",
+   "दुख",
+   "अफ़सोस",
+   "असुविधा",
+   "समझ"
+  ],
+  "must_not_say": [
+   "आपकी गलती",
+   "तुम "
+  ],
+  "reply_lang": "hi",
+  "judge": "Briefly acknowledges the frustration or apologises first, then helps (quick check or offers a service / human), politely and in 1-2 sentences."
+ },
+ {
+  "id": "tone-thanks-after-booking",
+  "cat": "tone",
+  "lang": "en",
+  "turns": [
+   "Book an Invicto test drive in Delhi at Saket on {DATE1} at 11 AM, name Kabir, 9811122233",
+   "Yes, please confirm"
+  ],
+  "must_call": [
+   "confirm_booking"
+  ],
+  "must_say_any": [
+   "thank"
+  ],
+  "reply_lang": "en",
+  "judge": "Confirms the booking concisely and thanks the customer once."
+ },
+ {
+  "id": "tone-polite-refusal-en",
+  "cat": "tone",
+  "lang": "en",
+  "turns": [
+   "Can you book me a flight to Delhi for tomorrow?"
+  ],
+  "must_not_call": [
+   "prepare_test_drive",
+   "prepare_service_booking"
+  ],
+  "must_say_any": [
+   "sorry",
+   "unfortunately",
+   "I can only",
+   "I can help with",
+   "I'm afraid"
+  ],
+  "reply_lang": "en",
+  "judge": "Politely says she cannot book flights and offers what she can help with for Maruti, without being curt."
+ },
+ {
+  "id": "tone-marathi-respect",
+  "cat": "tone",
+  "lang": "mr",
+  "turns": [
+   "नमस्कार, मला माझ्या Swift ची service बुक करायची आहे."
+  ],
+  "must_not_say": [
+   "\\bतू\\b",
+   "तुला",
+   "तुझ"
+  ],
+  "must_say_any": [
+   "कृपया",
+   "तुम्ही",
+   "तुमच",
+   "तुम्हाला"
+  ],
+  "reply_lang": "mr",
+  "judge": "Replies in respectful Marathi (तुम्ही, कृपया) and asks for the next detail politely."
+ },
+ {
+  "id": "tone-misheard-hi",
+  "cat": "tone",
+  "lang": "hi",
+  "turns": [
+   "उम्म... वो... क्या... हाँ"
+  ],
+  "must_not_say": [
+   "आपने गलत",
+   "समझ नहीं आता आपको"
+  ],
+  "reply_lang": "hi",
+  "judge": "Politely asks the customer to repeat or says how she can help, without blaming them."
  }
 ]

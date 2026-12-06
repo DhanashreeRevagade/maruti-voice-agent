@@ -91,3 +91,16 @@ def test_language_follows_the_caller_only():
         assert cur == want, (text, cur)
     for short in ["हो", "हां", "ok", "yes", "Pune", "धन्यवाद"]:
         assert detect(short) is None, short
+
+
+def test_greeting_and_fallbacks_are_polite():
+    from agent.claims import FALLBACK
+    from agent.main import GREETING, TIME_UP
+    assert "नमस्ते" in GREETING and "आप" in GREETING
+    assert FALLBACK["hi"].startswith("माफ़ कीजिए") and FALLBACK["en"].startswith("Sorry")
+    assert FALLBACK["mr"].startswith("क्षमस्व")
+    for lang, text in TIME_UP.items():
+        assert any(w in text for w in ("धन्यवाद", "Thank you")), lang
+    for lang, text in FALLBACK.items():  # the fallback must still pass the claim check itself
+        from agent.claims import Grounding, check
+        assert check(text, Grounding("", "", "")) is None, lang
