@@ -4,7 +4,7 @@ from . import results as R
 from . import slots
 from .base import CallState
 from .booking_flow import (
-    check_availability, confirm_booking, discard_pending_booking, find_centres, prepare,
+    centre_gate, check_availability, confirm_booking, discard_pending_booking, find_centres, prepare,
 )
 
 NAME = "test_drive"
@@ -28,13 +28,15 @@ async def check_test_drive_slots(
     Args:
         city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
-        centre: centre name from find_centres; leave empty for the city's first centre
+        centre: centre name the CALLER chose from find_centres; never guess or fill it in yourself
         time: the time the customer asked for, HH:MM 24h (e.g. "2 baje" in the day = 14:00); empty if none
         car_model: the model they want to drive, so availability of that model at the centre is confirmed
     """
     m = slots.norm_model(car_model) if car_model else None
     c = slots.norm_city(city)
     ctr = slots.norm_centre(c, slots.clean(centre)) if c else None
+    if c and not ctr:
+        return await check_availability(context.userdata, "test_drive", city, date, centre, time)  # asks for the centre
     if m and c and ctr and not slots.model_at_centre(m, c, ctr):
         others = slots.centres_with_model(m, c)
         return R.text("MODEL_NOT_AT_CENTRE", R.NO_RESULTS,
@@ -68,14 +70,16 @@ async def prepare_test_drive(
         time: HH:MM in 24h, e.g. 15:00
         customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
         mobile_number: 10 digits
-        centre: centre name from find_centres; empty = the city's first centre
+        centre: centre name the CALLER chose from find_centres; never guess or fill it in yourself
     """
     errs = []
     m = slots.norm_model(car_model) or errs.append(f"model must be one of {slots.TEST_DRIVE_MODELS}")
     c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
     ctr = None
     if c:
-        ctr = slots.norm_centre(c, slots.clean(centre)) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
+        ctr, need = await centre_gate(context.userdata, c, centre)
+        if need:
+            return need
     if m and c and ctr and not slots.model_at_centre(m, c, ctr):
         errs.append(f"the {m} demo car is not at {ctr}; centres with it: {', '.join(slots.centres_with_model(m, c)) or 'none in this city'}")
     d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")

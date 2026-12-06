@@ -26,7 +26,7 @@ def call(tool, *a, **kw):
 def book(tmp_path, name="Asha", phone="9876543210", time_="11:00", car="swift", call_id="earlier"):
     c = ctx(tmp_path, call_id)
     d = slots.open_dates()[0].isoformat()
-    assert call(test_drive.prepare_test_drive, c, car, "pune", d, time_, name, phone).startswith("READ_BACK")
+    assert call(test_drive.prepare_test_drive, c, car, "pune", d, time_, name, phone, "Kothrud").startswith("READ_BACK")
     c.userdata.user_turns += 1
     assert call(booking_flow.confirm_booking, c).startswith("BOOKED")
     return d
@@ -95,7 +95,7 @@ def test_cannot_touch_someone_elses_booking(tmp_path):
     # A caller who booked with their own number in this call then asks about another number
     c = ctx(tmp_path, "now")
     d = slots.open_dates()[1].isoformat()
-    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "10:00", "Ravi", "9876500000")
+    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "10:00", "Ravi", "9876500000", "Kothrud")
     c.userdata.user_turns += 1
     call(booking_flow.confirm_booking, c)
     assert call(mb.find_my_bookings, c, "9876543210", "Asha").startswith("NOT_ALLOWED")
@@ -143,7 +143,7 @@ def test_end_call_logs_resolution_and_waits_for_pending(tmp_path):
     c = ctx(tmp_path)
     s = c.userdata
     d = slots.open_dates()[0].isoformat()
-    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210")
+    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210", "Kothrud")
     assert call(wrap_up.end_call, c, "yes").startswith("PENDING")
     assert not s.end_requested_at
     s.pending = None

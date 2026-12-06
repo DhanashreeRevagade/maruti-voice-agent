@@ -70,13 +70,13 @@ def test_time_and_phone_rules():
 def test_booking_needs_yes_and_blocks_double_booking(tmp_path):
     c = ctx(tmp_path)
     d = slots.open_dates()[0].isoformat()
-    out = call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210")
+    out = call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210", "Kothrud")
     assert out.startswith("READ_BACK"), out
     # same turn: model tries to confirm before the customer answered
     assert call(booking_flow.confirm_booking, c).startswith("NOT_CONFIRMED_YET")
     c.userdata.user_turns += 1  # customer said "yes"
     assert call(booking_flow.confirm_booking, c).startswith("BOOKED")
-    out2 = call(test_drive.prepare_test_drive, c, "baleno", "pune", d, "11:00", "Ravi", "9876500000")
+    out2 = call(test_drive.prepare_test_drive, c, "baleno", "pune", d, "11:00", "Ravi", "9876500000", "Kothrud")
     assert out2.startswith("SLOT_TAKEN"), out2
 
 
@@ -116,7 +116,7 @@ class FlakyStore(JsonFileStore):
 def _prep(c, **kw):
     d = slots.open_dates()[1].isoformat()
     args = dict(car_model="Swift", city="Mumbai", date=d, time="12:00", customer_name="Asha",
-                mobile_number="9876543210")
+                mobile_number="9876543210", centre="Andheri")
     args.update(kw)
     return call(test_drive.prepare_test_drive, c, **args)
 
@@ -161,7 +161,7 @@ def test_centres(tmp_path):
 def test_urgent_breakdown_is_separate_from_routine(tmp_path):
     c = ctx(tmp_path)
     urgent = call(troubleshooting.get_troubleshooting_steps, c, "wont_start", "my car broke down on the highway and won't start")
-    assert urgent.startswith("URGENT_BREAKDOWN") and "1800-102-1800" in urgent
+    assert urgent.startswith("EMERGENCY") and "1800-102-1800" in urgent
     routine = call(troubleshooting.get_troubleshooting_steps, c, "wont_start", "car won't start in the morning, clicking sound")
     assert routine.startswith("STEPS")
 
@@ -173,7 +173,7 @@ def test_guards_force_the_right_tool(tmp_path):
     assert not is_affirmation("yes but make it 3 PM") and not is_affirmation("no wait, change the time")
     c = ctx(tmp_path).userdata
     c.user_turns = 1
-    assert forced_tool(c, "my brakes feel soft") == "transfer_to_human"
+    assert forced_tool(c, "my brakes feel soft") == "get_troubleshooting_steps"  # guidance first, not a human
     assert forced_tool(c, "my brakes feel soft") is None  # once per user turn
     c.user_turns = 2
     c.handoff_done = True
@@ -201,7 +201,7 @@ def test_new_car_visit_and_callback(tmp_path):
     c = ctx(tmp_path)
     d = slots.open_dates()[0].isoformat()
     out = call(new_car.prepare_new_car_booking, c, "grand vitara", "Delhi", "Neha", "9811100000",
-               "showroom visit", date=d, time="15:00", fuel="hybrid", finance="wants a loan")
+               "showroom visit", date=d, time="15:00", centre="Okhla", fuel="hybrid", finance="wants a loan")
     assert out.startswith("READ_BACK") and "hybrid" in out and "Dwarka" not in out
     c.userdata.user_turns += 1
     assert call(booking_flow.confirm_booking, c).startswith("BOOKED")
@@ -223,8 +223,8 @@ def test_every_result_carries_a_status(tmp_path):
     outs = [
         call(booking_flow.find_centres, c, "pune"),
         call(booking_flow.find_centres, c, "chennai"),
-        call(test_drive.check_test_drive_slots, c, "pune", d, ""),
-        call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210"),
+        call(test_drive.check_test_drive_slots, c, "pune", d, "Kothrud"),
+        call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210", "Kothrud"),
         call(booking_flow.confirm_booking, c),
     ]
     for o in outs:
@@ -240,11 +240,11 @@ def test_cards_show_only_returned_records(tmp_path):
 
     c.userdata.notify = notify
     d = slots.open_dates()[0].isoformat()
-    out = call(test_drive.check_test_drive_slots, c, "pune", d, "")
+    out = call(test_drive.check_test_drive_slots, c, "pune", d, "Kothrud")
     card = [m for m in sent if m.get("card") == "slots"][-1]
     assert card["status"] == "success" and card["checked_at"] and "availability" in card["source"]
     assert all(t in out for t in card["items"]) and len(card["items"]) == len(slots.TIMES)
-    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210")
+    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210", "Kothrud")
     assert any(m.get("card") == "summary" and m["status"] == "awaiting_confirmation" for m in sent)
     c.userdata.user_turns += 1
     booked = call(booking_flow.confirm_booking, c)
@@ -255,7 +255,7 @@ def test_cards_show_only_returned_records(tmp_path):
 def test_slot_rechecked_right_before_booking(tmp_path):
     c = ctx(tmp_path)
     d = slots.open_dates()[0].isoformat()
-    assert call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210").startswith("READ_BACK")
+    assert call(test_drive.prepare_test_drive, c, "swift", "pune", d, "11:00", "Asha", "9876543210", "Kothrud").startswith("READ_BACK")
     # someone else books 11:00 while Riya is reading back the details
     run(c.userdata.store.save_booking({"kind": "test_drive", "date": d, "time": "11:00",
                                        "location": slots.location_key("Pune", slots.CENTRES["Pune"][0]),
@@ -283,7 +283,7 @@ def test_timeout_checks_status_before_retry(tmp_path):
     st = CallState(call_id="t", store=TimeoutAfterWriteStore(str(tmp_path / "s.json")), kb=KB)
     c = types.SimpleNamespace(userdata=st)
     d = slots.open_dates()[0].isoformat()
-    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "12:00", "Asha", "9876543210")
+    call(test_drive.prepare_test_drive, c, "swift", "pune", d, "12:00", "Asha", "9876543210", "Kothrud")
     st.user_turns += 1
     out = call(booking_flow.confirm_booking, c)
     assert out.startswith("BOOKED"), out

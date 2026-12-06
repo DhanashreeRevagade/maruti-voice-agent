@@ -128,6 +128,11 @@ class KeywordKB:
 
     def search(self, query: str, k: int = 2) -> list[Entry]:
         q = set(_tokens(query))
+        # Warranty is the same for every model: "Swift ka warranty kitne saal" must find it, not the Swift entry
+        if (q & {"warranty", "warrantee"} or re.search(r"वारंटी|वॉरंटी", query)) and not q & {"extended", "extend"}:
+            std = [e for e in self.entries if e.question.startswith("What is the standard warranty")][:1]
+            if std:
+                return std
         if not q:
             return [e for e in self.entries if e.meta.get("category") == "lineup"][:1] if _LINEUP_Q.search(query) else []
         # "NEXA or Arena?" is about the two networks, even when the caller mentions prices

@@ -113,7 +113,7 @@ def test_test_drive_confirms_model_at_centre_and_tells_the_network(tmp_path, mon
 def test_swift_is_an_arena_car_in_the_read_back(tmp_path):
     c = ctx(tmp_path)
     d = slots.open_dates()[0].isoformat()
-    out = call(test_drive.prepare_test_drive, c, "Swift", "Pune", d, "12:00", "Asha", "9876543210")
+    out = call(test_drive.prepare_test_drive, c, "Swift", "Pune", d, "12:00", "Asha", "9876543210", "Kothrud")
     assert "Arena showroom" in out
 
 

@@ -1,0 +1,172 @@
+"""Regression tests for the live-call feedback of 6 Dec 2026 (each test names the problem it guards)."""
+from agent import guards, speech
+from agent.usecases import booking_flow, handoff, service, slots, test_drive, troubleshooting
+from agent.usecases.troubleshooting import safety_level
+
+from test_tools import KB, call, ctx
+
+
+def _say(c, text):
+    c.user_turns += 1
+    guards.note_user_text(c, text)
+
+
+# ---- 1. safety and escalation ----
+def test_ordinary_questions_are_not_emergencies():
+    for q in ["Does the Dzire have 6 airbags and what is its crash test rating?",
+              "What is the Bharat NCAP crash rating of the Baleno?",
+              "Is accident insurance included when I buy a new car?",
+              "Last week I had a small accident, who pays for the bumper bodywork?"]:
+        assert safety_level(q) in ("none", "question"), q
+
+
+def test_real_faults_are_levelled():
+    assert safety_level("my brakes are feeling a bit spongy and the brake warning light is on") == "warning"
+    assert safety_level("my brakes are not working") == "emergency"
+    assert safety_level("smoke is coming from the bonnet") == "emergency"
+    assert safety_level("ब्रेक लगाने पर गाड़ी रुक नहीं रही") == "emergency"
+
+
+def test_spongy_brakes_get_guidance_first_not_a_human(tmp_path):
+    c = ctx(tmp_path)
+    c.userdata.user_turns = 1
+    words = "my brakes are feeling spongy and the brake warning light is on"
+    assert guards.forced_tool(c.userdata, words) == "get_troubleshooting_steps"
+    out = call(troubleshooting.get_troubleshooting_steps, c, "other", words)
+    assert out.startswith("WARNING") and "inspection" in out and "avoid driving" in out
+    assert "transfer_to_human" not in out  # the person is offered, not forced
+
+
+def test_emergency_asks_for_number_and_never_anything_else(tmp_path):
+    c = ctx(tmp_path)
+    out = call(troubleshooting.get_troubleshooting_steps, c, "other", "my brakes have failed completely")
+    assert out.startswith("EMERGENCY") and "1800-102-1800" in out and "mobile number" in out
+    assert "anything else" in out and c.userdata.emergency
+
+
+def test_callback_needs_a_number_before_it_is_promised(tmp_path):
+    c = ctx(tmp_path)
+    out = call(handoff.transfer_to_human, c, "brake warning light")
+    assert out.startswith("NEED_PHONE") and not c.userdata.handoff_done and c.userdata.handoff_wait
+    c.userdata.user_turns = 2
+    assert guards.forced_tool(c.userdata, "sure, 9876543210") == "transfer_to_human"
+    ok = call(handoff.transfer_to_human, c, "brake warning light", mobile_number="9876543210")
+    assert ok.startswith("LOGGED") and c.userdata.handoff_done
+
+
+def test_callback_without_number_only_when_caller_declines(tmp_path):
+    c = ctx(tmp_path)
+    out = call(handoff.transfer_to_human, c, "smoke from bonnet", caller_declined_number=True)
+    assert out.startswith("LOGGED") and "1800-102-1800" in out
+
+
+def test_urgent_logged_handoff_says_no_anything_else(tmp_path):
+    c = ctx(tmp_path)
+    c.userdata.last_user_text = "my brakes are not working"
+    out = call(handoff.transfer_to_human, c, "brakes", mobile_number="9876543210")
+    assert "Do NOT ask 'is there anything else'" in out
+
+
+# ---- 2. booking integrity ----
+def test_riya_never_picks_the_centre(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    _say(c.userdata, "Book a Brezza test drive in Pune tomorrow morning around 10")
+    for centre in ("", "Kothrud"):  # blank, or a centre the caller never named
+        out = call(test_drive.prepare_test_drive, c, "Brezza", "Pune", d, "10:00", "Piyush", "9876543210", centre)
+        assert out.startswith("NEED_CENTRE") and "Hadapsar" in out and "never choose" in out
+    assert call(test_drive.check_test_drive_slots, c, "Pune", d, "").startswith("NEED_CENTRE")
+    _say(c.userdata, "Hadapsar please")
+    ok = call(test_drive.prepare_test_drive, c, "Brezza", "Pune", d, "10:00", "Piyush", "9876543210", "Hadapsar")
+    assert ok.startswith("READ_BACK") and "Hadapsar" in ok
+
+
+def test_invalid_number_is_never_replaced_by_an_old_one(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    _say(c.userdata, "the Kothrud centre")
+    for bad in ("0000000000", "982201111"):
+        _say(c.userdata, f"my number is {bad}")
+        assert c.userdata.phone_invalid_pending
+        out = call(test_drive.prepare_test_drive, c, "Swift", "Pune", d, "11:00", "Piyush", "8805666328", "Kothrud")
+        assert out.startswith("INVALID") and "Never reuse" in out, bad
+    _say(c.userdata, "sorry it is 98220 11223")  # said in two groups
+    assert not c.userdata.phone_invalid_pending
+    assert call(test_drive.prepare_test_drive, c, "Swift", "Pune", d, "11:00", "Piyush", "9822011223", "Kothrud").startswith("READ_BACK")
+
+
+def test_devanagari_digits_and_dates_are_read_correctly():
+    assert slots.phone_runs("मेरा नंबर ९८२२०११२२३ है") == ["9822011223"]
+    assert slots.phone_runs("on 2026-12-07 at 10 or call 1800-102-1800") == []
+
+
+def test_stale_pending_booking_cannot_be_confirmed_for_another_kind(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    _say(c.userdata, "Hadapsar")
+    call(test_drive.prepare_test_drive, c, "Brezza", "Pune", d, "17:00", "Piyush", "9876543210", "Hadapsar")
+    assert c.userdata.pending["kind"] == "test_drive"
+    c.userdata.user_turns += 1
+    assert guards.forced_tool(c.userdata, "please book a periodic service for my Swift") != "confirm_booking"
+    assert c.userdata.pending is None
+    c.userdata.user_turns += 1
+    assert guards.forced_tool(c.userdata, "yes") != "confirm_booking"
+    assert call(booking_flow.confirm_booking, c).startswith("NO_PENDING_BOOKING")  # nothing is booked by the yes
+
+
+def test_confirmation_names_what_was_booked(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    call(test_drive.prepare_test_drive, c, "Brezza", "Pune", d, "17:00", "Piyush", "9876543210", "Hadapsar")
+    c.userdata.user_turns += 1
+    out = call(booking_flow.confirm_booking, c)
+    assert out.startswith("BOOKED") and "Test drive of the Brezza" in out
+
+
+def test_pickup_and_drop_is_booked_by_riya(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    args = ("Swift", "MH12AB1234", "paid periodic service", "Pune", d, "09:30", "Piyush", "9876543210")
+    need = call(service.prepare_service_booking, c, *args, centre="Hadapsar", pickup_drop="pickup and drop")
+    assert need.startswith("INVALID") and "pickup address" in need
+    ok = call(service.prepare_service_booking, c, *args, centre="Hadapsar", pickup_drop="pickup and drop",
+              pickup_address="Baner, near the bus stop")
+    assert ok.startswith("READ_BACK") and "Pickup and drop" in ok
+    assert "Baner" in c.userdata.pending["details"]
+
+
+# ---- 3. unrelated info ----
+def test_no_brief_recited_unprompted():
+    class S:  # a state that remembers the Brezza
+        kb = KB
+        last_model = "Brezza"
+    assert guards._model_tool(S, "So I am not sure about the human agent actually following me up on this.") is None
+    assert guards._model_tool(S, "When did I ask anything about the Brezza?") is None
+    assert guards._model_tool(S, "tell me about the Brezza") == "get_model_details"
+
+
+# ---- 4. pronunciation ----
+def test_voice_text_has_no_spelled_words():
+    assert speech.pronounce("a 64-colour ambient light") == "a 64 colour ambient light"
+    assert speech.pronounce("a 10-digit number") == "a 10 digit number"
+    assert "Fronks" in speech.pronounce("The Fronx is sold through NEXA") and "Nexa" in speech.pronounce("NEXA")
+    assert speech.pronounce("मोबाइल 98220 आणि 11223") == "मोबाइल 98220, 11223"
+    assert speech.pronounce("98220 और 11223 हैं") == "98220, 11223 हैं"
+
+
+# ---- 7/8. data answers ----
+def test_hinglish_warranty_finds_the_standard_warranty():
+    for q in ("Swift ka warranty kitne saal ka hai", "स्विफ्ट की वारंटी कितने साल की है"):
+        assert KB.search(q)[0].question.startswith("What is the standard warranty"), q
+
+
+def test_privacy_answer_is_true():
+    e = KB.search("Is my personal data stored?")[0]
+    assert "Yes" in e.answer and "saved" in e.answer and "deleted" in e.answer
+    assert "no personal data" not in e.answer.lower()
+
+
+def test_new_topic_entries_exist():
+    for q, word in (("True Value used car", "True Value"), ("Is the Alto 800 still sold", "Alto K10"),
+                    ("Super Carry commercial vehicle", "Super Carry"), ("pickup and drop for service", "pickup")):
+        assert any(word.lower() in e.answer.lower() for e in KB.search(q)), q

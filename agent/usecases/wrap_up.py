@@ -23,7 +23,8 @@ that's all, or thanks, ask ONE short question: "Was your query resolved today?".
 answer (yes, no or partly), call end_call in that same turn with their answer, even when it is
 no; the result tells you what to say. Then say a warm one-sentence goodbye. If the customer
 says goodbye before you could ask, ask the resolved question once; if they don't answer, call
-end_call with not_answered. Never end the call on your own while they still need something.
+end_call with not_answered. After an emergency or urgent hand-off never ask "anything else" or the resolved question: just tell them to
+stay safe. Never end the call on your own while they still need something.
 """
 
 RESOLVED = {"yes", "no", "partly", "not_answered"}
