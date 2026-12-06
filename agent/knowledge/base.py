@@ -112,7 +112,12 @@ class KeywordKB:
         if with_model_facts:
             # One "specifications and features" entry per model, built from knowledge/model_facts.py
             from .model_facts import kb_entries
+            from .variants import kb_entries as variant_entries
             all_entries += [Entry(q, a, src, meta) for q, a, src, meta in kb_entries()]
+            # variant lists come from the price pages (variants.py); the older hand-written variant
+            # entries had no prices, so they are replaced
+            all_entries = [e for e in all_entries if e.meta.get("category") != "variants"]
+            all_entries += [Entry(q, a, src, meta) for q, a, src, meta in variant_entries()]
         self.entries = [e for e in all_entries if e.usable]
         if len(self.entries) < len(all_entries):
             log.warning("%d knowledge entries skipped (expired, not approved or unsafe)",
@@ -129,6 +134,14 @@ class KeywordKB:
             net.sort(key=lambda e: not e.question.startswith("Should I buy"))
             if net:
                 return net[:k]
+        # Variant questions (names, "price of each variant"): the model's variant list with prices
+        if (q & {"variant", "variants", "trim", "trims", "sub"} or re.search(r"वेरिएंट|व्हेरियंट|वैरिएंट", query)) \
+                and not q & {"about", "features", "feature", "fuel", "types", "specifications"}:
+            named = self.named_models(query)
+            vs = [e for m in named for e in self.entries
+                  if e.meta.get("category") == "variants" and e.meta.get("models") == m]
+            if vs:
+                return vs[:max(k, len(vs))]
         # Price questions: only the official starting ex-showroom price of the named model, always
         # paired with the "dealer confirms on-road price and offers" entry. Offers, discounts and
         # EMIs only ever get the dealer entry (they change by city, dealer and date).

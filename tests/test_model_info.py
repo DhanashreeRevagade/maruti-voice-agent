@@ -334,3 +334,18 @@ def test_a_blocked_read_back_is_replaced_by_the_exact_read_back(tmp_path):
 def test_nexa_or_arena_question_finds_the_networks_entry_even_with_prices():
     top = KB.search("Why should I go to NEXA instead of Arena if prices are similar")[0]
     assert top.question.startswith("Should I buy from NEXA or Arena")
+
+
+def test_variants_follow_up_uses_the_model_in_the_conversation_and_cross_model_variant_compare(tmp_path):
+    from agent.guards import forced_tool
+
+    c = ctx(tmp_path)
+    call(model_info.get_model_details, c, "Invicto")
+    st = c.userdata
+    st.forced_at_turn = -5
+    assert forced_tool(st, "Yes, I would like to know about variants.") == "get_model_details"
+    out = call(model_info.compare_variants, c, "Baleno", "Alpha (O) AGS", "ZXi AMT", "Swift")
+    assert out.startswith("VARIANT_COMPARISON") and "Baleno Alpha (O) AGS" in out and "Swift ZXi AMT" in out
+    assert "Rs 1,92,100 more" in out
+    v = KB.search("What are the variants and prices of the Invicto?")[0]
+    assert v.question == "What variants does the Invicto come in?" and "Rs 25.27 lakh" in v.answer and "Alpha Plus" in v.answer

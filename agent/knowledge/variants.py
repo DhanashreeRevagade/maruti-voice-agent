@@ -305,3 +305,21 @@ def table(model: str) -> list[list[str]]:
 
 def source(model: str, network: str, slug: str) -> str:
     return SOURCE[network].format(slug=slug)
+
+
+def kb_entries() -> list[tuple[str, str, str, dict]]:
+    """One knowledge-base entry per model: the short summary, then every variant with its price."""
+    from .model_facts import MODELS
+
+    out = []
+    for m, rows in V.items():
+        f = MODELS[m]
+        listing = "; ".join(
+            f"{r[0]} ({r[1]}, {'automatic' if r[2] == 'AT' else 'manual'}): {lakh(r[3]) if r[3] else 'price not listed'}"
+            for r in rows)
+        out.append((
+            f"What variants does the {m} come in?",
+            summary(m) + " All variants with ex-showroom prices: " + listing + ".",
+            source(m, f["network"], f["url"].rstrip("/").split("/")[-1]) + " (fetched 6 Dec 2026)",
+            {"category": "variants", "models": m, "type": "official", "verified": "2026-12-06", "status": "approved"}))
+    return out

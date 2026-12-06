@@ -97,6 +97,9 @@ def _model_tool(state, user_text: str) -> str | None:
     if not models and ADVICE_Q.search(user_text) and not re.search(r"nexa|arena|नेक्सा|एरीना", user_text, re.I):
         # with a need (budget, seats, roads, fuel) the knowledge base answers first; with none, Riya asks
         return "search_faq" if NEEDS_Q.search(user_text) or PRODUCT_Q.search(user_text) else "none"
+    if not models and getattr(state, "last_model", "") and (VARIANT_Q.search(user_text) or OVERVIEW_Q.search(user_text)
+                                                             or re.search(r"engine|interior|safety|colou?r|इंजन|रंग", user_text, re.I)):
+        models = [state.last_model]  # "tell me its variants" right after talking about a model
     if len(models) == 1 and VARIANT_Q.search(user_text):
         two = COMPARE_Q.search(user_text) or (re.search(r"base|lowest|low.?end|बेस", user_text, re.I)
                                                and re.search(r"top|highest|high.?end|टॉप", user_text, re.I))

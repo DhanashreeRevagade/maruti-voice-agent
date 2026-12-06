@@ -81,6 +81,7 @@ async def get_model_details(context: RunContext[CallState], car_model: str, topi
         return R.text("UNKNOWN_MODEL", R.VALIDATION_FAILURE,
                       f"Not a current Maruti model. Current models: {', '.join(slots.TEST_DRIVE_MODELS)}.")
     facts = F.MODELS[m]
+    s.last_model = m
     topic = (topic or "overview").lower().strip()
     topic = topic if topic in TOPICS else "overview"
     allg = D.groups(m)
@@ -130,34 +131,41 @@ async def _variants(s: CallState, m: str) -> str:
 
 
 @function_tool
-async def compare_variants(context: RunContext[CallState], car_model: str, variant_a: str, variant_b: str) -> str:
-    """Compare two variants of one model (for example base and top, or ZXi and ZXi+) from Maruti's price page:
-    price, fuel, gearbox and the features the page shows. Never invents a difference.
+async def compare_variants(context: RunContext[CallState], car_model: str, variant_a: str, variant_b: str,
+                           car_model_b: str = "") -> str:
+    """Compare two variants (for example base and top, ZXi and ZXi+, or a Baleno variant with a Swift
+    variant) from Maruti's price pages: price, fuel, gearbox and the features the page shows. Never
+    invents a difference.
 
     Args:
-        car_model: e.g. Swift
+        car_model: model of variant_a, e.g. Swift
         variant_a: variant name such as VXi or ZXi+ AMT, or "base" / "top"
         variant_b: variant name, or "base" / "top"
+        car_model_b: model of variant_b if it is a different model (e.g. Baleno), else empty
     """
     s = context.userdata
     m = _norm(car_model)
-    if not m or m not in F.MODELS:
+    m2 = _norm(car_model_b) if slots.clean(car_model_b) else m
+    if not m or m not in F.MODELS or not m2 or m2 not in F.MODELS:
         return R.text("UNKNOWN_MODEL", R.VALIDATION_FAILURE, f"Current models: {', '.join(slots.TEST_DRIVE_MODELS)}.")
-    a, b = VR.find(m, variant_a), VR.find(m, variant_b)
-    names = ", ".join(r[0] for r in VR.V.get(m, []))
+    s.last_model = m2
+    a, b = VR.find(m, variant_a), VR.find(m2, variant_b)
+    names = "; ".join(f"{mm}: " + ", ".join(r[0] for r in VR.V.get(mm, [])) for mm in dict.fromkeys([m, m2]))
     if not a or not b or a == b or not a[3] or not b[3]:
         await R.emit(s, {"card": "compare", "status": R.NO_RESULTS, "source": F.MODELS[m]["url"],
                          "title": f"{m} variants", "columns": [variant_a, variant_b],
                          "rows": [["Variant details", F.NOT_STATED, F.NOT_STATED]]})
         return R.text("VARIANT_DATA_MISSING", R.NO_RESULTS,
-                      f"No verified comparison for those {m} variants on Maruti's price page. Variants listed: {names}. "
+                      f"No verified comparison for those variants on Maruti's price page. Variants listed: {names}. "
                       "If the caller named a variant not in this list, ask which of these they mean; otherwise say the "
                       "page does not state it, give no variant details of your own, and offer the dealer.")
+    if m2 != m:  # label each side with its model
+        a, b = (f"{m} {a[0]}",) + tuple(a[1:]), (f"{m2} {b[0]}",) + tuple(b[1:])
     a, b = sorted((a, b), key=lambda r: r[3])
     rows = [["Fuel", a[1], b[1]], ["Gearbox", "Automatic" if a[2] == "AT" else "Manual", "Automatic" if b[2] == "AT" else "Manual"],
             ["Ex-showroom price", VR.lakh(a[3]), VR.lakh(b[3])], ["Shown on the price page", a[4] or "-", b[4] or "-"]]
     await R.emit(s, {"card": "compare", "status": R.SUCCESS, "source": "Maruti's official price page",
-                     "title": f"{m}: {a[0]} and {b[0]}", "columns": [a[0], b[0]], "rows": rows})
+                     "title": f"{a[0]} and {b[0]}" if m2 != m else f"{m}: {a[0]} and {b[0]}", "columns": [a[0], b[0]], "rows": rows})
     gap = VR.rupees(b[3] - a[3])
     return R.text(
         "VARIANT_COMPARISON", R.SUCCESS,
@@ -182,6 +190,7 @@ async def compare_models(context: RunContext[CallState], car_model_a: str, car_m
         return R.text("UNKNOWN_MODEL", R.VALIDATION_FAILURE,
                       "Need two different current Maruti models. Current models: "
                       + ", ".join(slots.TEST_DRIVE_MODELS) + ".")
+    s.last_model = b
     rows = F.comparison(a, b)
     await R.emit(s, {"card": "compare", "status": R.SUCCESS, "source": "Maruti's official model pages",
                      "title": f"{a} and {b}", "columns": [a, b], "rows": [list(r) for r in rows]})

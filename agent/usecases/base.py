@@ -35,6 +35,7 @@ class CallState:
     forced_at_turn: int = -1  # guards: at most one forced tool call per user turn
     ts_forced: set = field(default_factory=set)
     last_user_text: str = ""
+    last_model: str = ""  # the model the caller is talking about, for "its variants" follow-ups
     brief: str = ""  # short spoken summary of the last model facts retrieved
     cards_turn: int = -1  # user turn in which a result card was last shown on the page
     recent_agent_text: str = ""  # for the echo guard
