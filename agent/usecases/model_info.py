@@ -29,7 +29,7 @@ named variants) call compare_variants. Say only the two or three differences tha
 pick a car, and never invent a variant difference: if the result says the data is missing, say that
 Maruti's page does not state it and offer the dealer or the Maruti website comparison. When the caller asks what cars there are, or names any need (a budget, seats, a fuel, city or highway,
 bad roads), answer at once: search_faq for the line-up, budget, seating or road entries, and
-suggest_models to match their needs. Only when they ask "which car should I buy?" with no need at all,
+suggest_models to match their needs. Only when they ask "which car should I buy?" with no need and no model named,
 ask at most two short questions (budget, and city or highway driving or family size) first. General points about fuels may come from general car
 knowledge, labelled as general; every Maruti fact comes from the tools. Never say a car is the best.
 A field marked
@@ -188,8 +188,9 @@ async def compare_models(context: RunContext[CallState], car_model_a: str, car_m
     body = "\n".join(f"{label}: {a}: {va} | {b}: {vb}" for label, va, vb in rows)
     return R.text(
         "COMPARISON", R.SUCCESS,
-        f"Facts from Maruti's official pages, side by side. Say only the 2 or 3 differences that matter for what "
-        f"the caller said, in one or two sentences. Do NOT rank the cars or pick one for the caller. 'Not stated on Maruti's "
+        f"Facts from Maruti's official pages, side by side. SAY NOW, in one or two sentences, the 2 or 3 differences "
+        f"that matter (price, fuel, seats or a headline feature) and which showroom sells each ({a}: "
+        f"{F.MODELS[a]['network']}, {b}: {F.MODELS[b]['network']}); do not ask questions before answering. Do NOT rank the cars or pick one for the caller. 'Not stated on Maruti's "
         f"official page' means unknown, not 'no': the dealer will confirm. Prices are ex-showroom starting prices.\n{body}")
 
 
