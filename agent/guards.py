@@ -54,7 +54,11 @@ PRODUCT_Q = re.compile(
 )
 
 # "service book karni hai" with a fault: the caller asked to BOOK, so tips must not be forced first
-BOOK_INTENT = re.compile(r"\bbook|booking|appointment|बुक|अपॉइंटमेंट|अपॉइंटमेंट", re.I)
+# (a showroom visit, callback, test drive, loan or exchange request is a booking too: "I want to buy a
+# new Grand Vitara hybrid, visit the showroom on Monday" must not be answered from the FAQ first)
+BOOK_INTENT = re.compile(
+    r"\bbook|booking|appointment|बुक|अपॉइंटमेंट|\bvisit|showroom|call ?back|test.?drive|\bloan\b|exchange|"
+    r"शोरूम|विज़िट|विजिट|लोन|एक्सचेंज|ड्राइव|बुकिंग", re.I)
 
 
 def is_affirmation(text: str, allow_cancel: bool = False) -> bool:

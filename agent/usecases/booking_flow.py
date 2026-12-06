@@ -83,7 +83,7 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
     c = slots.norm_city(city)
     if not c:
         return R.text("INVALID_CITY", R.VALIDATION_FAILURE, f"Available cities: {', '.join(slots.CITIES)}.")
-    ctr = slots.norm_centre(c, centre)
+    ctr = slots.norm_centre(c, slots.clean(centre))
     if not ctr:
         return R.text("INVALID_CENTRE", R.VALIDATION_FAILURE, f"Centres in {c}: {', '.join(slots.CENTRES[c])}.")
     d = slots.norm_date(date_iso)

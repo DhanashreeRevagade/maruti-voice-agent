@@ -224,3 +224,25 @@ def test_blocked_sentence_after_retrieval_points_to_the_screen_not_to_no_info(tm
     assert "on your screen" in spoken and "don't have verified" not in spoken
     st.cards_turn = -1  # no card this turn: the plain fallback applies
     assert "don't have verified" in asyncio.run(_run(["The Invicto is the best family car in India. "], st))
+
+
+def test_new_car_visit_request_is_not_answered_from_the_faq_first(tmp_path):
+    """Regression: 'new Grand Vitara hybrid ... visit the showroom' was forced to search_faq (the word
+    'hybrid') and never reached the booking."""
+    from agent.guards import forced_tool
+
+    st = ctx(tmp_path).userdata
+    for text in ("I want to buy a new Grand Vitara hybrid in Bengaluru, I'd like to visit the showroom on 2026-12-07 at 11.",
+                 "मुझे Ertiga लेनी है, loan चाहिए और पुरानी Alto exchange करनी है, Mumbai में",
+                 "I want a callback about the new Swift CNG"):
+        st.forced_at_turn = -5
+        assert forced_tool(st, text) is None, text
+    st.forced_at_turn = -5
+    assert forced_tool(st, "Does the Grand Vitara hybrid have a sunroof?") == "search_faq"
+
+
+def test_null_centre_means_the_first_centre(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    out = call(test_drive.check_test_drive_slots, c, "Mumbai", d, "null", "")
+    assert not out.startswith("INVALID_CENTRE")

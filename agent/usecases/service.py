@@ -81,7 +81,7 @@ async def prepare_service_booking(
     c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
     ctr = None
     if c:
-        ctr = slots.norm_centre(c, centre) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
+        ctr = slots.norm_centre(c, slots.clean(centre)) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
     d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")
     t = slots.norm_time(time) or errs.append("time must be every 30 minutes, 9:30 AM to 5:30 PM")
     p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")

@@ -98,7 +98,7 @@ MODELS: dict[str, dict] = {
         safety="ABS with EBD, ESP, reverse parking sensors, 3-point ELR seat belts for all rear seats",
         infotainment=None, sunroof=None, adas=None),
     "Swift": dict(
-        network="Arena", url="https://www.marutisuzuki.com/arena/swift", body="Hatchback", seats=None,
+        network="Arena", url="https://www.marutisuzuki.com/arena/swift", body="Hatchback", seats="5",
         fuels="Petrol and factory S-CNG", transmissions="5-speed manual or Auto Gear Shift (AGS)",
         price="Rs 5,83,900", mileage="24.8 km per litre manual, 25.75 automatic, 32.85 km per kg CNG",
         boot=None, tank="37 litres", clearance=None,

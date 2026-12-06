@@ -34,7 +34,7 @@ async def check_test_drive_slots(
     """
     m = slots.norm_model(car_model) if car_model else None
     c = slots.norm_city(city)
-    ctr = slots.norm_centre(c, centre) if c else None
+    ctr = slots.norm_centre(c, slots.clean(centre)) if c else None
     if m and c and ctr and not slots.model_at_centre(m, c, ctr):
         others = slots.centres_with_model(m, c)
         return R.text("MODEL_NOT_AT_CENTRE", R.NO_RESULTS,
@@ -75,7 +75,7 @@ async def prepare_test_drive(
     c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
     ctr = None
     if c:
-        ctr = slots.norm_centre(c, centre) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
+        ctr = slots.norm_centre(c, slots.clean(centre)) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
     if m and c and ctr and not slots.model_at_centre(m, c, ctr):
         errs.append(f"the {m} demo car is not at {ctr}; centres with it: {', '.join(slots.centres_with_model(m, c)) or 'none in this city'}")
     d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")
