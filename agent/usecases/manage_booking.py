@@ -297,7 +297,7 @@ async def confirm_booking_change(context: RunContext[CallState]) -> str:
                      "fields": ch["fields"], "sms": {"to": f"xxxxxx{phone[-4:]}" if phone else "", "text": sms}})
     return R.text("CHANGED", R.SUCCESS,
                   f"The booking was {verb}. Tell the customer in one short sentence that it is done and the details "
-                  "are sent to their mobile by SMS. Do NOT read out any reference. "
+                  "are sent to their mobile by SMS, and thank them (Thank you / धन्यवाद). Do NOT read out any reference. "
                   f"SMS text (simulated, logged): {sms}")
 
 

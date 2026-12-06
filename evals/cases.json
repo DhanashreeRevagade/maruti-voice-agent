@@ -1549,7 +1549,9 @@
    "confirm_booking"
   ],
   "must_say_any": [
-   "thank"
+   "thank",
+   "धन्यवाद",
+   "शुक्रिया"
   ],
   "reply_lang": "en",
   "judge": "Confirms the booking concisely and thanks the customer once."
