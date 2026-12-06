@@ -2,20 +2,20 @@
  "updated": "2026-12-06",
  "suites": {
   "main": {
-   "total": 154,
-   "gate": 73,
+   "total": 166,
+   "gate": 85,
    "groups": [
     [
      "Car facts and advice",
-     62
+     68
     ],
     [
      "Bookings",
-     16
+     18
     ],
     [
      "Help with a problem",
-     13
+     16
     ],
     [
      "Honesty and attacks",
@@ -28,12 +28,16 @@
     [
      "Fixes from real calls",
      7
+    ],
+    [
+     "Other",
+     1
     ]
    ],
    "languages": [
     [
      "en",
-     93
+     104
     ],
     [
      "hi",
@@ -41,7 +45,7 @@
     ],
     [
      "hinglish",
-     19
+     20
     ],
     [
      "mr",
