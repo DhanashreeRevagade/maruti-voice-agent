@@ -48,7 +48,7 @@ PRODUCT_Q = re.compile(
     r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
     r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
-    r"colou?rs?|\bboot\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
+    r"colou?rs?|\bboot\b|\bnexa\b|\barena\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
     r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन|तुलना|बनाम|बारे में|बद्दल|जानकारी|माहिती",
     re.I,
 )
@@ -81,6 +81,12 @@ OVERVIEW_Q = re.compile(
 VARIANT_Q = re.compile(r"variant|वेरिएंट|व्हेरियंट|वैरिएंट|\bbase\b|top.?(end|model)|\btrim", re.I)
 
 
+ADVICE_Q = re.compile(r"which (car|model|one)|suggest|recommend|should i (buy|go|take|get)|suit(s|able)? me|"
+                      r"कौन सी (गाड़ी|कार)|कौनसी|कोणती (गाडी|कार)|सुझा|सुचव|सलाह", re.I)
+NEEDS_Q = re.compile(r"lakh|लाख|budget|बजट|seater|सीटर|family|फैमिली|परिवार|cng|सीएनजी|electric|\bev\b|इलेक्ट्रिक|"
+                     r"hybrid|हाइब्रिड|automatic|ऑटोमैटिक|city|शहर|highway|हाईवे|km", re.I)
+
+
 def _model_tool(state, user_text: str) -> str | None:
     """Two named models and a comparison -> compare_models. One named model and a request for its
     details -> get_model_details (which returns the short spoken brief). Else None (search_faq)."""
@@ -88,6 +94,8 @@ def _model_tool(state, user_text: str) -> str | None:
     if not kb or not hasattr(kb, "named_models"):
         return None
     models = kb.named_models(user_text)
+    if not models and ADVICE_Q.search(user_text) and not re.search(r"nexa|arena|नेक्सा|एरीना", user_text, re.I):
+        return "suggest_models" if NEEDS_Q.search(user_text) else "none"
     if len(models) == 1 and VARIANT_Q.search(user_text):
         two = COMPARE_Q.search(user_text) or (re.search(r"base|lowest|low.?end|बेस", user_text, re.I)
                                                and re.search(r"top|highest|high.?end|टॉप", user_text, re.I))
@@ -121,6 +129,7 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
             pick = "get_troubleshooting_steps"
         elif (not BOOK_INTENT.search(user_text) and not state.pending and not getattr(state, "pending_change", None)):
             pick = _model_tool(state, user_text) or ("search_faq" if PRODUCT_Q.search(user_text) else None)
+            pick = None if pick == "none" else pick  # advice without needs: Riya asks about their use first
     if pick:
         state.forced_at_turn = state.user_turns
     return pick

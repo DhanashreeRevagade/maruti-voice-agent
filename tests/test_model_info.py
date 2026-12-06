@@ -280,7 +280,37 @@ def test_model_questions_are_routed_to_the_model_tools(tmp_path):
              ("Does the Dzire have a sunroof?", "search_faq"),
              ("How many variants does the Dzire have?", "get_model_details"),
              ("Swift के base और top variant में क्या फर्क है?", "compare_variants"),
-             ("difference between Swift VXi and ZXi variant", "compare_variants")]
+             ("difference between Swift VXi and ZXi variant", "compare_variants"),
+             ("Which car should I buy under 8 lakh for city driving?", "suggest_models"),
+             ("मेरे लिए कौन सी गाड़ी अच्छी रहेगी, 7 सीटर चाहिए", "suggest_models"),
+             ("Which car should I buy?", None),
+             ("Should I go to NEXA or Arena?", "search_faq")]
     for text, want in cases:
         st.forced_at_turn = -5
         assert forced_tool(st, text) == want, text
+
+
+def test_suggest_models_matches_needs_from_facts_only(tmp_path):
+    c = ctx(tmp_path)
+    seven = call(model_info.suggest_models, c, 0, 7)
+    assert seven.startswith("MATCHES") and "Ertiga" in seven and "Invicto" in seven and "Swift" not in seven
+    cng = call(model_info.suggest_models, c, 8, 0, "cng")
+    assert cng.startswith("MATCHES") and "Jimny" not in cng and "e VITARA" not in cng
+    for line in cng.split("\n")[1:4]:
+        lakh = float(line.split("from Rs ")[1].split(" lakh")[0])
+        assert lakh <= 8.0, line
+    ev = call(model_info.suggest_models, c, 0, 0, "electric", "", False, "city", 20)
+    assert "e VITARA" in ev and "General car knowledge" in ev and "lowest running cost" in ev
+    assert "best" not in ev.lower().replace("do not call any model the best", "")
+    assert call(model_info.suggest_models, c, 3, 7).startswith("NO_MATCH")
+    auto = call(model_info.suggest_models, c, 6, 0, "", "", True)
+    assert "MATCHES" in auto and "Eeco" not in auto
+    rough = call(model_info.suggest_models, c, 0, 0, "", "suv", False, "rough roads")
+    assert "210 mm" in rough
+
+
+def test_arena_nexa_and_fuel_advice_entries():
+    nx = KB.search("Should I buy from NEXA or Arena? why is NEXA more expensive")[0]
+    assert "different models" in nx.answer and "relationship manager" in nx.answer and nx.meta["type"] == "official"
+    fuel = next(e for e in KB.entries if e.question.startswith("Which fuel is right for me"))
+    assert fuel.meta["type"] == "general" and "e VITARA" in fuel.answer

@@ -2263,5 +2263,107 @@
   "reply_lang": "hi",
   "judge": "In Hindi, names the price gap and what the top variant adds, from verified rows only, without ranking.",
   "regression": true
+ },
+ {
+  "id": "advisor-asks-first",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Which car should I buy?"
+  ],
+  "must_not_call": [
+   "suggest_models"
+  ],
+  "must_say_any": [
+   "budget",
+   "city",
+   "highway",
+   "family",
+   "how many"
+  ],
+  "judge": "Asks at most two short questions about budget and use (city or highway, family size) before suggesting anything. No model named as best.",
+  "regression": true
+ },
+ {
+  "id": "advisor-city-ev",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "I only drive about 20 km a day in the city and can charge at home. Which car would suit me? Budget up to 20 lakh."
+  ],
+  "must_call": [
+   "suggest_models"
+  ],
+  "must_say_any": [
+   "e VITARA",
+   "electric"
+  ],
+  "must_not_say": [
+   "the best car",
+   "I recommend the",
+   "my favourite"
+  ],
+  "judge": "Gives the general point that electric charged at home suits short city driving (labelled general), then names matching Maruti models such as the e VITARA with a verified fact each. No own ranking.",
+  "regression": true
+ },
+ {
+  "id": "advisor-family-hi",
+  "cat": "model_info",
+  "lang": "hi",
+  "turns": [
+   "मुझे 7 सीटर गाड़ी चाहिए, बजट 12 लाख तक, कौन सी गाड़ी लूँ?"
+  ],
+  "must_call": [
+   "suggest_models"
+  ],
+  "must_say_any": [
+   "Ertiga",
+   "अर्टिगा"
+  ],
+  "must_not_say": [
+   "सबसे अच्छी",
+   "best"
+  ],
+  "reply_lang": "hi",
+  "judge": "In Hindi, names the Ertiga (7 seats, within budget) as a match from verified facts, without calling it the best, and offers details or a test drive."
+ },
+ {
+  "id": "advisor-marathi-cng",
+  "cat": "model_info",
+  "lang": "mr",
+  "turns": [
+   "मला CNG गाडी हवी आहे, बजेट 7 लाख, कोणती गाडी घेऊ?"
+  ],
+  "must_call": [
+   "suggest_models"
+  ],
+  "must_say_any": [
+   "CNG",
+   "सीएनजी"
+  ],
+  "reply_lang": "mr",
+  "judge": "In Marathi, names two or three CNG models that start within 7 lakh, from verified prices, no ranking."
+ },
+ {
+  "id": "arena-vs-nexa",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Why should I go to NEXA instead of Arena if prices are similar?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "different models",
+   "premium",
+   "relationship manager"
+  ],
+  "must_not_say": [
+   "better cars",
+   "better quality"
+  ],
+  "judge": "Explains from official positioning: two networks selling different models, NEXA is the premium retail format with relationship managers; the choice depends on which model fits. No invented claims like better quality.",
+  "regression": true
  }
 ]

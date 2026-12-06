@@ -27,7 +27,11 @@ For variants (how many, price range, why prices differ) call get_model_details w
 give only the short summary, never the list. To compare two models call compare_models; to compare two variants of one model (base and top, or
 named variants) call compare_variants. Say only the two or three differences that matter, never rank or
 pick a car, and never invent a variant difference: if the result says the data is missing, say that
-Maruti's page does not state it and offer the dealer or the Maruti website comparison. A field marked
+Maruti's page does not state it and offer the dealer or the Maruti website comparison. When the caller wants advice (which car, which fuel, Arena or NEXA), first understand their use: ask at
+most two short questions (budget, and city or highway driving or family size) unless they already said,
+then call suggest_models and give the matches. General points about fuels may come from general car
+knowledge, labelled as general; every Maruti fact comes from the tools. Never say a car is the best.
+A field marked
 "not stated on Maruti's official page" is unknown, not "no". Say which showroom network sells the car
 (Arena or NEXA). Availability, waiting period and discounts always go to the dealer. While booking a
 test drive, give these facts for the models the caller names, then go back to the booking.
@@ -188,4 +192,112 @@ async def compare_models(context: RunContext[CallState], car_model_a: str, car_m
         f"official page' means unknown, not 'no': the dealer will confirm. Prices are ex-showroom starting prices.\n{body}")
 
 
-TOOLS = [get_model_details, compare_models, compare_variants]
+BODY = {"suv": ("suv",), "hatchback": ("hatchback",), "sedan": ("sedan",), "mpv": ("mpv", "van"), "van": ("van",)}
+FUEL = {"cng": lambda f, t: "CNG" in f, "strong hybrid": lambda f, t: "Strong Hybrid" in f,
+        "hybrid": lambda f, t: "Hybrid" in f, "electric": lambda f, t: "Electric" in f,
+        "ev": lambda f, t: "Electric" in f, "petrol": lambda f, t: "Petrol" in f}
+VFUEL = {"cng": (VR.CNG,), "strong hybrid": (VR.HY,), "hybrid": (VR.HY, VR.SH), "petrol": (VR.P, VR.SH),
+         "electric": (VR.EV,), "ev": (VR.EV,)}
+
+
+def _seats_max(m: str) -> int:
+    nums = [int(x) for x in __import__("re").findall(r"\d", str(F.MODELS[m].get("seats") or ""))]
+    return max(nums) if nums else 0
+
+
+def _from_price(m: str, fuel: str = "", automatic: bool = False) -> int:
+    rows = [r for r in VR.V.get(m, []) if r[3] and "Ambulance" not in r[0]
+            and (not fuel or r[1] in VFUEL.get(fuel, ())) and (not automatic or r[2] == "AT")]
+    if rows:
+        return min(r[3] for r in rows)
+    digits = "".join(ch for ch in F.MODELS[m]["price"].split("(")[0] if ch.isdigit())
+    return int(digits) if digits and not fuel and not automatic else 0
+
+
+def fuel_guidance(use: str, daily_km: int) -> str:
+    """General car knowledge (not Maruti specific) about which fuel suits which use."""
+    u = (use or "").lower()
+    city = "city" in u or "शहर" in u or (daily_km and daily_km <= 50)
+    hw = "highway" in u or "हाईवे" in u or "long" in u or daily_km > 80
+    if city and not hw:
+        return ("General car knowledge: for mostly short city driving, an electric car charged at home has the lowest running "
+                "cost per km, strong hybrids save the most fuel in stop-go traffic, and CNG is a low running-cost option where CNG "
+                "pumps are near; an automatic is easier in traffic.")
+    if hw and not city:
+        return ("General car knowledge: for long highway runs, petrol or CNG cars refuel quickly anywhere, strong hybrids "
+                "still save fuel, and an electric car needs fast-charging stops on longer trips.")
+    return ("General car knowledge: high daily running favours lower running-cost options like CNG, strong hybrid or electric; "
+            "low running makes the purchase price matter more than the fuel cost.")
+
+
+@function_tool
+async def suggest_models(context: RunContext[CallState], budget_lakh: float = 0, seats: int = 0, fuel: str = "",
+                         body_type: str = "", automatic: bool = False, use: str = "", daily_km: int = 0) -> str:
+    """Suggest 2 or 3 Maruti models that MATCH what the caller said they need, from verified facts only
+    (price page, seats, fuel, body type). Call it after you know at least the budget or the use. Never a
+    ranking or your own opinion: every reason is a fact that matches the caller's need.
+
+    Args:
+        budget_lakh: maximum ex-showroom budget in lakh rupees, 0 if not given
+        seats: seats needed, 0 if not given
+        fuel: petrol, cng, hybrid, strong hybrid, electric, or empty
+        body_type: suv, hatchback, sedan, mpv, or empty
+        automatic: true if the caller wants an automatic
+        use: how they drive, for example "city", "highway", "both", "rough roads"
+        daily_km: rough km per day, 0 if not given
+    """
+    s = context.userdata
+    fuel = (fuel or "").lower().strip()
+    fuel = "electric" if fuel == "ev" else fuel
+    body = (body_type or "").lower().strip()
+    out = []
+    for m, f in F.MODELS.items():
+        if fuel and fuel in FUEL and not FUEL[fuel](f["fuels"] or "", f["transmissions"] or ""):
+            continue
+        if body in BODY and not any(b in (f["body"] or "").lower() for b in BODY[body]):
+            continue
+        if seats and seats > 5 and _seats_max(m) < seats:
+            continue
+        price = _from_price(m, fuel if fuel in VFUEL else "", automatic)
+        if automatic and not price:
+            continue
+        if budget_lakh and (not price or price > budget_lakh * 100000):
+            continue
+        out.append((m, price))
+    if "rough" in (use or "").lower() or "bad road" in (use or "").lower():
+        out.sort(key=lambda x: -int("".join(c for c in str(F.MODELS[x[0]].get("clearance") or "0") if c.isdigit())[:3] or 0))
+    elif budget_lakh:
+        out.sort(key=lambda x: -x[1])  # closest to the budget first: the most car the budget covers
+    else:
+        out.sort(key=lambda x: x[1] or 10**9)
+    picks = out[:3]
+    general = fuel_guidance(use, daily_km) if (use or daily_km) else ""
+    if not picks:
+        await R.emit(s, {"card": "compare", "status": R.NO_RESULTS, "source": "Maruti's official model and price pages",
+                         "title": "Models matching your needs", "columns": ["", ""], "rows": [["Matches", "none", "-"]]})
+        return R.text("NO_MATCH", R.NO_RESULTS, "No current Maruti model matches all of these needs on the official pages. "
+                      "Say so and ask which need could be relaxed (budget, fuel, seats or automatic). " + general)
+    rows = []
+    lines = []
+    for m, price in picks:
+        f = F.MODELS[m]
+        why = [f"{f['network']}", (f["body"] or ""), f"from {VR.lakh(price)} ex-showroom" if price else "price: dealer confirms",
+               f"seats {f['seats']}" if f.get("seats") else "", f"fuel: {f['fuels']}"]
+        if f.get("clearance") and "rough" in (use or "").lower():
+            why.append(f"ground clearance {f['clearance']}")
+        lines.append(f"{m}: " + "; ".join(w for w in why if w))
+        rows.append([m, f["network"], f["body"] or "-", VR.lakh(price) if price else "dealer confirms", f["fuels"] or "-"])
+    await R.emit(s, {"card": "variants", "status": R.SUCCESS, "source": "Maruti's official model and price pages",
+                     "title": "Models that match what you said",
+                     "columns": ["Model", "Showroom", "Type", "From (ex-showroom)", "Fuel"], "rows": rows})
+    return R.text(
+        "MATCHES", R.SUCCESS,
+        "These models match the caller's stated needs on Maruti's official pages. SAY NOW, in the caller's language, in two "
+        "short sentences: name the matches and the one fact each that meets their need (price within budget, seats, fuel); "
+        "if you mention fuel types, you may first give the general point below in one short sentence, labelled as general "
+        "advice. Do NOT call any model the best or say which you prefer; offer details, a comparison or a test drive. "
+        "Arena and NEXA are different showroom networks that sell different models, NEXA being Maruti's premium retail "
+        "format with relationship managers.\n" + "\n".join(lines) + ("\n" + general if general else ""))
+
+
+TOOLS = [get_model_details, compare_models, compare_variants, suggest_models]

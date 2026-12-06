@@ -12,6 +12,13 @@ call audit (linked from the README) and each one becomes a regression test in `e
   Rs 90,000 more; the top variants add automatic AC and LED projector headlamps", and shows the
   table on screen. Comparing two variants (or base and top) gives the price gap and what it brings.
 - Variant and comparison questions go straight to these tools, not a general search.
+- **Advisor.** "Which car should I buy?" makes Riya ask about budget and use first (at most two
+  questions). Then `suggest_models` finds 2 or 3 models that match the stated needs (budget, seats,
+  fuel, automatic, body type, rough roads) from the price pages and model facts, and Riya names the
+  fact that matches each need, never "the best". General fuel advice (EV for short city runs charged
+  at home, hybrids in traffic, CNG where pumps are near) comes from general knowledge, labelled as
+  such, then links to the Maruti models with that fuel. Arena vs NEXA is explained from Maruti's own
+  NEXA launch release: two networks with different models, NEXA the premium retail format.
 
 ## 6 Dec 2026, evening - a spoken brief for every model, comparisons, retrieved facts always spoken
 

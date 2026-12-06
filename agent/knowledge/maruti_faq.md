@@ -495,3 +495,13 @@ Meta: category=service; models=none; type=official; verified=2026-12-06; status=
 In this demonstration every test drive centre offers every current Maruti model, and the dealer confirms the demo car on the day. The Arena or NEXA showroom that sells the model is told to the caller, and a real dealer may not have every model as a demo car.
 Source: Demo rule of this assistant, not Maruti policy
 Meta: category=test_drive; models=none; type=demo; verified=2026-12-06; status=approved
+
+## Should I buy from NEXA or Arena? Why is NEXA more premium? Why is NEXA more expensive?
+Arena and NEXA are Maruti Suzuki's two showroom networks and they sell different models, so it is not the same car at two prices. Maruti launched NEXA in 2015 as its premium retail format: showrooms with a separate design, a dedicated relationship manager for each customer, and a NEXA owner's app and MyNEXA loyalty programme. Some price ranges overlap (for example the Swift at Arena and the Baleno at NEXA, or the Brezza and Victoris at Arena and the Fronx and Grand Vitara at NEXA), so the right choice depends on which model's features and price fit you. Servicing is available at any authorised Maruti workshop.
+Source: https://www.marutisuzuki.com/corporate/media/press-releases/2015/july/maruti-suzuki-launches-nexa-a-new-premium-automotive-experience and the Arena and NEXA model menus (fetched 6 Dec 2026)
+Meta: category=model; models=all; type=official; verified=2026-12-06; status=approved
+
+## Which fuel is right for me: petrol, CNG, hybrid or electric? Is an electric car good for city driving?
+General car knowledge: for mostly short city driving, an electric car charged at home has the lowest running cost per km, and strong hybrids save the most fuel in stop-go traffic. CNG has low running cost where CNG pumps are close, with some boot space given to the tank. Petrol cars cost less to buy and refuel anywhere, which suits low running or long highway trips. High daily running makes running cost matter more; low running makes the purchase price matter more. Maruti offers: electric - e VITARA; strong hybrid - Grand Vitara, Victoris, Invicto; CNG - most models from the S-Presso to the Grand Vitara; petrol on every model except the e VITARA.
+Source: General automotive knowledge (not Maruti specific); Maruti model list from the official fuel types entry
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved

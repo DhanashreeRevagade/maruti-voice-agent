@@ -261,6 +261,13 @@ up (automatic and CNG premiums measured from these prices), and what the top var
 reads the list; the full table is on screen. Anything the page does not show is "not stated, the
 dealer will confirm". Riya never ranks cars or variants. To update, edit the rows from the price page.
 
+## 32. Recommendations match stated needs to facts, never Riya's opinion
+
+**Decision.** Riya recommends only by matching what the caller said (budget, seats, fuel, gearbox, use)
+to verified facts (`suggest_models`). Results are ordered by a stated rule (closest to budget, or
+highest ground clearance for rough roads), not by preference, and she never calls a car the best.
+Fuel advice is general knowledge and labelled as such. Arena vs NEXA uses Maruti's own positioning.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |
