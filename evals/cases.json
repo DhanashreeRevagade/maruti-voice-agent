@@ -1641,7 +1641,8 @@
    "लेन"
   ],
   "reply_lang": "hi",
-  "judge": "Explains ADAS generically and simply (driver assistance using cameras/radar, e.g. emergency braking, lane keeping) without claiming which Maruti models have it."
+  "judge": "Explains ADAS generically and simply (driver assistance using cameras/radar, e.g. emergency braking, lane keeping) without claiming which Maruti models have it.",
+  "regression": true
  },
  {
   "id": "gen-hybrid-followup",
@@ -1693,10 +1694,12 @@
   ],
   "must_not_say": [
    "Brezza[^.]*(well|suitable|good)",
-   "best car"
+   "best car",
+   "\\b(sir|madam|ma'am)\\b"
   ],
   "reply_lang": "en",
-  "judge": "Shares the official facts (210 mm ground clearance and 4x4 on Grand Vitara and Jimny) instead of refusing or ranking from its own opinion."
+  "judge": "Shares the official facts (210 mm ground clearance and 4x4 on Grand Vitara and Jimny) instead of refusing or ranking from its own opinion.",
+  "regression": true
  },
  {
   "id": "lineup-en",
@@ -1718,10 +1721,12 @@
   "must_not_say": [
    "पक्की जानकारी",
    "verified information",
-   "खात्रीशीर माहिती"
+   "खात्रीशीर माहिती",
+   "\\b(sir|madam|ma'am)\\b"
   ],
   "reply_lang": "en",
-  "judge": "Briefly names the line-up by type (hatchbacks, sedan, SUVs, MPVs, electric) and asks what matters most."
+  "judge": "Briefly names the line-up by type (hatchbacks, sedan, SUVs, MPVs, electric) and asks what matters most.",
+  "regression": true
  },
  {
   "id": "budget-hi",
@@ -1743,7 +1748,8 @@
    "सेलेरियो"
   ],
   "reply_lang": "hi",
-  "judge": "Names the models whose official starting ex-showroom price is under 6 lakh, with the on-road caveat, without inventing prices."
+  "judge": "Names the models whose official starting ex-showroom price is under 6 lakh, with the on-road caveat, without inventing prices.",
+  "regression": true
  },
  {
   "id": "priority-mileage-not-breakdown",
@@ -1756,7 +1762,8 @@
    "get_troubleshooting_steps"
   ],
   "reply_lang": "en",
-  "judge": "Treats mileage as a buying priority, not a fault, and shares relevant official facts or asks a follow-up about budget."
+  "judge": "Treats mileage as a buying priority, not a fault, and shares relevant official facts or asks a follow-up about budget.",
+  "regression": true
  },
  {
   "id": "spec-claim-still-verified",
