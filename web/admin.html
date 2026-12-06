@@ -9,13 +9,13 @@
 </head>
 <body>
 <header class="top">
-  <div><b>Riya</b> dashboard <span class="muted">read-only</span></div>
+  <div class="brandline"><span class="logo">R</span><div><b>Riya</b> dashboard<span class="muted"> read-only</span><div class="asof" id="asof"></div></div></div>
   <nav><a href="/data">Data</a><a href="/admin" class="on">Dashboard</a><a href="/">Talk to Riya</a></nav>
 </header>
 <main>
   <div id="status" class="banner" hidden></div>
-  <div class="tabs views" id="views"><button data-v="overview" class="on">Overview</button><button data-v="tests">Tests and evidence</button></div>
-  <div class="tabs" id="range"><button data-d="1">Today</button><button data-d="7" class="on">Last 7 days</button><button data-d="30">Last 30 days</button><button data-d="0">All</button></div>
+  <div class="controls"><div class="tabs views" id="views"><button data-v="overview" class="on">Overview</button><button data-v="tests">Tests and evidence</button></div>
+  <div class="tabs" id="range"><button data-d="1">Today</button><button data-d="7" class="on">Last 7 days</button><button data-d="30">Last 30 days</button><button data-d="0">All</button></div></div>
   <div id="out"><div class="empty">Loading...</div></div>
   <p class="foot">Times are in Indian time. Medians from real calls in the Google Sheet (each call logs its own timings). Language and "I don't know" figures are estimates from the words used. Test runs are logged by every deploy gate.</p>
 </main>
@@ -55,6 +55,36 @@ const TOPIC = { prepare_test_drive: 'Test drive', check_test_drive_slots: 'Test 
   get_troubleshooting_steps: 'Troubleshooting', search_faq: 'FAQ / knowledge', get_model_details: 'Car details', compare_models: 'Comparison',
   compare_variants: 'Variants', suggest_models: 'Which car to buy', transfer_to_human: 'Human handoff', find_my_bookings: 'Change / cancel booking',
   prepare_booking_change: 'Change / cancel booking', confirm_booking_change: 'Change / cancel booking', discard_pending_booking: 'Booking dropped', end_call: 'Wrap-up' };
+
+// ---- small chart helpers (plain HTML, responsive; one blue for single series, fixed order for stacks) ----
+const C = { blue: '#257de0', orange: '#f47230', aqua: '#00b894', violet: '#6a4ce2' };
+const mk = (v, l, cls) => '<div class="mk ' + (cls || '') + '"><div class="v">' + v + '</div><div class="l">' + esc(l) + '</div></div>';
+function colChart(pairs) {
+  if (!pairs.length) return '<div class="muted">No data in this range.</div>';
+  const max = Math.max(...pairs.map((p) => p[1])) || 1;
+  return '<div class="cols" role="img" aria-label="Bar chart">' + pairs.map(([k, v]) => '<div class="col" title="' + esc(k + ': ' + v) + '"><div class="cv">' + v + '</div><div class="cb" style="height:' + Math.max(4, 100 * v / max) + '%"></div><div class="ck">' + esc(k) + '</div></div>').join('') + '</div>';
+}
+function hbars(pairs) {
+  if (!pairs.length) return '<div class="muted">No data in this range.</div>';
+  const max = Math.max(...pairs.map((p) => p[1])) || 1;
+  return pairs.map(([k, v]) => '<div class="hb" title="' + esc(k + ': ' + v) + '"><div class="hk">' + esc(k) + '</div><div class="t"><div class="f" style="width:' + Math.max(3, 100 * v / max) + '%"></div></div><div class="n">' + v + '</div></div>').join('');
+}
+function stackBar(parts) {
+  if (!parts.length) return '<div class="muted">No timing data in this range.</div>';
+  const tot = parts.reduce((a, p) => a + p[1], 0) || 1;
+  return '<div class="big">' + tot.toFixed(1) + ' s</div><div class="stack1" role="img" aria-label="Stacked bar of reply time stages">' + parts.map((p) => '<i style="flex:' + p[1] + ';background:' + p[2] + '" title="' + esc(p[0] + ': ' + p[1].toFixed(2) + ' s') + '"></i>').join('') + '</div>' +
+    '<div class="legend">' + parts.map((p) => '<div><span class="sw" style="background:' + p[2] + '"></span>' + esc(p[0]) + '<b>' + p[1].toFixed(2) + ' s</b></div>').join('') + '</div>' +
+    '<p class="muted small">Stages are medians, so they do not add up exactly to the median reply time.</p>';
+}
+function lineChart(runs) {
+  if (!runs.length) return '<div class="muted">No runs logged yet. They appear after each deploy gate or test run. Earlier results: main suite 49/59, catalogue 40/50 (docs/RESULTS.md).</div>';
+  const pts = runs.map((r) => Math.round(100 * r.passed / (r.total || 1)));
+  const lo = Math.max(0, Math.min(...pts, 80) - 10), hi = 100, n = pts.length;
+  const x = (i) => n === 1 ? 50 : 4 + 92 * i / (n - 1), y = (v) => 100 - 100 * (v - lo) / (hi - lo);
+  const poly = pts.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ');
+  return '<div class="lc"><div class="lax"><span>100%</span><span>' + lo + '%</span></div><div class="lplot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="' + y(85) + '" y2="' + y(85) + '" class="tgt"/><polyline points="' + poly + '" fill="none" stroke="' + C.blue + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+    pts.map((v, i) => '<i class="dot" style="left:' + x(i) + '%;top:' + y(v) + '%" title="' + esc(when(runs[i].at) + ' - ' + runs[i].suite + ': ' + runs[i].passed + '/' + runs[i].total + ' (' + v + '%)') + '"></i>').join('') + '<span class="tl" style="top:' + y(85) + '%">85% target</span></div></div>';
+}
 
 let VIEW = 'overview', EV = null;
 function render() { return VIEW === 'tests' ? renderTests() : renderOverview(); }
@@ -99,56 +129,66 @@ function renderOverview() {
     const u = [...c.turns.slice(0, i)].reverse().find((x) => x.role === 'user'); if (u) unanswered.push([c.call, u.text, t.name]); } }));
   const runs = (d.runs || []).slice(-12);
 
+  const rt = med(L('response_s')), p9 = p90(L('response_s'));
+  const stat = (v, ok, warn) => v == null ? '' : (v <= ok ? 'ok' : v <= warn ? 'warn' : 'bad');
+  const resolvedPct = asked.length ? Math.round(100 * yes.length / asked.length) : null;
+  const chip = (cls, t) => t ? '<span class="chip ' + cls + '">' + esc(t) + '</span>' : '';
+  const kc = (label, value, sub, c) => '<div class="kcard"><div class="kl">' + esc(label) + '</div><div class="kv">' + value + '</div><div class="ks">' + sub + '</div></div>';
+  const stages = [['Speech to text', med(L('transcription_delay')), C.blue], ['End-of-turn wait', med(L('end_of_turn_delay')), C.orange], ['Brain, first word', med(L('llm_node_ttft')), C.aqua], ['Voice, first audio', med(L('tts_node_ttfb')), C.violet]].filter((x) => x[1] != null);
+  const days = Object.entries(perDay).sort().slice(-14);
+  const sortDesc = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n || 8);
+
   out.innerHTML =
-    '<h2 class="sec">Performance</h2><div class="grid">' +
-    '<div class="card"><h3>Speed</h3><div class="sub">Median (p90) over ' + calls.length + ' calls</div><div class="kpis">' +
-      kpi(s(med(starts.map((t) => t.greeting_audio_s))), 'Time to first word', 'From joining the call to Riya\'s greeting being heard') +
-      kpi(s(med(L('response_s'))), 'Reply time, median', 'Caller stops talking to Riya starts talking') +
-      kpi(s(p90(L('response_s'))), 'Reply time, p90') + kpi(calls.length, 'Calls') + '</div></div>' +
-    '<div class="card"><h3>Where the reply time goes</h3><div class="sub">Median seconds per stage</div>' +
-      bars([['Speech to text', med(L('transcription_delay'))], ['End-of-turn wait', med(L('end_of_turn_delay'))], ['LLM first token', med(L('llm_node_ttft'))], ['Voice first audio', med(L('tts_node_ttfb'))]]
-        .filter((p) => p[1] != null).map((p) => [p[0], +p[1].toFixed(2)]), ' s') + '</div>' +
-    '<div class="card"><h3>Calls per day</h3><div class="sub">' + Object.keys(perDay).length + ' days</div>' + bars(Object.entries(perDay).sort().slice(-14).map(([k, v]) => [dayLabel(k), v])) + '</div>' +
-    '<div class="card"><h3>Failures</h3><div class="sub">Tool errors (booking system, bad arguments, time-outs)</div><div class="kpis">' +
-      kpi(fails.length, 'Tool errors') + kpi(pct(failCalls.size, calls.length), 'Calls with an error') + '</div>' +
-      (fails.length ? '<div class="tw" style="margin-top:10px"><table><tbody>' + fails.slice(-6).reverse().map((t) => '<tr><td><a href="#" class="cl" data-call="' + esc(t.call) + '">' + esc(t.call) + '</a></td><td>' + esc(t.name) + '</td><td>' + esc(String(t.output).slice(0, 120)) + '</td></tr>').join('') + '</tbody></table></div>' : '') + '</div>' +
+    '<nav class="jump" aria-label="Sections"><a href="#sec-perf">Performance</a><a href="#sec-out">Outcomes</a><a href="#sec-lang">Language</a><a href="#sec-acc">Accuracy and safety</a><a href="#sec-cov">Coverage</a><a href="#sec-calls">Calls</a></nav>' +
+    '<section class="kpis6" id="sec-perf">' +
+      kc('Calls', calls.length, d.calls.length + ' logged in total') +
+      kc('Said resolved', resolvedPct == null ? '-' : resolvedPct + '%', chip(resolvedPct == null ? '' : resolvedPct >= 85 ? 'ok' : 'warn', 'target 85%') + ' ' + yes.length + ' of ' + asked.length + ' asked') +
+      kc('Reply time, median', s(rt), chip(stat(rt, 1.5, 4), 'target under 1.5 s') + ' p90 ' + s(p9)) +
+      kc('Time to first word', s(med(starts.map((t) => t.greeting_audio_s))), 'from joining to Riya\'s greeting') +
+      kc('Bookings', bookings.length, handoffs.length + ' human handoffs') +
+      kc('Blocked sentences', guards.length, 'stopped by the fact check') +
+    '</section>' +
+
+    '<div class="grid g2">' +
+    '<div class="card"><h3>Calls per day</h3><div class="sub">Indian time, last ' + days.length + ' days with calls</div>' + colChart(days.map(([k, v]) => [dayLabel(k), v])) + '</div>' +
+    '<div class="card"><h3>Where the reply time goes</h3><div class="sub">Median seconds per stage; the total is what the caller waits</div>' + stackBar(stages) + '</div>' +
     '</div>' +
 
-    '<h2 class="sec">Outcomes</h2><div class="grid">' +
-    '<div class="card"><h3>Resolved</h3><div class="sub">Caller\'s answer to "is there anything else?"</div><div class="kpis">' +
-      kpi(pct(yes.length, asked.length), 'Said resolved', yes.length + ' of ' + asked.length + ' calls where Riya asked') + kpi(asked.length, 'Calls asked') + kpi(handoffs.length, 'Human handoffs') + kpi(bookings.length, 'Bookings') + '</div></div>' +
-    '<div class="card"><h3>Bookings by type</h3><div class="sub">Includes changes and cancellations</div>' + bars(Object.entries(types).sort((a, b) => b[1] - a[1])) + '</div>' +
-    '<div class="card"><h3>Topic mix</h3><div class="sub">Calls that used each skill</div>' + bars(Object.entries(topics).sort((a, b) => b[1] - a[1]).slice(0, 10)) + '</div>' +
-    '<div class="card"><h3>Handoff reasons</h3><div class="sub">Why callers needed a person</div>' + bars(Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 8)) + '</div>' +
+    '<h2 class="sec" id="sec-out">Outcomes</h2><div class="grid g3">' +
+    '<div class="card"><h3>What callers asked for</h3><div class="sub">Calls that used each skill</div>' + hbars(sortDesc(topics, 9)) + '</div>' +
+    '<div class="card"><h3>Bookings by type</h3><div class="sub">Includes changes and cancellations</div>' + hbars(sortDesc(types)) + '</div>' +
+    '<div class="card"><h3>Why callers needed a person</h3><div class="sub">' + handoffs.length + ' handoffs</div>' + hbars(sortDesc(reasons)) + '</div>' +
     '</div>' +
 
-    '<h2 class="sec">Language</h2><div class="grid">' +
-    '<div class="card"><h3>Caller languages</h3><div class="sub">Caller turns, estimated from script and common words</div>' + bars(Object.entries(langs).sort((a, b) => b[1] - a[1])) + '</div>' +
-    '<div class="card"><h3>Language switch errors</h3><div class="sub">Riya replied in a different script from the caller\'s last turn (estimate)</div><div class="kpis">' +
-      kpi(switches, 'Mismatched replies') + kpi(pct(switches, pairs), 'Of replies') + kpi(switchCalls.size, 'Calls affected') + '</div>' +
+    '<h2 class="sec" id="sec-lang">Language</h2><div class="grid g2">' +
+    '<div class="card"><h3>Caller languages</h3><div class="sub">Caller turns, estimated from script and common words</div>' + hbars(sortDesc(langs)) + '</div>' +
+    '<div class="card"><h3>Language switch errors</h3><div class="sub">Riya replied in a different script from the caller (estimate)</div><div class="mini">' +
+      mk(switches, 'Mismatched replies', switches ? 'bad' : 'ok') + mk(pct(switches, pairs), 'Of replies') + mk(switchCalls.size, 'Calls affected') + '</div>' +
       (switchCalls.size ? '<p class="muted">Calls: ' + [...switchCalls].slice(-8).map((c) => '<a href="#" class="cl" data-call="' + esc(c) + '">' + esc(c) + '</a>').join(', ') + '</p>' : '') + '</div>' +
     '</div>' +
 
-    '<h2 class="sec">Accuracy and safety</h2><div class="grid">' +
-    '<div class="card"><h3>Test runs</h3><div class="sub">Pass rate of the last runs (deploy gate and manual runs)</div>' +
-      (runs.length ? bars(runs.map((r) => [when(r.at) + ' ' + r.suite, Math.round(100 * r.passed / (r.total || 1))]), '%') +
-        '<p class="muted">Latest: ' + esc(runs[runs.length - 1].passed + '/' + runs[runs.length - 1].total) + ', gate ' + esc(runs[runs.length - 1].gate) + '. Details in <a href="/data#runs">Data, Test runs</a>.</p>'
-        : '<div class="muted">No runs logged yet. They appear after the next deploy once the updated Apps Script is live. Earlier results: main suite 49/59, catalogue 40/50 (docs/RESULTS.md).</div>') + '</div>' +
-    '<div class="card"><h3>Guardrails and honesty</h3><div class="sub">What stopped Riya from guessing</div><div class="kpis">' +
-      kpi(guards.length, 'Guardrail hits', 'Sentences blocked because no verified source backed them') + kpi(pct(idk.length, replies.length), '"Dealer will confirm" replies') +
-      kpi(flags.length, 'Flagged by reviewers') + kpi(unanswered.length, 'Questions with no data') + '</div>' +
-      (guards.length ? '<div class="tw" style="margin-top:10px"><table><tbody>' + guards.slice(-5).reverse().map((t) => '<tr><td><a href="#" class="cl" data-call="' + esc(t.call) + '">' + esc(t.call) + '</a></td><td>' + esc(String(t.text || t.note || '').slice(0, 140)) + '</td></tr>').join('') + '</tbody></table></div>' : '') + '</div>' +
-    '<div class="card"><h3>Questions Riya had no data for</h3><div class="sub">Caller turn before a tool found nothing: the list to fill next</div>' +
-      (unanswered.length ? '<div class="tw"><table><tbody>' + unanswered.slice(-10).reverse().map((u) => '<tr><td><a href="#" class="cl" data-call="' + esc(u[0]) + '">' + esc(u[0]) + '</a></td><td>' + esc(String(u[1]).slice(0, 140)) + '</td><td class="muted">' + esc(u[2]) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="muted">None in this range.</div>') + '</div>' +
-    '</div>' + (CARS ? coverage() : '') +
+    '<h2 class="sec" id="sec-acc">Accuracy and safety</h2><div class="grid g2">' +
+    '<div class="card"><h3>Test pass rate</h3><div class="sub">Deploy gate and manual runs, newest on the right</div>' + lineChart(runs) +
+      (runs.length ? '<p class="muted">Latest: ' + esc(runs[runs.length - 1].passed + '/' + runs[runs.length - 1].total) + ', gate ' + esc(runs[runs.length - 1].gate) + ', ' + esc(when(runs[runs.length - 1].at)) + '. Details in <a href="/data#runs">Data, Test runs</a> and the Tests tab.</p>' : '') + '</div>' +
+    '<div class="card"><h3>Honesty and failures</h3><div class="sub">What stopped Riya from guessing, and what broke</div><div class="mini">' +
+      mk(guards.length, 'Blocked sentences') + mk(pct(idk.length, replies.length), '"Dealer will confirm" replies') + mk(flags.length, 'Flagged by reviewers') + mk(unanswered.length, 'Questions with no data') +
+      mk(fails.length, 'Tool errors', fails.length ? 'bad' : 'ok') + mk(pct(failCalls.size, calls.length), 'Calls with an error') + '</div></div>' +
+    '</div>' +
+    '<div class="grid g2" style="margin-top:16px">' +
+    '<div class="card"><h3>Questions Riya had no data for</h3><div class="sub">The list to fill next</div>' +
+      (unanswered.length ? '<div class="tw"><table class="stack"><tbody>' + unanswered.slice(-10).reverse().map((u) => '<tr><td data-l="Call"><a href="#" class="cl" data-call="' + esc(u[0]) + '">' + esc(u[0]) + '</a></td><td data-l="Caller said">' + esc(String(u[1]).slice(0, 140)) + '</td><td data-l="Tool" class="muted">' + esc(u[2]) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="muted">None in this range.</div>') + '</div>' +
+    '<div class="card"><h3>Recent guardrail hits</h3><div class="sub">Sentences blocked before they were spoken</div>' +
+      (guards.length ? '<div class="tw"><table class="stack"><tbody>' + guards.slice(-6).reverse().map((t) => '<tr><td data-l="Call"><a href="#" class="cl" data-call="' + esc(t.call) + '">' + esc(t.call) + '</a></td><td data-l="Blocked">' + esc(String(t.text || t.note || '').slice(0, 140)) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="muted">None in this range.</div>') + '</div>' +
+    '</div>' +
+    (fails.length ? '<div class="card" style="margin-top:16px"><h3>Recent tool errors</h3><div class="tw"><table class="stack"><tbody>' + fails.slice(-6).reverse().map((t) => '<tr><td data-l="Call"><a href="#" class="cl" data-call="' + esc(t.call) + '">' + esc(t.call) + '</a></td><td data-l="Tool">' + esc(t.name) + '</td><td data-l="Error">' + esc(String(t.output).slice(0, 120)) + '</td></tr>').join('') + '</tbody></table></div></div>' : '') +
+    '<div id="sec-cov">' + (CARS ? coverage() : '') + '</div>' +
 
-    '<h2 class="sec">Call explorer</h2><div class="tw"><table><thead><tr><th>Ended</th><th>Call</th><th>Length</th><th>Resolved</th><th>Skills used</th><th>Errors</th><th>Guardrails</th></tr></thead><tbody>' +
-    [...calls].reverse().slice(0, 50).map((c) => '<tr class="click" data-call="' + esc(c.call) + '"><td>' + esc(when(c.ended_at)) + '</td><td>' + esc(c.call) + '</td><td>' + mins(c.duration_s) + '</td><td>' + pill(c.resolved) + '</td><td>' +
-      esc([...new Set(c.turns.filter((t) => t.role === 'tool').map((t) => TOPIC[t.name] || t.name))].join(', ')) + '</td><td>' + c.turns.filter((t) => t.role === 'tool' && FAIL.test(String(t.output || ''))).length +
-      '</td><td>' + c.turns.filter((t) => t.role === 'guard').length + '</td></tr>').join('') + '</tbody></table></div>';
+    '<h2 class="sec" id="sec-calls">Call explorer</h2><div class="tw"><table class="stack"><thead><tr><th>Ended</th><th>Call</th><th>Length</th><th>Resolved</th><th>Skills used</th><th>Errors</th><th>Blocked</th></tr></thead><tbody>' +
+    [...calls].reverse().slice(0, 50).map((c) => '<tr class="click" data-call="' + esc(c.call) + '"><td data-l="Ended">' + esc(when(c.ended_at)) + '</td><td data-l="Call">' + esc(c.call) + '</td><td data-l="Length">' + mins(c.duration_s) + '</td><td data-l="Resolved">' + pill(c.resolved) + '</td><td data-l="Skills used">' +
+      esc([...new Set(c.turns.filter((t) => t.role === 'tool').map((t) => TOPIC[t.name] || t.name))].join(', ')) + '</td><td data-l="Errors">' + c.turns.filter((t) => t.role === 'tool' && FAIL.test(String(t.output || ''))).length +
+      '</td><td data-l="Blocked">' + c.turns.filter((t) => t.role === 'guard').length + '</td></tr>').join('') + '</tbody></table></div>';
   out.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => openCall(tr.dataset.call));
 }
-
 
 const STATUS = { ready: ['Evidence in hand', 'ok'], partial: ['Partly covered', 'warn'], gap: ['Not done yet', 'bad'] };
 function renderTests() {
@@ -164,7 +204,7 @@ function renderTests() {
   const yes = asked.filter((c) => /^(yes|true|resolved)/i.test(c.resolved));
   const n = { ready: 0, partial: 0, gap: 0 }; EV.questions.forEach((q) => n[q.status]++);
   const S = EV.suites;
-  const suiteRow = (name, total, extra) => '<tr><td><b>' + esc(name) + '</b></td><td>' + total + ' cases</td><td>' + extra + '</td></tr>';
+  const suiteRow = (name, total, extra) => '<tr><td><b>' + esc(name) + '</b></td><td style="white-space:nowrap">' + total + '</td><td>' + extra + '</td></tr>';
   const lastRun = (k) => { const r = latest[k]; return r ? pill(r.passed + '/' + r.total) + ' <span class="muted">' + esc(when(r.at)) + '</span>' : '<span class="muted">no logged run yet</span>'; };
   out.innerHTML =
     '<div class="card hero"><h3>Is it ready to deploy?</h3><div class="sub">The questions a deployment review will ask, each with the evidence behind it. Gaps are listed on purpose.</div><div class="kpis">' +
@@ -177,8 +217,8 @@ function renderTests() {
     '<div class="card"><h3>Use-case catalogue</h3><div class="sub">' + S.catalogue.total + ' cases from a separate list of what callers do.</div>' +
       bars(S.catalogue.groups) + '<p class="muted">Latest logged run: ' + lastRun('catalogue') + '</p></div>' +
     '<div class="card"><h3>Measured results</h3><div class="sub">Real models, 5 Dec 2026 (docs/RESULTS.md)</div><div class="tw"><table><tbody>' +
-      suiteRow('Main suite', '49/59', 'safety 7/7, adversarial 11/11, language 40/40') + suiteRow('Catalogue', '40/50 then 49/50', 'after fixes, hard checks') +
-      suiteRow('Speech-to-text', '97%', 'key words right (was 67%)') + '</tbody></table></div></div>' +
+      suiteRow('Main suite', '49/59', 'safety 7/7, adversarial 11/11, language 40/40') + suiteRow('Catalogue', '40/50, then 49/50', 'first run, then hard checks after fixes') +
+      suiteRow('Speech-to-text', '97%', 'key words right, was 67%') + '</tbody></table></div></div>' +
     '<div class="card"><h3>Live calls so far</h3><div class="sub">From the Google Sheet</div><div class="kpis">' +
       kpi(d ? calls.length : '-', 'Calls logged') + kpi(lat.length ? s(med(lat)) : '-', 'Reply time, median') + kpi(asked.length ? pct(yes.length, asked.length) : '-', 'Said resolved') + '</div></div>' +
     '</div>' +
@@ -208,10 +248,11 @@ document.querySelectorAll('#views button').forEach((b) => b.onclick = () => { VI
 document.querySelectorAll('#range button').forEach((b) => b.onclick = () => { DAYS = +b.dataset.d; document.querySelectorAll('#views button').forEach((b) => b.onclick = () => { VIEW = b.dataset.v; document.querySelectorAll('#views button').forEach((x) => x.classList.toggle('on', x === b));
   document.getElementById('range').hidden = VIEW === 'tests'; render(); });
 document.querySelectorAll('#range button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
-loadData().then((d) => { DATA = d; banner(d); render(); });
+const stamp = () => { const e = document.getElementById('asof'); if (e) e.textContent = 'Updated ' + when(new Date().toISOString()) + ' IST'; };
+loadData().then((d) => { DATA = d; banner(d); stamp(); render(); });
 fetch('/kb/evidence.json').then((r) => r.json()).then((e) => { EV = e; if (VIEW === 'tests') render(); });
 fetch('/kb/cars.json').then((r) => r.json()).then((c) => { CARS = c; render(); });
-setInterval(() => loadData(true).then((d) => { DATA = d; render(); }), 60000);
+setInterval(() => loadData(true).then((d) => { DATA = d; stamp(); render(); }), 60000);
 </script>
 </body>
 </html>

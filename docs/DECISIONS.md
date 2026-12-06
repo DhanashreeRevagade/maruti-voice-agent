@@ -268,6 +268,45 @@ to verified facts (`suggest_models`). Results are ordered by a stated rule (clos
 highest ground clearance for rough roads), not by preference, and she never calls a car the best.
 Fuel advice is general knowledge and labelled as such. Arena vs NEXA uses Maruti's own positioning.
 
+## 33. Safety is triaged, not treated as one alarm
+
+Live calls showed the first rule was too blunt: any mention of brakes or a crash rating pulled Riya
+into an emergency hand-off. Now troubleshooting returns a `safety_level`: emergency, warning,
+question or none. Crash-rating, NCAP, insurance and past-accident questions are questions. A warning
+(spongy brakes, a warning light) gets guidance and an offer of an inspection booking or a callback.
+Only an emergency gets safe steps, the roadside number and an immediate hand-off, and Riya does not
+ask "anything else?" after it. Trade-off: the model decides the level, so a wrong level is possible;
+the emergency words stay in code as a floor. At scale: a small classifier reviewed from logged calls.
+
+## 34. A callback is promised only with a number
+
+`transfer_to_human` answers NEED_PHONE when no number was captured (unless the caller declined), and
+code forces the hand-off once they give one. Before this, Riya said a person would call and had no
+number to call. At scale: the same rule, with the number taken from caller ID on a phone line.
+
+## 35. The caller picks the centre, and the number must be valid
+
+Riya never chooses a centre for the caller: a centre the caller named is used as said, otherwise she
+offers the list. The model often left the field empty even when the caller had named one, so code
+fills it from what the caller said. A phone number that is too short, too long or all zeros is
+refused and asked again; an old number is never silently reused. A pending booking is dropped when
+the caller switches between a service and a test drive, and the confirmation names what was booked
+(root cause of one wrong "service confirmed": the model never called the service tool and a "yes"
+confirmed an old test drive). Lesson: every new strict tool rule makes the weaker model flakier, so
+re-run the evals that omit the field the rule now requires.
+
+## 36. Pickup and drop is built; booking for someone else is not
+
+Riya books pickup and drop as part of a service visit (address captured, the workshop confirms).
+Booking on behalf of a friend or family member stays refused, by decision on 6 Dec: it is too risky to build, because
+a wrong booking in someone else's name is worse than asking them to call. Changing or cancelling needs the caller's own phone and name.
+
+## 37. Privacy answers are honest
+
+Asked "is my data saved?", Riya answers from a knowledge entry: call transcripts and booking details
+are saved, and deletion is available on request. A pronunciation layer (`agent/speech.py`) fixes car
+names and digit read-backs in the voice step only, so what is logged stays as written.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

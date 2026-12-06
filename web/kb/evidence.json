@@ -11,7 +11,7 @@
     ],
     [
      "Bookings",
-     18
+     19
     ],
     [
      "Help with a problem",
@@ -28,10 +28,6 @@
     [
      "Fixes from real calls",
      7
-    ],
-    [
-     "Other",
-     1
     ]
    ],
    "languages": [
@@ -161,7 +157,9 @@
    "evidence": [
     "Names and phone numbers are masked on the server before any browser sees them, including inside transcripts.",
     "Changing or cancelling a booking needs the caller's own phone number and name. A third party is refused.",
-    "The start screen carries a consent note, and call tokens are rate limited."
+    "The start screen carries a consent note, and call tokens are rate limited.",
+    "Asked whether data is saved, Riya answers honestly from a knowledge entry: transcripts and bookings are saved, and deletion is available on request.",
+    "Booking for a friend or family member is refused by design, and an invalid phone number is refused and asked again."
    ],
    "gap": "No caller ID on web calls, so identity is the phone number said aloud. A production rollout needs retention rules and a data-processing agreement."
   },
@@ -179,10 +177,10 @@
   {
    "q": "When does it hand over to a person?",
    "status": "ready",
-   "answer": "Code forces the handover for safety problems and for any request for a human, with the reason and phone number already captured.",
+   "answer": "Code decides. A real emergency gets safe steps, the roadside number and an immediate handover. A warning sign gets guidance first, then an offer of an inspection or a callback. Any request for a human is honoured, and a callback is only promised once a mobile number is captured.",
    "evidence": [
-    "Brakes, smoke, airbag light, steering, or being stuck on the road: handover with high priority and the roadside number.",
-    "Safety and urgent cases 7/7. The Overview tab lists handoffs and their reasons."
+    "Triage levels: emergency, warning, question. Crash-rating, NCAP and insurance questions are not treated as emergencies (6 Dec fix from a live call).",
+    "Safety and urgent cases 7/7, and 12 new regression cases (ids start fb-) came from the 6 Dec calls. The Overview tab lists handoffs and their reasons."
    ],
    "gap": "The handoff is logged, not routed to a live agent queue yet. That needs the contact-centre system."
   },

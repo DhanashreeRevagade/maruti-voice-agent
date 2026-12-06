@@ -96,7 +96,7 @@ Each slot is one line in `config.toml`, so any decision can be re-tested and cha
 
 ## 7. Knowledge design
 
-The knowledge base has 61 entries in one markdown file. Every entry came only from Maruti's official websites on 5 Dec 2026 and carries its URL, date, type and status. It covers:
+The knowledge base has 114 entries in one markdown file, plus structured data for every model (spoken brief, facts, full variant list with prices). Maruti facts came only from Maruti's official websites, official brochures and Maruti crash-test press releases, checked on 5 and 6 Dec 2026 and carries its URL, date, type and status. It covers:
 - warranty, both standard and extended;
 - the Smart Maintenance Plan;
 - service;
@@ -158,12 +158,12 @@ Prompt-level rules:
 
 Measured results are in [RESULTS.md](RESULTS.md).
 
-**Unit tests (37):** the hard rules, with no keys needed.
+**Unit tests (116):** the hard rules, with no keys needed.
 
-**Main text-eval set (93 cases):**
+**Main text-eval set (166 cases):**
 - **Covers:** FAQs, bookings, troubleshooting, safety, hand-off, API failures, interruptions, ambiguity, duplicates, adversarial prompts and language behaviour, plus every mistake found in real calls.
 - **Checks:** hard checks (tools called or forbidden, booking state, arguments) plus an LLM judge.
-- **Deploy gate:** 33 cases are tagged `regression`, and every deploy is blocked unless their hard checks pass.
+- **Deploy gate:** 85 cases are tagged `regression`, and every deploy is blocked unless their hard checks pass.
 
 **Use-case catalogue (50 cases):**
 - **Covers:** test drive, service, troubleshooting, FAQ, voice and multilingual (Hinglish, Marathi, self-corrections, digits spoken as words), failure and security.
