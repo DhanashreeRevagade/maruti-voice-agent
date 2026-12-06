@@ -151,7 +151,10 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
     state.last_user_text = user_text
     pick = None
     level = safety_level(user_text)
-    if state.handoff_wait and not state.handoff_done and any(norm_phone(r) for r in phone_runs(user_text)):
+    nxt, state.prepare_next = state.prepare_next, ""
+    if nxt and not state.pending and any(norm_phone(r) for t in state.said for r in phone_runs(t)):
+        pick = nxt  # time is free and the caller already gave a number: no second "is this correct?" round
+    elif state.handoff_wait and not state.handoff_done and any(norm_phone(r) for r in phone_runs(user_text)):
         pick = "transfer_to_human"  # the caller gave the number a callback was waiting for
     elif level in ("emergency", "warning") and "safety" not in state.ts_forced:
         state.ts_forced.add("safety")

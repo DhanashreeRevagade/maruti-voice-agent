@@ -285,6 +285,8 @@ class MarutiAgent(Agent):
 
         def vet(sentence: str) -> str:
             nonlocal replaced
+            if st.reply_lang == "en":  # English replies carry no Hindi courtesy word
+                sentence = re.sub(r"^(\s*)जी[,।]?\s*", r"\1", sentence)
             why = check(sentence, g)
             if not why:
                 return sentence

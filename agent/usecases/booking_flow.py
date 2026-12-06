@@ -146,6 +146,7 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
         return R.text("FULL", R.NO_RESULTS, f"No free slots at {ctr}, {c} on {d.isoformat()}. Offer another date or the other centre.")
     w = slots.norm_time(wanted) if wanted else None
     if w and w in free:
+        state.prepare_next = {"test_drive": "prepare_test_drive", "service": "prepare_service_booking"}.get(kind, "")
         return R.text("SLOTS", R.SUCCESS, f"The requested time {slots.pretty_time(w)} is FREE at {ctr}, {c} on "
                       f"{slots.pretty_date(d.isoformat())}. If you have every other detail, call the prepare tool "
                       "NOW with this time; do not offer other times or ask 'Shall I book it?' yourself.")

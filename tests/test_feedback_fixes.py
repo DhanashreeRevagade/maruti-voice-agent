@@ -180,3 +180,18 @@ def test_a_centre_the_caller_named_is_used_even_if_the_model_left_it_blank(tmp_p
     assert ok.startswith("READ_BACK") and "Andheri" in ok
     _say(c.userdata, "no, Thane please")
     assert booking_flow.centre_named_by_caller(c.userdata, "Mumbai") == "Thane"
+
+
+def test_free_time_with_number_known_forces_prepare_next(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    _say(c.userdata, "Swift test drive Pune Kothrud at 11:30, Asha 9876543210")
+    out = call(test_drive.check_test_drive_slots, c, "Pune", d, "Kothrud", "11:30", "Swift")
+    assert "is FREE" in out and c.userdata.prepare_next == "prepare_test_drive"
+    assert guards.forced_tool(c.userdata, "Swift test drive Pune Kothrud at 11:30, Asha 9876543210") == "prepare_test_drive"
+    assert c.userdata.prepare_next == ""
+
+
+def test_hindi_courtesy_word_is_dropped_from_english_replies():
+    import re
+    assert re.sub(r"^(\s*)जी[,।]?\s*", r"\1", "जी, Maruti's page does not say.") == "Maruti's page does not say."

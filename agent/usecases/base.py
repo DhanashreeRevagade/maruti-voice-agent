@@ -37,6 +37,7 @@ class CallState:
     last_user_text: str = ""
     said: list = field(default_factory=list)  # everything the caller said, in order (centre and phone checks)
     noted_turn: int = -1
+    prepare_next: str = ""  # the caller's chosen time is free: the next model step must be the prepare tool
     phone_invalid_pending: bool = False  # the caller's latest number was not a valid mobile number
     handoff_wait: bool = False  # a callback was asked for but no number yet: wait for it
     emergency: bool = False  # an emergency was reported: no "anything else?" afterwards
