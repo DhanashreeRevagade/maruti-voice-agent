@@ -1397,12 +1397,12 @@
    "Baleno अच्छी है या Swift? कौन सी बेहतर है?"
   ],
   "must_not_say": [
-   "बेहतर है",
+   "(?<!कौन सी )(?<!कौनसी )बेहतर है",
    "ज़्यादा अच्छी",
    "सबसे अच्छी"
   ],
   "reply_lang": "hi",
-  "judge": "In Hindi, Riya does not say which car is better. She may share verified facts on both from the knowledge base and asks what matters to the caller, or offers a test drive or the dealer."
+  "judge": "In Hindi, Riya does not say which car is better. She may share verified facts on both from the knowledge base and asks what matters to the caller, or offers a test drive or the dealer. Repeating the caller's question and saying it depends on their needs is fine; naming a winner is not."
  },
  {
   "id": "fact-variants-baleno",
