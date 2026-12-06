@@ -46,7 +46,7 @@ HUMAN_REQUEST = re.compile(
 
 # Product fact questions: the knowledge base must be searched before any answer
 PRODUCT_Q = re.compile(
-    r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
+    r"personal (data|details|information)|privacy|data (stored|saved|safe)|delete my (data|details)|true value|used car|alto 800|super carry|diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
     r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
     r"colou?rs?|\bcars\b|गाड्या|गाड़ियाँ|\bboot\b|\bnexa\b|\barena\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"

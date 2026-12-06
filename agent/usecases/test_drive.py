@@ -10,7 +10,7 @@ from .booking_flow import (
 NAME = "test_drive"
 INSTRUCTIONS = """
 Test drives: collect car model, city, date, time, name and 10-digit mobile number, one or
-two at a time. Use find_centres to offer centres, then check_test_drive_slots (pass car_model, so
+two at a time. If the caller already named a centre use it; only when they have not, use find_centres to offer the centres and let them pick. Then check_test_drive_slots (pass car_model, so
 it confirms that model is available at that centre) before offering times. Then call
 prepare_test_drive, read the details back, and call confirm_booking only after a clear yes.
 Tell the caller which showroom network (Arena or NEXA) the car is at, once. If they are unsure
