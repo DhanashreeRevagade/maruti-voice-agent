@@ -112,3 +112,8 @@ def test_swift_is_an_arena_car_in_the_read_back(tmp_path):
     d = slots.open_dates()[0].isoformat()
     out = call(test_drive.prepare_test_drive, c, "Swift", "Pune", d, "12:00", "Asha", "9876543210")
     assert "Swift (Arena)" in out
+
+
+def test_warm_up_rooms_are_recognised_from_the_job_not_the_unjoined_room():
+    from agent.main import is_warm_room
+    assert is_warm_room("warm-ab12cd34") and not is_warm_room("call-ab12cd34") and not is_warm_room("")

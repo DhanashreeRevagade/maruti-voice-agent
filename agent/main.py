@@ -314,6 +314,11 @@ def create_agent() -> Agent:
     return MarutiAgent(instructions=build_instructions(usecases), tools=tools)
 
 
+def is_warm_room(name: str) -> bool:
+    """Rooms the web page creates just to wake this server up (see web/api/token.js)."""
+    return str(name or "").startswith("warm-")
+
+
 def prewarm(proc: JobProcess) -> None:
     proc.userdata["vad"] = silero.VAD.load()
     k = CONFIG["knowledge"]
@@ -326,7 +331,8 @@ server = AgentServer(setup_fnc=prewarm)
 @server.rtc_session()
 async def entrypoint(ctx: JobContext) -> None:
     t_job = time.time()
-    if ctx.room.name.startswith("warm-"):
+    # ctx.room.name is empty until the room is joined; the job itself carries the room name.
+    if is_warm_room(getattr(getattr(ctx.job, "room", None), "name", "") or ctx.room.name):
         # Wake-up ping from the web page (sent when someone opens it): booting this worker is
         # the slow part of a first call on a sleeping deployment, so do only that and leave.
         await ctx.connect()
