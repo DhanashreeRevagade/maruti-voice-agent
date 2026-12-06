@@ -46,20 +46,20 @@ function render() {
   if (st.tab === 'cars') return renderCars();
   if (!d || !d.ok) { view.innerHTML = '<div class="empty">' + esc(d ? d.message : 'Loading...') + '</div>'; document.getElementById('count').textContent = ''; return; }
   if (st.tab === 'bookings') {
-    view.innerHTML = table([['Booked at', 'booked_at'], ['Type', 'type'], ['Date', 'date'], ['Time', 'time'], ['Name', 'name'], ['Phone', 'phone'],
+    view.innerHTML = table([['Booked at', 'booked_at', (r) => esc(when(r.booked_at))], ['Type', 'type'], ['Date', 'date'], ['Time', 'time'], ['Name', 'name'], ['Phone', 'phone'],
       ['Car', 'car'], ['City / workshop', 'place'], ['Details', 'details'], ['Status', 'status', (r) => pill(r.status)], ['Change note', 'note'], ['Call', 'call', callLink]],
       [...d.bookings].reverse());
   } else if (st.tab === 'handoffs') {
-    view.innerHTML = table([['Requested at', 'at'], ['Reason', 'reason'], ['Name', 'name'], ['Phone', 'phone'], ['Priority', 'priority'], ['Call', 'call', callLink]],
+    view.innerHTML = table([['Requested at', 'at', (r) => esc(when(r.at))], ['Reason', 'reason'], ['Name', 'name'], ['Phone', 'phone'], ['Priority', 'priority'], ['Call', 'call', callLink]],
       [...d.handoffs].reverse());
   } else if (st.tab === 'calls') {
-    view.innerHTML = table([['Ended at', 'ended_at'], ['Call', 'call'], ['Length', 'duration_s', (r) => mins(r.duration_s)],
+    view.innerHTML = table([['Ended at', 'ended_at', (r) => esc(when(r.ended_at))], ['Call', 'call'], ['Length', 'duration_s', (r) => mins(r.duration_s)],
       ['Turns', 'x', (r) => r.turns.filter((t) => t.role === 'user').length], ['Issue resolved', 'resolved'], ['Ended by', 'ended_by'],
       ['First thing the caller said', 'x', (r) => esc(((r.turns.find((t) => t.role === 'user') || {}).text || '').slice(0, 90))]],
       [...d.calls].reverse(), (r) => r.call);
     view.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => openCall(tr.dataset.k));
   } else if (st.tab === 'runs') {
-    view.innerHTML = table([['Run at', 'at'], ['Suite', 'suite'], ['Brain', 'brain'], ['Passed', 'x', (r) => r.passed + '/' + r.total],
+    view.innerHTML = table([['Run at', 'at', (r) => esc(when(r.at))], ['Suite', 'suite'], ['Brain', 'brain'], ['Passed', 'x', (r) => r.passed + '/' + r.total],
       ['Hard failures', 'hard'], ['Judge flags', 'judge'], ['Gate', 'gate', (r) => pill(r.gate)], ['Failed cases', 'failed'], ['Commit', 'commit']],
       [...(d.runs || [])].reverse());
     if (!(d.runs || []).length) view.innerHTML += '<p class="muted">Runs appear here once the updated Apps Script is deployed; each deploy gate and test run logs its score.</p>';

@@ -3,9 +3,10 @@
 * { box-sizing:border-box; }
 body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
 a { color:var(--blue); }
-.top { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 24px; background:var(--navy); color:#fff; }
-.top nav a { color:#cdd8f6; text-decoration:none; margin-left:16px; }
-.top nav a.on { color:#fff; font-weight:600; }
+.top { position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 24px; background:linear-gradient(135deg,#0b2a6f,#173f9c); color:#fff; box-shadow:0 2px 12px rgba(11,42,111,.25); }
+.top nav a { color:#cdd8f6; text-decoration:none; margin-left:6px; padding:6px 12px; border-radius:999px; }
+.top nav a:hover { background:rgba(255,255,255,.12); }
+.top nav a.on { color:#fff; font-weight:600; background:rgba(255,255,255,.18); }
 .top .muted { color:#9fb2e6; font-size:12px; margin-left:6px; }
 main { max-width:1280px; margin:0 auto; padding:20px 24px 60px; }
 .muted { color:var(--muted); }
@@ -44,14 +45,33 @@ details.car h4 { margin:16px 0 8px; }
 .toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 16px; border-radius:10px; z-index:30; }
 /* dashboard */
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
-.card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px; box-shadow:0 1px 2px rgba(20,27,45,.04), 0 4px 14px rgba(20,27,45,.04); }
 .card h3 { margin:0 0 4px; font-size:15px; } .card .sub { color:var(--muted); font-size:12.5px; margin-bottom:12px; }
 .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
-.kpi { background:#f7f9fc; border-radius:10px; padding:10px 12px; }
+.kpi { background:#f4f7fd; border-radius:12px; padding:12px 14px; border:1px solid #e8eefb; }
 .kpi .v { font-size:22px; font-weight:650; } .kpi .l { font-size:12px; color:var(--muted); }
 .hb { display:grid; grid-template-columns:minmax(90px,160px) 1fr 52px; gap:8px; align-items:center; margin:5px 0; font-size:13px; }
 .hb .t { height:12px; background:var(--track); border-radius:4px; overflow:hidden; }
 .hb .f { height:100%; background:var(--bar); border-radius:0 4px 4px 0; }
 .hb .n { text-align:right; font-variant-numeric:tabular-nums; }
-h2.sec { font-size:17px; margin:28px 0 10px; }
+h2.sec { font-size:17px; margin:32px 0 12px; display:flex; align-items:center; gap:10px; }
+h2.sec::after { content:''; flex:1; height:1px; background:var(--line); }
 @media (max-width:600px) { main { padding:14px; } .top { padding:12px 14px; } }
+
+.tabs.views button { padding:9px 18px; font-weight:600; }
+.tabs.views { margin-bottom:8px; }
+.hero { background:linear-gradient(135deg,#f4f7fd,#fff); margin-bottom:6px; }
+details.q { margin-bottom:10px; padding:0; }
+details.q summary { display:flex; justify-content:space-between; align-items:center; gap:12px; cursor:pointer; padding:14px 18px; font-weight:600; list-style:none; }
+details.q summary::-webkit-details-marker { display:none; }
+details.q summary::after { content:'+'; color:var(--muted); font-weight:400; font-size:18px; margin-left:4px; }
+details.q[open] summary::after { content:'\2212'; }
+details.q > :not(summary) { margin-left:18px; margin-right:18px; }
+details.q ul { padding-left:20px; line-height:1.55; }
+details.q p { line-height:1.55; }
+.gapnote { background:var(--warnbg); color:var(--warn); border-radius:10px; padding:10px 12px; margin-bottom:16px !important; }
+tbody tr:nth-child(even) td { background:#fbfcfe; }
+tr.click:hover td { background:#f0f5ff !important; }
+code { background:#eef2fb; padding:1px 5px; border-radius:5px; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
+@media (max-width:600px) { details.q summary { flex-direction:column; align-items:flex-start; } .tabs button { flex:1 1 auto; } .hb { grid-template-columns:minmax(80px,120px) 1fr 44px; } }

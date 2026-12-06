@@ -6,6 +6,20 @@ function pill(v) {
   const cls = /(booked|passed|yes|confirmed)/.test(l) ? 'ok' : /(cancel|failed|no\b)/.test(l) ? 'bad' : /(resched|changed|updated)/.test(l) ? 'warn' : '';
   return '<span class="pill ' + cls + '">' + esc(t || '-') + '</span>';
 }
+// Times from the Sheet arrive as UTC ISO text (2026-12-06T14:15:03.000Z) or as "06/12/2026 19:15:03" (already IST).
+// Everything on screen is shown in Indian time, like "6 Dec 2026, 7:45 pm".
+function toDate(t) {
+  if (t == null || t === '') return null;
+  const m = String(t).match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})/);
+  if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +m[4] - 5, +m[5] - 30));
+  const d = new Date(t); return isNaN(d) ? null : d;
+}
+const _fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+function when(t) {
+  const d = toDate(t); if (!d) return t ? String(t) : '';
+  return _fmt.format(d).replace(',', '').replace(/(\d{4}) /, '$1, ').replace(/\b(am|pm)\b/i, (x) => x.toLowerCase());
+}
+const istDay = (t) => { const d = toDate(t); return d ? new Date(d.getTime() + 19800000).toISOString().slice(0, 10) : 'unknown'; };
 let _cache = null;
 async function loadData(fresh) {
   if (_cache && !fresh) return _cache;
@@ -32,7 +46,7 @@ function latText(l) { if (!l) return ''; return Object.entries(l).map(([k, v]) =
 function showCall(c) {
   document.querySelectorAll('.drawer').forEach((x) => x.remove());
   const d = document.createElement('div'); d.className = 'drawer';
-  d.innerHTML = '<div class="ph"><div><b>' + esc(c.call) + '</b><div class="muted">' + esc(c.ended_at) + ' | ' + mins(c.duration_s) + ' | resolved: ' + esc(c.resolved || '-') +
+  d.innerHTML = '<div class="ph"><div><b>' + esc(c.call) + '</b><div class="muted">' + esc(when(c.ended_at)) + ' | ' + mins(c.duration_s) + ' | resolved: ' + esc(c.resolved || '-') +
     ' | ended by ' + esc(c.ended_by || '-') + '</div></div><button>Close</button></div>' +
     c.turns.map((t) => {
       if (t.role === 'startup') return '<div class="turn startup"><span class="r">Start-up</span> connect ' + t.connect_s + 's, ready ' + t.session_ready_s + 's, first words ' + t.greeting_audio_s + 's</div>';
