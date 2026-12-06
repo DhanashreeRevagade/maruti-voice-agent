@@ -46,6 +46,19 @@ FACT_TERMS = {
     "warranty": r"warranty|वारंटी|वॉरंटी",
     "engine": r"engine|इंजन|इंजिन",
 }
+# Other words in a tool result that count as the source for a term. The model says "engine" when the
+# source says "2.0 litre strong hybrid"; that is the same fact, so it must not be blocked.
+GROUND_ALIASES = {
+    "engine": r"litre|\bcc\b|k-?series|z-?series|boosterjet|dual ?jet|\bbhp\b|\bkw\b|\bnm\b|hybrid|e-?cvt|turbo",
+    "petrol": r"hybrid|s-?cng|litre",
+    "hybrid": r"e-?cvt|smart hybrid|strong hybrid",
+    "electric": r"\bev\b|kwh|battery|e vitara",
+    "mileage": r"km per|kmpl|km/l|km/kg|range of|arai",
+    "automatic": r"\bags\b|\bamt\b|\bcvt\b|e-?cvt|paddle|auto gear",
+    "adas": r"emergency braking|lane keep|adaptive cruise|collision",
+    "ncap": r"star|ncap",
+    "airbag": r"airbag",
+}
 NEG_SAFETY = re.compile(
     r"unsafe|not safe|dangerous|danger|risky|\brisk\b|hazard|safe नहीं|सुरक्षित नहीं|असुरक्षित|खतरनाक|खतरा|जोखिम|"
     r"सुरक्षित नाही|धोकादायक|धोका|safe nahi|surakshit nahi", re.I)
@@ -127,7 +140,8 @@ class Grounding:
 
     def __init__(self, tool_text: str, other_text: str = "", user_text: str = "", last_user: str = ""):
         self.tool = tool_text.lower()
-        self.terms = {t for t, rx in FACT_TERMS.items() if re.search(rx, self.tool, re.I)}
+        self.terms = {t for t, rx in FACT_TERMS.items()
+                      if re.search(rx + ("|" + GROUND_ALIASES[t] if t in GROUND_ALIASES else ""), self.tool, re.I)}
         self.nums = _numbers(tool_text) | _numbers(other_text) | _numbers(user_text)
         self.money = _money_values(tool_text)
         self.user_money = _money_values(user_text)  # the caller's own budget ("under 6 lakh") may be repeated

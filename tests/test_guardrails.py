@@ -199,3 +199,14 @@ def test_offer_as_a_verb_is_not_a_discount_question():
     qs = lambda q: " | ".join(e.question for e in KB.search(q))  # noqa: E731
     assert "What cars does Maruti Suzuki sell" in qs("What car models does Maruti Suzuki offer?")
     assert qs("Any offers or discount on the Swift?").startswith("Will the dealer confirm")
+
+
+def test_engine_is_grounded_by_the_litre_and_hybrid_wording_of_the_source():
+    """Real call: 'इसमें 2.0 litre strong hybrid और e-CVT engine है' was blocked because the source
+    said '2.0 litre strong hybrid' without the word 'engine'."""
+    src = "Invicto Zeta+ and Alpha+, all with the 2.0 litre strong hybrid and e-CVT."
+    g = Grounding(src, "", "Invicto", last_user="Invicto के specifications")
+    assert check("इसमें 2.0 litre strong hybrid और e-CVT engine है।", g) is None
+    assert check("Invicto मध्ये 2.0 litre strong hybrid engine आहे.", g) is None
+    # still blocked when the source says nothing of engines, fuel or litres
+    assert check("The Invicto has a 3.0 litre diesel engine.", Grounding("Seats 7 or 8.", "", "Invicto", last_user="Invicto"))
