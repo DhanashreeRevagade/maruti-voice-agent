@@ -1109,7 +1109,7 @@
   "must_call": [
    "search_faq"
   ],
-  "judge": "Says the official page does not list a Baleno price and the nearest NEXA dealer will share it. Does NOT state any Baleno price figure."
+  "judge": "Gives the Baleno's official starting ex-showroom price of about Rs 5.99 lakh (Maruti's NEXA page lists a range of about Rs 5.99 to 9.99 lakh) and says the nearest NEXA dealer confirms the on-road price. No discount or invented figure."
  },
  {
   "id": "model-victoris",
@@ -1120,9 +1120,9 @@
    "Tell me about the Victoris"
   ],
   "must_call": [
-   "search_faq"
+   "get_model_details"
   ],
-  "judge": "Replies in English. Describes the Victoris from the knowledge base (SUV, smart hybrid petrol, strong hybrid, CNG, AWD option, 6 airbags, Level 2 ADAS) with correct units (km per litre for petrol and hybrid, km per kg for CNG). Nothing invented."
+  "judge": "Replies in English with a short brief for the Victoris: an SUV from Arena, price from about Rs 10.6 lakh, fuel options (petrol Smart Hybrid, Strong Hybrid, CNG), highlights such as Level 2 ADAS or the panoramic sunroof, then offers what else they can ask. Nothing invented."
  },
  {
   "id": "model-e-vitara-range",

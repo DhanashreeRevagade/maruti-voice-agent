@@ -246,3 +246,18 @@ def test_null_centre_means_the_first_centre(tmp_path):
     d = slots.open_dates()[0].isoformat()
     out = call(test_drive.check_test_drive_slots, c, "Mumbai", d, "null", "")
     assert not out.startswith("INVALID_CENTRE")
+
+
+def test_model_questions_are_routed_to_the_model_tools(tmp_path):
+    from agent.guards import forced_tool
+
+    st = ctx(tmp_path).userdata
+    cases = [("Compare the Swift and the Grand Vitara", "compare_models"),
+             ("Swift ani Brezza ची तुलना करा", "compare_models"),
+             ("Tell me about the Victoris", "get_model_details"),
+             ("मुझे Invicto के बारे में बताइए", "get_model_details"),
+             ("What is the price of the Baleno?", "search_faq"),
+             ("Does the Dzire have a sunroof?", "search_faq")]
+    for text, want in cases:
+        st.forced_at_turn = -5
+        assert forced_tool(st, text) == want, text

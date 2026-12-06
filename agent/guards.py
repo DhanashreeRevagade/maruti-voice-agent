@@ -49,7 +49,7 @@ PRODUCT_Q = re.compile(
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
     r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
     r"colou?rs?|\bboot\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
-    r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन",
+    r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन|तुलना|बनाम|बारे में|बद्दल|जानकारी|माहिती",
     re.I,
 )
 
@@ -72,6 +72,27 @@ def troubleshooting_topic(text: str) -> str | None:
     return next((k for k, rx in TOPICS.items() if rx.search(text)), None)
 
 
+COMPARE_Q = re.compile(r"compar|\bvs\.?\b|versus|difference between|बनाम|तुलना|फर्क|अंतर|तुलना", re.I)
+OVERVIEW_Q = re.compile(
+    r"tell me about|about the|details|specification|specs|features? of|information|info\b|brief|overview|"
+    r"बारे में|जानकारी|माहिती|फीचर|स्पेसिफिकेशन|बद्दल", re.I)
+
+
+def _model_tool(state, user_text: str) -> str | None:
+    """Two named models and a comparison -> compare_models. One named model and a request for its
+    details -> get_model_details (which returns the short spoken brief). Else None (search_faq)."""
+    kb = getattr(state, "kb", None)
+    if not kb or not hasattr(kb, "named_models"):
+        return None
+    models = kb.named_models(user_text)
+    if len(models) >= 2 and COMPARE_Q.search(user_text):
+        return "compare_models"
+    if len(models) == 1 and OVERVIEW_Q.search(user_text) and not re.search(
+            r"price|kimat|keemat|कीमत|किंमत|दाम|sunroof|mileage|warranty|वारंटी|माइलेज", user_text, re.I):
+        return "get_model_details"
+    return None
+
+
 def forced_tool(state: CallState, user_text: str) -> str | None:
     """Name of the tool the model must call this turn, or None. At most once per user turn."""
     if state.forced_at_turn == state.user_turns:
@@ -91,9 +112,8 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         if topic and topic not in state.ts_forced and not BOOK_INTENT.search(user_text):
             state.ts_forced.add(topic)
             pick = "get_troubleshooting_steps"
-        elif (PRODUCT_Q.search(user_text) and not BOOK_INTENT.search(user_text) and not state.pending
-              and not getattr(state, "pending_change", None)):
-            pick = "search_faq"
+        elif (not BOOK_INTENT.search(user_text) and not state.pending and not getattr(state, "pending_change", None)):
+            pick = _model_tool(state, user_text) or ("search_faq" if PRODUCT_Q.search(user_text) else None)
     if pick:
         state.forced_at_turn = state.user_turns
     return pick
