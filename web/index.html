@@ -88,7 +88,8 @@
   .flag:hover { opacity:1; color:var(--bad); } .flag.on { color:var(--bad); opacity:1; font-weight:650; }
   .sys { align-self:center; font-size:12px; color:var(--muted); background:#f5f6f9; border-radius:999px; padding:3px 11px; }
   .empty { color:var(--muted); font-size:13.5px; line-height:1.5; }
-  .typebox { display:none; gap:8px; margin-top:12px; }
+  .typebox { display:flex; gap:8px; margin-top:12px; }
+  .typebox input:disabled, .typebox button:disabled { opacity:.55; cursor:not-allowed; }
   .typebox input { flex:1; min-width:0; font:inherit; font-size:14.5px; padding:10px 14px; border:1px solid var(--line); border-radius:999px; outline:none; }
   .typebox input:focus { border-color:var(--blue); }
   .typebox button { background:var(--navy); color:#fff; border-radius:999px; padding:0 16px; font-weight:600; font-size:14px; }
@@ -157,6 +158,10 @@
     .col { display:contents; } #call { order:1; } #conv { order:2; } #ctx { order:3; }
     .top .in { padding:12px 16px; }
   }
+  @media (max-width:920px) {
+    .typebox { position:fixed; left:0; right:0; bottom:0; margin:0; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); z-index:20; }
+    body { padding-bottom:70px; }
+  }
   @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .caps { gap:6px; } .cap { padding:9px 10px; } .cap span { font-size:12px; } .card { padding:16px; } }
 .grp{margin-top:8px}.grp .gh{font-weight:600;font-size:12px;margin-bottom:2px}.grp ul{margin:0;padding-left:18px}.grp li{font-size:12.5px}
 </style>
@@ -193,7 +198,7 @@
     <section class="card" id="conv">
       <div class="convhead"><h2>Conversation</h2><button class="link" id="openT" style="display:none">View full transcript</button></div>
       <div class="msgs" id="latest"><div class="empty">Your conversation with Riya will appear here.</div></div>
-      <form class="typebox" id="typebox"><input id="typed" placeholder="Or type a message" autocomplete="off" maxlength="300"><button>Send</button></form>
+      <form class="typebox" id="typebox"><input id="typed" disabled placeholder="Start the call to type a message" autocomplete="off" maxlength="300"><button disabled>Send</button></form>
     </section>
   </div>
 
@@ -246,6 +251,10 @@ const STATES = {
   thinking: ['Thinking...', 'thinking', 'Riya is working on your request.'],
   speaking: ['Riya is speaking', 'speaking', 'You can interrupt by just talking.'],
 };
+function typeEnable(on) {
+  $('typed').disabled = !on; $('typebox').querySelector('button').disabled = !on;
+  $('typed').placeholder = on ? 'Or type a message' : 'Start the call to type a message';
+}
 function setState(key, override) {
   const [text, cls, hint] = override || STATES[key];
   $('status').textContent = text; $('hint').textContent = hint;
@@ -513,7 +522,12 @@ async function start() {
       // No separate "Thinking" step on screen: between the caller and Riya's reply the page keeps
       // the listening look; a tool label ("Checking available times...") still shows when one runs.
       if (s === 'initializing') setState('joining'); else if (s === 'thinking') return; else if (STATES[s]) setState(s);
-      if (s === 'listening' && muted) $('status').textContent = 'Microphone muted';
+      if (s === 'listening' && muted) {
+        const noMic = !room.localParticipant.getTrackPublication(LK.Track.Source.Microphone);
+        $('status').textContent = noMic ? 'Microphone not connected' : 'Microphone muted';
+        $('hint').textContent = noMic ? 'Riya cannot hear you yet. Allow the microphone (see the steps below), or type your message.'
+                                      : 'Tap Unmute to talk, or type your message.';
+      }
     });
     room.on(LK.RoomEvent.Reconnecting, () => setState(null, ['Reconnecting...', 'thinking', 'The connection dropped for a moment.']));
     room.on(LK.RoomEvent.Disconnected, () => endUI(false));
@@ -564,7 +578,7 @@ async function start() {
     setTimeout(() => { if (room && $('status').textContent === 'Riya is joining...')
       $('hint').textContent = 'Waking Riya up, this takes a few extra seconds after a quiet spell. Thank you for waiting.'; }, 5000);
     $('start').style.display = 'none'; $('stop').style.display = 'inline-block'; $('mute').style.display = 'inline-block';
-    $('typebox').style.display = 'flex'; $('consent').style.display = 'none'; $('caps').classList.add('live');
+    typeEnable(true); $('consent').style.display = 'none'; $('caps').classList.add('live');
     const mic = await micAsk;
     if (mic.st) { try { await useMic(mic.st); } catch (e) { micFailed(e); } }
     else micFailed(mic.err);
@@ -592,7 +606,7 @@ function endUI(failed) {
   $('start').disabled = false; $('start').style.display = 'inline-block';
   $('start').textContent = failed ? 'Try again' : lost ? 'Reconnect' : 'Start call';
   $('stop').style.display = 'none'; $('mute').style.display = 'none'; $('timer').style.display = 'none';
-  $('typebox').style.display = 'none'; $('caps').classList.remove('live');
+  typeEnable(false); $('caps').classList.remove('live');
   document.querySelectorAll('#cards button').forEach((b) => b.disabled = true);
 }
 

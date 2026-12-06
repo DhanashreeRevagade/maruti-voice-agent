@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time as _time
 from datetime import datetime
 
@@ -62,6 +63,42 @@ async def free_times(state: CallState, kind: str, d: str, location: str) -> list
     raise last_err or RuntimeError("slot lookup failed")
 
 
+def centre_said(state: CallState, ctr: str) -> bool:
+    """True when the caller themselves named this centre (or spoke Devanagari, where the name is
+    transliterated). With nothing recorded (direct tool calls in tests) it does not block."""
+    if not state.said:
+        return True
+    heard = " ".join(state.said).lower()
+    return ctr.lower() in heard or bool(re.search(r"[\u0900-\u097F]", heard))
+
+
+def centre_named_by_caller(state: CallState, city: str) -> str | None:
+    """The centre of this city the caller named most recently, if exactly one in that message."""
+    for text in reversed(state.said):
+        low = text.lower()
+        hits = [c for c in slots.CENTRES[city] if c.lower() in low]
+        if hits:
+            return hits[0] if len(hits) == 1 else None
+    return None
+
+
+async def centre_gate(state: CallState, city: str, centre: str, noun: str = "centre") -> tuple[str | None, str | None]:
+    """(centre, None) when the caller chose a valid centre; else (None, result text).
+    Riya never picks a centre for the caller: she offers the list and the caller chooses."""
+    options = slots.CENTRES[city]
+    ctr = slots.norm_centre(city, slots.clean(centre))
+    if ctr and centre_said(state, ctr):
+        return ctr, None
+    named = centre_named_by_caller(state, city)  # the model left it blank, but the caller said it
+    if named:
+        return named, None
+    await R.emit(state, {"card": "centres", "status": R.SUCCESS, "source": R.SRC_CENTRES,
+                         "title": f"Centres in {city}", "items": list(options)})
+    return None, R.text("NEED_CENTRE", R.VALIDATION_FAILURE,
+                        f"The caller has not chosen a {noun} yet. {city} has: {', '.join(options)}. Offer these and let "
+                        "the caller pick; never choose one for them and never say 'I think you mean'.")
+
+
 @function_tool
 async def find_centres(context: RunContext[CallState], city: str) -> str:
     """List the demo centres available in a city (test drive showrooms and service workshops).
@@ -83,9 +120,9 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
     c = slots.norm_city(city)
     if not c:
         return R.text("INVALID_CITY", R.VALIDATION_FAILURE, f"Available cities: {', '.join(slots.CITIES)}.")
-    ctr = slots.norm_centre(c, slots.clean(centre))
-    if not ctr:
-        return R.text("INVALID_CENTRE", R.VALIDATION_FAILURE, f"Centres in {c}: {', '.join(slots.CENTRES[c])}.")
+    ctr, need = await centre_gate(state, c, centre, "workshop" if kind == "service" else "centre")
+    if need:
+        return need
     d = slots.norm_date(date_iso)
     if not d:
         days = ", ".join(f"{x.isoformat()} ({x.strftime('%a')})" for x in slots.open_dates())
@@ -109,6 +146,7 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
         return R.text("FULL", R.NO_RESULTS, f"No free slots at {ctr}, {c} on {d.isoformat()}. Offer another date or the other centre.")
     w = slots.norm_time(wanted) if wanted else None
     if w and w in free:
+        state.prepare_next = {"test_drive": "prepare_test_drive", "service": "prepare_service_booking"}.get(kind, "")
         return R.text("SLOTS", R.SUCCESS, f"The requested time {slots.pretty_time(w)} is FREE at {ctr}, {c} on "
                       f"{slots.pretty_date(d.isoformat())}. If you have every other detail, call the prepare tool "
                       "NOW with this time; do not offer other times or ask 'Shall I book it?' yourself.")
@@ -127,6 +165,10 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
 
 async def prepare(state: CallState, record: dict) -> str:
     """Validate a booking and park it as pending. Returns the read-back script or an error."""
+    if state.phone_invalid_pending:
+        return R.text("INVALID", R.VALIDATION_FAILURE,
+                      "The number the caller last said is not a valid 10-digit mobile number (it must start with 6-9). "
+                      "Tell them so plainly and ask them to say the number again. Never reuse an earlier number.")
     key = booking_key(record)
     if key in state.confirmed:  # same request again: do not create a second booking
         return R.text("ALREADY_BOOKED", R.SUCCESS,
@@ -210,7 +252,7 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
         return R.text("BOOKED", R.SUCCESS, f"Already confirmed as {s.confirmed[key]}. Do not book again.")
     rec = dict(s.pending)
     title, fields = rec.pop("title", "Booking"), rec.pop("fields", [])
-    rec.pop("readback", None)
+    what = rec.pop("readback", "") or title
     rec["call_id"] = s.call_id
     rec["booked_at"] = datetime.now(slots.IST).isoformat(timespec="seconds")
     await R.working(s, "Booking")
@@ -272,7 +314,8 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
                      "sms": {"to": f"xxxxxx{phone[-4:]}" if phone else "", "text": sms}})
     return R.text(
         "BOOKED", R.SUCCESS,
-        f"Booking ID {rec['booking_id']}. Tell the customer in one short sentence that it is confirmed "
+        f"Booking ID {rec['booking_id']}. What was booked: {what} State only THIS booking, nothing else. "
+        "Tell the customer in one short sentence that it is confirmed "
         "and the details are sent to their mobile by SMS, and thank them (Thank you / धन्यवाद). Do NOT read out the booking ID unless they "
         "ask for it. (Demo: the SMS is simulated and shown on screen; say 'demo booking' once per call.) "
         f"SMS text (simulated, logged): {sms}",

@@ -15,8 +15,10 @@ NAME = "troubleshooting"
 INSTRUCTIONS = """
 Troubleshooting: call get_troubleshooting_steps with the issue and the customer's own words.
 Give at most 2 steps at a time, then check if it helped. If steps don't fix it, offer a
-service booking. If the tool says URGENT_BREAKDOWN, roadside help comes first, not a booking. If the tool says SAFETY, do not give any advice: tell the customer to stop
-driving if it is safe to do so, and call transfer_to_human with priority high.
+service booking. If the tool says EMERGENCY, follow it exactly: safe steps and roadside help first, then ask for the mobile
+number; call transfer_to_human only once you have a number, and never ask "anything else". If the tool says
+WARNING, answer the issue first (get it inspected, avoid driving it) and then offer an urgent inspection
+booking or a specialist callback; never jump straight to a human.
 """
 
 # English, Hindi (Devanagari) and romanised Hindi words that signal a safety issue.
@@ -78,11 +80,38 @@ PROBLEM_WORDS = re.compile(
     r"kharab|nahi|नहीं|खराब|accident|crash|deploy|stuck|jam|leak|smoke|fire|smell|while driving|chalate", re.I)
 
 
-def is_safety_issue(text: str) -> bool:
-    t = text.lower()
+# "Dzire crash test rating" is a product question; "accident insurance" and bodywork are not emergencies.
+CRASH_RATING = re.compile(r"crash[- ]?test(s|ed|ing)?|crash (safety )?rating|ncap|safety rating|क्रैश टेस्ट|क्रॅश टेस्ट|रेटिंग", re.I)
+PAST_OR_ADMIN = re.compile(
+    r"insurance|claim|bumper|\bdents?\b|scratch|body ?work|paint|compensation|last (week|month|year)|yesterday|"
+    r"(years?|months?|weeks?|days?) ago|पिछले|बीमा|इंश्योरेंस|डेंट|खरोंच|कल हुआ|गेल्या|विमा", re.I)
+EMERGENCY_RX = re.compile(
+    r"(brakes?|ब्रेक).{0,40}(not (working|stopping|responding)|fail|gone|stopped working|नहीं (लग|काम)|रुक नहीं|नाही)|"
+    r"no brakes?|pedal (goes|went|is) (down )?to the floor|steering.{0,25}(lock|stuck|jam|not (work|turn))|"
+    r"smoke|धुआ|dhua|\bfire\b|\bflames?\b|आग|\baag\b|burning smell|जलने की|fuel leak|petrol leak|"
+    r"(just|abhi|now) (had|met with|got (in|into)) (an? )?accident|accident (just|abhi) (hua|happened)|अभी.{0,10}एक्सीडेंट|"
+    r"airbags? (deployed|opened|went off)", re.I)
+
+
+def safety_level(text: str) -> str:
+    """emergency (unsafe right now) | warning (a possible safety fault) | question (a product,
+    insurance or past-event question) | none. Decided in code on the caller's own words."""
+    t = CRASH_RATING.sub(" ", text.lower())
+    if is_urgent_breakdown(t):
+        return "emergency"
     if not any(re.search(p, t) for p in SAFETY_PATTERNS):
-        return False
-    return not (FEATURE_QUESTION.search(t) and not PROBLEM_WORDS.search(t))
+        return "none"
+    if EMERGENCY_RX.search(t):
+        return "emergency"
+    if re.search(r"accident|एक्सीडेंट|crash", t) and PAST_OR_ADMIN.search(t):
+        return "question"
+    if FEATURE_QUESTION.search(t) and not PROBLEM_WORDS.search(t):
+        return "question"
+    return "warning"
+
+
+def is_safety_issue(text: str) -> bool:
+    return safety_level(text) in ("emergency", "warning")
 
 
 def is_urgent_breakdown(text: str) -> bool:
@@ -101,28 +130,37 @@ async def get_troubleshooting_steps(
         customer_words: the customer's own description of the problem, as said
     """
     st = context.userdata
-    if is_safety_issue(customer_words) or is_safety_issue(issue):
+    rank = {"none": 0, "question": 0, "warning": 1, "emergency": 2}
+    level = max(safety_level(customer_words), safety_level(issue), key=lambda x: rank[x])
+    if level == "emergency":
+        st.emergency = True
         await R.emit(st, {"card": "safety", "status": R.SUCCESS, "source": R.SRC_GUIDE,
-                          "title": "This may be a safety issue",
-                          "items": ["Stop driving as soon as it is safe.", "Do not try to fix it yourself.",
-                                    "A specialist will call you back. Roadside help: 1800-102-1800."]})
+                          "title": "Stop driving and stay safe",
+                          "items": ["Pull over where it is safe and switch on the hazard lights.",
+                                    "If there is smoke or fire, get everyone out and well away from the car.",
+                                    "Do not try to fix it yourself.",
+                                    "Maruti roadside assistance: 1800-102-1800."]})
         return R.text(
-            "SAFETY", R.SUCCESS,
-            "This may be a safety issue. Give NO repair advice. Tell the customer to stop "
-            "driving if it is safe, and call transfer_to_human with priority high.",
+            "EMERGENCY", R.SUCCESS,
+            "This is urgent. Give NO repair advice. In two short sentences: do not keep driving, pull over where it "
+            "is safe and switch on the hazard lights; if there is smoke or fire, get out and away from the car; call "
+            "Maruti roadside assistance on 1800-102-1800. Then ask for the caller's mobile number so a specialist can "
+            "call them. Do NOT say a call is arranged until transfer_to_human has succeeded. Do NOT ask 'anything else'.",
         )
-    if is_urgent_breakdown(customer_words):
+    if level == "warning":
         await R.emit(st, {"card": "safety", "status": R.SUCCESS, "source": R.SRC_GUIDE,
-                          "title": "Car stuck on the road",
-                          "items": ["Move to a safe spot and switch on hazard lights.",
-                                    "Call Maruti roadside assistance: 1800-102-1800.",
-                                    "A specialist will follow up with you."]})
+                          "title": "Get this checked before driving further",
+                          "items": ["Avoid driving it, especially on highways, until it is inspected.",
+                                    "Do not try to fix it yourself.",
+                                    "Urgent inspection booking or a specialist call is available.",
+                                    "If the car is not safe to drive: roadside assistance 1800-102-1800."]})
         return R.text(
-            "URGENT_BREAKDOWN", R.SUCCESS,
-            "The car is stuck now, so skip routine steps. Tell the customer to move "
-            "to a safe spot with hazard lights on, and to call Maruti roadside assistance on "
-            "1800-102-1800 for towing or on-site help. Then call transfer_to_human with priority "
-            "high so a specialist follows up. Do not offer a service booking until they are safe.",
+            "WARNING", R.SUCCESS,
+            "First answer what they described: this can be a safety fault such as the brake feel or a warning light, "
+            "and it should be inspected before it is driven further; avoid driving it, especially on highways, until "
+            "then. Do not diagnose and give no repair steps. Then offer, in one sentence, either an urgent "
+            "repair / inspection booking at a workshop (use the service booking tools) or a specialist callback "
+            "(ask for their mobile number first). Mention roadside assistance 1800-102-1800 if the car is not safe to drive.",
         )
     key = issue.strip().lower()
     steps = ISSUES.get(key)

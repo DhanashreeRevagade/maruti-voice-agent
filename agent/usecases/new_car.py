@@ -11,7 +11,7 @@ from livekit.agents import RunContext, function_tool
 from . import results as R
 from . import slots
 from .base import CallState
-from .booking_flow import check_availability, confirm_booking, discard_pending_booking, find_centres, prepare
+from .booking_flow import centre_gate, check_availability, confirm_booking, discard_pending_booking, find_centres, prepare
 
 NAME = "new_car"
 INSTRUCTIONS = """
@@ -70,7 +70,7 @@ async def prepare_new_car_booking(
         contact_mode: "showroom visit" or "callback"
         date: YYYY-MM-DD, required for a showroom visit
         time: HH:MM 24h, required for a showroom visit
-        centre: showroom name; empty = the city's first centre
+        centre: showroom the CALLER chose (required for a visit; leave empty for a callback)
         fuel: optional, e.g. petrol, CNG, hybrid
         transmission: optional, manual or automatic
         budget: optional, as the caller said it
@@ -83,8 +83,13 @@ async def prepare_new_car_booking(
     m = slots.norm_model(car_model) or errs.append(f"model must be one of {slots.TEST_DRIVE_MODELS}")
     c = slots.norm_city(city) or errs.append(f"city must be one of {slots.CITIES}")
     ctr = None
-    if c:
-        ctr = slots.norm_centre(c, centre) or errs.append(f"centre must be one of {slots.CENTRES[c]}")
+    is_visit = "visit" in contact_mode.lower() or "showroom" in contact_mode.lower()
+    if c and not is_visit and not centre.strip():
+        ctr = slots.CENTRES[c][0]  # a callback needs no showroom: the city's sales team calls back
+    elif c:
+        ctr, need = await centre_gate(context.userdata, c, centre, "showroom")
+        if need:
+            return need
     p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
     if not customer_name.strip():
         errs.append("customer name is missing")

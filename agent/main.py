@@ -94,8 +94,19 @@ A customer may book more than one test drive (different cars or times) in the sa
 
 Tools: when a tool applies, call it in the same turn. Never say "let me check" or "I'll look
 into it" without calling the tool, and don't ask diagnostic questions before the tool has
-given you steps. For a safety problem, tell the customer to stop driving if safe and
-call transfer_to_human right away.
+given you steps. For a safety problem, first follow get_troubleshooting_steps (safe guidance, then
+offer an inspection booking or a callback). Never promise a call before transfer_to_human says
+LOGGED, and ask for the mobile number first.
+Centre: never choose a centre, workshop or showroom for the caller and never say "I think you mean". If they
+already named one, use it and go straight on (check availability, then prepare); only if they have not named
+one, offer the choices and let them pick. Phone numbers: if a number is not a valid 10-digit mobile number
+say so plainly and ask again; never reuse an older number silently. A booking is for the caller's own
+name and number only; if they ask to book for someone else, politely say the person needs to call
+themselves.
+Only say what the caller asked for. Never recite a car's details, price or features they did not ask
+about. If a message has several questions, answer every part, or say which part you have no verified
+information on. Speak names as words: write "64 colour" and "10 digit" without hyphens, never spell
+a word letter by letter. For the privacy question say the truth from search_faq (details are saved).
 
 Honesty about the demo: facts about Maruti come from its official website through search_faq.
 Centres, slots, booking IDs and callbacks are simulated. If asked, say so plainly.
@@ -245,6 +256,11 @@ class MarutiAgent(Agent):
                 model_settings.tool_choice = {"type": "function", "function": {"name": name}}
         return self._checked(Agent.default.llm_node(self, chat_ctx, tools, model_settings), chat_ctx, st)
 
+    def tts_node(self, text, model_settings):
+        from .speech import pronounced
+
+        return Agent.default.tts_node(self, pronounced(text), model_settings)
+
     async def _checked(self, stream, chat_ctx, st):
         """Claim guard (agent/claims.py): every sentence is checked against this call's tool
         results before it is spoken. Unsupported sentences are replaced, once, by "I don't have
@@ -269,6 +285,8 @@ class MarutiAgent(Agent):
 
         def vet(sentence: str) -> str:
             nonlocal replaced
+            if st.reply_lang == "en":  # English replies carry no Hindi courtesy word
+                sentence = re.sub(r"^(\s*)जी[,।]?\s*", r"\1", sentence)
             why = check(sentence, g)
             if not why:
                 return sentence
@@ -600,7 +618,15 @@ async def entrypoint(ctx: JobContext) -> None:
     from livekit.agents.voice.room_io.types import _default_text_input_cb
     from livekit.plugins import noise_cancellation
 
+    greeting_done = asyncio.Event()
+
     async def on_text_input(sess, ev) -> None:
+        # a message typed while the (uninterruptible) greeting plays is held until it ends, not lost
+        if not greeting_done.is_set():
+            try:
+                await asyncio.wait_for(greeting_done.wait(), 20)
+            except asyncio.TimeoutError:
+                pass
         state.user_turns += 1
         await _default_text_input_cb(sess, ev)
 
@@ -629,10 +655,13 @@ async def entrypoint(ctx: JobContext) -> None:
     asyncio.create_task(call_timer())
     asyncio.create_task(end_safety_net())
     # One short greeting that cannot be interrupted (so echo cannot cut it off and restart it).
-    await session.say(
-        GREETING,
-        allow_interruptions=False,
-    )
+    try:
+        await session.say(
+            GREETING,
+            allow_interruptions=False,
+        )
+    finally:
+        greeting_done.set()
 
 
 if __name__ == "__main__":

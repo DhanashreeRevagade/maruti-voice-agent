@@ -35,6 +35,12 @@ class CallState:
     forced_at_turn: int = -1  # guards: at most one forced tool call per user turn
     ts_forced: set = field(default_factory=set)
     last_user_text: str = ""
+    said: list = field(default_factory=list)  # everything the caller said, in order (centre and phone checks)
+    noted_turn: int = -1
+    prepare_next: str = ""  # the caller's chosen time is free: the next model step must be the prepare tool
+    phone_invalid_pending: bool = False  # the caller's latest number was not a valid mobile number
+    handoff_wait: bool = False  # a callback was asked for but no number yet: wait for it
+    emergency: bool = False  # an emergency was reported: no "anything else?" afterwards
     last_model: str = ""  # the model the caller is talking about, for "its variants" follow-ups
     brief: str = ""  # short spoken summary of the last model facts retrieved
     cards_turn: int = -1  # user turn in which a result card was last shown on the page

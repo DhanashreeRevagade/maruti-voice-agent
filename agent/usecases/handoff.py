@@ -11,7 +11,9 @@ INSTRUCTIONS = """
 Human handoff: call transfer_to_human for safety issues, complaints, cancellations or
 reschedules, anything outside your tools, or when the customer asks for a person. For cancellations,
 complaints and requests for a person, ask for their name and mobile number first. For safety
-issues and a stuck car, call it immediately; you may ask for a number afterwards.
+issues and a stuck car, give the safe guidance first (get_troubleshooting_steps), ask for the mobile number,
+and call this only with a number. The tool refuses to log a callback without a number unless the caller
+declined to give one; never promise a call before it says LOGGED.
 """
 
 
@@ -22,6 +24,7 @@ async def transfer_to_human(
     priority: str = "normal",
     customer_name: str = "",
     mobile_number: str = "",
+    caller_declined_number: bool = False,
 ) -> str:
     """Request a call back from a human support agent.
 
@@ -29,7 +32,8 @@ async def transfer_to_human(
         reason: short summary of why
         priority: high for safety issues, otherwise normal
         customer_name: if known
-        mobile_number: if known, 10 digits
+        mobile_number: the caller's 10-digit number, as they said it; never guess or reuse another one
+        caller_declined_number: true only if the caller clearly refused to give a number
     """
     from .troubleshooting import is_safety_issue, is_urgent_breakdown
 
@@ -40,7 +44,17 @@ async def transfer_to_human(
         priority = "high"
     if s.handoff_done:
         return R.text("ALREADY_REQUESTED", R.SUCCESS, "A human callback is already logged for this call.")
-    phone = norm_phone(mobile_number) or ""
+    from .slots import clean
+
+    phone = norm_phone(clean(mobile_number)) or ""
+    if not phone and s.customer_phone and not s.phone_invalid_pending:
+        phone = s.customer_phone  # given earlier in this call
+    declined = str(caller_declined_number).strip().lower() in ("true", "yes", "1")
+    if not phone and not declined:
+        s.handoff_wait = True
+        return R.text("NEED_PHONE", R.VALIDATION_FAILURE,
+                      "No callback is logged yet. Ask for the caller's 10-digit mobile number so a specialist can call "
+                      "them (if the number they said was not valid, say so and ask again). Do not say a call is arranged.")
     try:
         await s.store.save_handoff(
             {
@@ -58,6 +72,8 @@ async def transfer_to_human(
         return R.text("SAVE_FAILED", R.SERVICE_UNAVAILABLE,
                       "The callback could not be logged. Ask them to call 1800-102-1800 directly.")
     s.handoff_done = True
+    s.handoff_wait = False
+    s.emergency = s.emergency or urgent
     if s.notify:
         await s.notify({"type": "handoff", "priority": "high" if priority.lower() == "high" else "normal"})
     when = "within 15 minutes" if priority.lower() == "high" else "within 2 working hours"
@@ -66,7 +82,7 @@ async def transfer_to_human(
         " This may be urgent: tell the customer to stop driving if it is safe, switch on hazard lights, "
         "and call Maruti roadside assistance on 1800-102-1800 right away."
         if urgent else ""
-    )
+    ) + (" Do NOT ask 'is there anything else'; tell them to stay safe and that help is on the way." if urgent else "")
     return R.text("LOGGED", R.SUCCESS, f"Tell the customer a support specialist will call back {when}.{roadside}{extra}")
 
 

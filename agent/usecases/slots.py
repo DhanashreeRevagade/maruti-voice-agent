@@ -90,10 +90,10 @@ def norm_city(city: str) -> str | None:
 
 
 def norm_centre(city: str, centre: str) -> str | None:
-    """Centre inside a (normalised) city. Blank means the city's first centre."""
+    """Centre inside a (normalised) city. Blank is None: Riya never picks a centre for the caller."""
     options = CENTRES[city]
     if not centre.strip():
-        return options[0]
+        return None
     c = centre.strip().lower()
     return next((x for x in options if x.lower() in c or c in x.lower()), None)
 
@@ -139,6 +139,18 @@ def norm_phone(phone: str) -> str | None:
     if len(digits) == 11 and digits.startswith("0"):
         digits = digits[1:]
     return digits if re.fullmatch(r"[6-9]\d{9}", digits) else None
+
+
+_DEV = {ord(c): str(i) for i, c in enumerate("०१२३४५६७८९")}
+
+
+def phone_runs(text: str) -> list[str]:
+    """Digit runs of 8+ digits in what the caller said (spoken in groups, Devanagari digits ok).
+    Dates (2026-12-07) and the helpline are not phone numbers."""
+    t = text.translate(_DEV)
+    t = re.sub(r"\b\d{4}-\d{2}-\d{2}\b|1800[\s-]?\d{3}[\s-]?\d{4}", " ", t)
+    t = re.sub(r"(?<=\d)[\s\-.,](?=\d)", "", t)
+    return [r for r in re.findall(r"\d{8,}", t)]
 
 
 def pretty_time(t: str) -> str:

@@ -11,7 +11,8 @@ from __future__ import annotations
 import re
 
 from .usecases.base import CallState
-from .usecases.troubleshooting import is_safety_issue, is_urgent_breakdown
+from .usecases.slots import norm_phone, phone_runs
+from .usecases.troubleshooting import safety_level
 
 AFFIRM = re.compile(
     r"^\W*(yes|yeah|yep|yup|sure|ok|okay|correct|right|confirm|confirmed|go ahead|book it|that'?s (right|correct)|"
@@ -45,7 +46,7 @@ HUMAN_REQUEST = re.compile(
 
 # Product fact questions: the knowledge base must be searched before any answer
 PRODUCT_Q = re.compile(
-    r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
+    r"personal (data|details|information)|privacy|data (stored|saved|safe)|delete my (data|details)|true value|used car|alto 800|super carry|diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
     r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
     r"colou?rs?|\bcars\b|गाड्या|गाड़ियाँ|\bboot\b|\bnexa\b|\barena\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
@@ -74,7 +75,7 @@ def troubleshooting_topic(text: str) -> str | None:
 
 COMPARE_Q = re.compile(r"compar|फरक|\bvs\.?\b|versus|difference between|बनाम|तुलना|फर्क|अंतर|तुलना", re.I)
 OVERVIEW_Q = re.compile(
-    r"tell me about|about the|details|specification|specs|features? of|information|info\b|brief|overview|"
+    r"tell me about|know about|talk about|details|specification|specs|features? of|information|info\b|brief|overview|"
     r"बारे में|जानकारी|माहिती|फीचर|स्पेसिफिकेशन|बद्दल", re.I)
 
 
@@ -97,7 +98,7 @@ def _model_tool(state, user_text: str) -> str | None:
     if not models and ADVICE_Q.search(user_text) and not re.search(r"nexa|arena|नेक्सा|एरीना", user_text, re.I):
         # with a need (budget, seats, roads, fuel) the knowledge base answers first; with none, Riya asks
         return "search_faq" if NEEDS_Q.search(user_text) or PRODUCT_Q.search(user_text) else "none"
-    if not models and getattr(state, "last_model", "") and (VARIANT_Q.search(user_text) or OVERVIEW_Q.search(user_text)
+    if not models and getattr(state, "last_model", "") and len(user_text.split()) <= 12 and (VARIANT_Q.search(user_text) or OVERVIEW_Q.search(user_text)
                                                              or re.search(r"engine|interior|safety|colou?r|इंजन|रंग", user_text, re.I)):
         models = [state.last_model]  # "tell me its variants" right after talking about a model
     if len(models) == 1 and VARIANT_Q.search(user_text):
@@ -112,14 +113,54 @@ def _model_tool(state, user_text: str) -> str | None:
     return None
 
 
+def note_user_text(state: CallState, user_text: str) -> None:
+    """Remember what the caller said (once per turn): which centre they named, and whether the
+    number they just gave was a real mobile number."""
+    if state.noted_turn == state.user_turns and state.said and state.said[-1] == user_text:
+        return
+    state.noted_turn = state.user_turns
+    state.said.append(user_text)
+    del state.said[:-40]
+    runs = phone_runs(user_text)
+    if runs:
+        state.phone_invalid_pending = not any(norm_phone(r) for r in runs)
+
+
+SERVICE_WORDS = re.compile(r"\bservic(e|ing)\b|सर्विस|pick ?up|\bdrop\b", re.I)
+TEST_DRIVE_WORDS = re.compile(r"test.?drive|टेस्ट ड्राइव|टेस्ट ड्राईव", re.I)
+
+
+def drop_stale_pending(state: CallState, user_text: str) -> None:
+    """A booking waiting for a yes belongs to what the caller was just asked about. If they now
+    move to another kind of booking, the old one is dropped so a later "yes" can never confirm it."""
+    p = state.pending
+    if not p or is_affirmation(user_text):
+        return
+    kind = p.get("kind")
+    if (kind != "service" and SERVICE_WORDS.search(user_text) and not TEST_DRIVE_WORDS.search(user_text)) or (
+            kind != "test_drive" and TEST_DRIVE_WORDS.search(user_text) and not SERVICE_WORDS.search(user_text)):
+        state.pending = None
+
+
 def forced_tool(state: CallState, user_text: str) -> str | None:
     """Name of the tool the model must call this turn, or None. At most once per user turn."""
+    note_user_text(state, user_text)
+    drop_stale_pending(state, user_text)
     if state.forced_at_turn == state.user_turns:
         return None
     state.last_user_text = user_text
     pick = None
-    if (is_safety_issue(user_text) or is_urgent_breakdown(user_text) or HUMAN_REQUEST.search(user_text)) \
-            and not state.handoff_done:
+    level = safety_level(user_text)
+    nxt, state.prepare_next = state.prepare_next, ""
+    if nxt and not state.pending and any(norm_phone(r) for t in state.said for r in phone_runs(t)):
+        pick = nxt  # time is free and the caller already gave a number: no second "is this correct?" round
+    elif state.handoff_wait and not state.handoff_done and any(norm_phone(r) for r in phone_runs(user_text)):
+        pick = "transfer_to_human"  # the caller gave the number a callback was waiting for
+    elif level in ("emergency", "warning") and "safety" not in state.ts_forced:
+        state.ts_forced.add("safety")
+        state.emergency = level == "emergency" or state.emergency
+        pick = "get_troubleshooting_steps"  # safe guidance first, then the offer of a person
+    elif HUMAN_REQUEST.search(user_text) and not state.handoff_done:
         pick = "transfer_to_human"
     elif state.pending and state.user_turns > state.pending_at_turn and is_affirmation(user_text):
         pick = "confirm_booking"

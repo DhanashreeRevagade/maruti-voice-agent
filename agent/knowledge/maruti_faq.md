@@ -72,9 +72,9 @@ Source: no official figure published (checked 5 Dec 2026)
 Meta: category=service; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Is there pick-up and drop for service?
-It depends on the dealer and city; Maruti does not publish one policy. Ask the workshop when it confirms your booking.
-Source: no official policy published (checked 5 Dec 2026)
-Meta: category=service; models=all; type=demo; verified=2026-12-05; status=approved
+Yes. Maruti Suzuki's service booking page says it offers doorstep pickup and delivery for car servicing. The page gives no conditions, so availability for your address and any charge are confirmed by the workshop. Riya can note a pickup and drop request, with your pickup address, in the service booking.
+Source: https://www.marutisuzuki.com/arena/service/book-service-appointment (fetched 6 Dec 2026)
+Meta: category=service; models=all; type=official; verified=2026-12-06; status=approved
 
 ## Does Maruti offer roadside assistance?
 Maruti's website has a Roadside Assistance service. For help, call Maruti customer care toll-free on 1800-102-1800 and ask for roadside assistance.
@@ -312,7 +312,7 @@ Source: https://www.nexaexperience.com/e-vitara (fetched 5 Dec 2026)
 Meta: category=price; models=e VITARA; type=official; verified=2026-12-05; status=approved
 
 ## Does Maruti sell commercial vehicles?
-Yes, through Maruti Suzuki Commercial. Its website currently shows the Super Carry mini truck and the Tour H1 from the Tour range. Prices are not listed there, so the commercial dealer will share them.
+Yes, through Maruti Suzuki Commercial. Its website currently shows the Super Carry mini truck, the Eeco Cargo and the Tour range for taxis. Riya covers passenger cars only, so for commercial vehicles please use marutisuzukicommercial.com or a commercial dealer. Prices are not listed there, so the commercial dealer will share them.
 Source: https://www.marutisuzukicommercial.com (fetched 5 Dec 2026)
 Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved
 
@@ -505,3 +505,19 @@ Meta: category=model; models=all; type=official; verified=2026-12-06; status=app
 General car knowledge: for mostly short city driving, an electric car charged at home has the lowest running cost per km, and strong hybrids save the most fuel in stop-go traffic. CNG has low running cost where CNG pumps are close, with some boot space given to the tank. Petrol cars cost less to buy and refuel anywhere, which suits low running or long highway trips. High daily running makes running cost matter more; low running makes the purchase price matter more. Maruti offers: electric - e VITARA; strong hybrid - Grand Vitara, Victoris, Invicto; CNG - most models from the S-Presso to the Grand Vitara; petrol on every model except the e VITARA.
 Source: General automotive knowledge (not Maruti specific); Maruti model list from the official fuel types entry
 Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## Is my personal data stored? What happens to my details?
+Yes. This is a demonstration service, and it does save data. The call transcript (what was said and Riya's answers) and any booking details you give, such as name, mobile number, car, city and time, are saved in the demo's booking sheet so the booking works and the team can review call quality. Phone numbers and names are masked on the public data pages. To have your details deleted, ask for a human callback and say it is a deletion request; the demo team then removes the booking and transcript rows.
+Source: this demo's own data rule (docs/README, where the data lives)
+Meta: category=privacy; models=all; type=demo; verified=2026-12-06; status=approved
+
+## What is Maruti Suzuki True Value? Can I sell or buy a used car through Maruti?
+Yes. True Value is Maruti Suzuki's own pre-owned car business. Its site says cars get a digital evaluation with 376 quality checks and, if they pass, the True Value Certified badge. Listed benefits include verified car history, three free services, refurbishment with Maruti Suzuki genuine parts, and up to 1 year warranty. The price of your old car or of a used car is decided by the True Value outlet after inspection, so the dealer confirms it. Riya can arrange a sales callback or showroom visit.
+Source: https://www.marutisuzukitruevalue.com/true-value-certified (fetched 6 Dec 2026)
+Meta: category=used-cars; models=all; type=official; verified=2026-12-06; status=approved
+
+## Is the Alto 800 still sold?
+No. The Alto 800 is not on Maruti Suzuki's current passenger car line-up. The Alto sold today is the Alto K10. Used Alto 800 cars are sold through True Value.
+Source: https://www.marutisuzuki.com/arena (current Arena line-up, checked 5 Dec 2026); https://www.marutisuzukitruevalue.com/enrichment/used-alto-800-content
+Meta: category=models; models=all; type=official; verified=2026-12-06; status=approved
+
