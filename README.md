@@ -18,15 +18,16 @@ book is real.
 |---|---|
 | **Buy a new car** | Model, city, name and mobile, then a showroom visit slot or a sales callback. |
 | **Test drive** | Any of the 17 current models, in 16 cities. She checks real free slots, reads the details back once and books only after you say yes. |
-| **Service booking** | Free service, paid service or repair. A described fault means repair / inspection. The registration number is optional and validated. |
+| **Service booking** | Free service, paid service or repair. A described fault means repair / inspection. The registration number is optional and validated. Pickup and drop can be added (address captured, the workshop confirms). |
 | **Change or cancel a booking** | Found by your own mobile number and name (no reference needed). Move it to another day, time or centre, change the car or problem, or cancel it, after one read-back and your yes. The old row is kept and marked Cancelled or Rescheduled. Someone else's booking can't be changed. |
-| **Car problems** | Safe self-checks for 5 common issues (won't start, AC, mileage, Bluetooth, overheating). Safety issues (brakes, smoke, airbags, steering) get no DIY advice and go straight to a human callback with the roadside number. |
+| **Car problems** | Safe self-checks for 5 common issues (won't start, AC, mileage, Bluetooth, overheating). A real emergency (smoke, brakes failing, stuck on the road) gets safe steps, the roadside number and a human callback at once. A warning sign (spongy brakes, a warning light) gets guidance first, then an offer of an inspection booking or a callback. Crash-rating, NCAP and insurance questions are not emergencies. No DIY repair advice either way. A callback is promised only after a mobile number is captured. |
 | **Questions** | Answered only from a knowledge base built from Maruti's official websites, with source and date on every entry. If the answer isn't there, she says so. |
 | **Human hand-off** | On request, when the caller is upset, or for anything outside these use cases. |
 
 Behaviour rules that matter on a voice call:
 - **The caller leads the language.** Riya never switches on her own. She switches only when the caller clearly does, or asks.
-- **She never asks twice.** Name, mobile, car and city are remembered for the whole call.
+- **She never asks twice.** Name, mobile, car and city are remembered for the whole call. A centre the caller names is used as said; Riya never picks one for them. A number that is too short or too long is refused and asked again.
+- **Bookings are for the caller only.** Booking on behalf of a friend or family member is refused by design (the person can call for themselves), and so is changing someone else's booking.
 - **One short confirmation.** Details are read back once. After booking she says it is confirmed and the details are sent by SMS. The SMS is simulated, shown on screen and logged.
 - **Prices:** only the official starting ex-showroom price, with the date it was checked. She always adds that the on-road price depends on city and variant, and offers the nearest dealer. Never on-road prices, offers, discounts or EMIs.
 - **A proper ending.** When the request is done she asks if there is anything else, then whether your query was resolved, logs that answer with the call, says goodbye and ends the call.
@@ -38,7 +39,7 @@ Behaviour rules that matter on a voice call:
 ```
 Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
                                             |- Ear:   Sarvam Saaras v4, codemix       -> fallback Deepgram Nova-3
-                                            |- Brain: Sarvam 105B + 16 tools          -> fallback Gemini Flash-Lite
+                                            |- Brain: Sarvam 105B + 20 tools          -> fallback Gemini Flash-Lite
                                             |- Voice: Sarvam Bulbul v4 Flash, Simran, in every language -> fallback Gemini TTS
                                             |- Knowledge base (markdown, keyword search)
                                             '- Store (Google Sheet through an Apps Script web app)
@@ -62,6 +63,7 @@ per-turn latency and the Flag buttons for marking a wrong reply.
 | **Call transcripts** | Same sheet, tab **Call transcripts** | Ended at, Call ID, Duration, Models used, Turns, the full transcript as JSON, Issue resolved (yes / no / partly / not_answered / not_asked) and Ended by (agent, caller or time limit). The transcript JSON has every turn, tool call and result, per-turn latency and flagged replies. Phone numbers are masked to the last 2 digits. |
 | **Knowledge base** | [`agent/knowledge/maruti_faq.md`](agent/knowledge/maruti_faq.md) | 114 entries (including a facts entry per model): all 17 models (facts, fuel types, variants, starting prices), the line-up by type, budget, seating and rough-road facts from official pages, plus 10 general car explainers (ADAS, NCAP, hybrids...) labelled as general knowledge. Each has a source, verified date, type and status. Entries older than a year are ignored automatically. |
 | **Cities, centres, time slots, models** | [`agent/usecases/slots.py`](agent/usecases/slots.py) | Simulated demo data: 16 cities, slots every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday. |
+| **Model data gaps** | [`docs/MODEL_GAPS.md`](docs/MODEL_GAPS.md) | Which facts each of the 17 models still lacks (generated from the knowledge data). |
 | **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 166 main cases (85 gate every deploy) and a 50-case use-case catalogue. |
 | **Test results** | GitHub Actions run logs and artifacts; summary in [docs/RESULTS.md](docs/RESULTS.md) | Each eval run prints a scorecard and uploads `evals/results/`. |
 | **Dashboards** | [`/admin`](https://maruti-voice-agent-web.vercel.app/admin) and [`/data`](https://maruti-voice-agent-web.vercel.app/data) on the live site | Read-only, personal details masked, times in Indian time. /admin has Overview and "Tests and evidence" (the deployment-review questions with proof and gaps). |

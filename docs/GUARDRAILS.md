@@ -16,8 +16,12 @@ Riya the rules; the code checks that they are kept, and blocks or forces an acti
 
 | When the caller... | Code forces |
 |---|---|
-| describes a safety problem (brakes, smoke, airbag light, steering) or is stuck on the road | a hand-off to a human, high priority, with the roadside number |
-| asks for a human or a person | a hand-off to a human, straight away |
+| describes an emergency (smoke, brakes failing, stuck on the road) | safe steps and the roadside number, then a high-priority hand-off. Riya asks for a mobile first and does not say "anything else?" afterwards |
+| describes a warning sign (spongy brakes, a warning light) | guidance first, then an offer of an inspection booking or a callback, not an instant human |
+| asks about crash ratings, NCAP, insurance or a past accident | nothing forced: these are questions, not emergencies, and are answered from verified entries |
+| gives a phone number that is too short, too long or all zeros | the booking is refused until a valid number is given (an old number is never reused silently) |
+| names a centre | that centre is used as said; with none named, Riya offers the list and never picks one |
+| asks for a human or a person | a hand-off to a human, straight away, once a mobile number is captured (the tool answers NEED_PHONE without one, unless the caller declined) |
 | says yes to a booking read-back | the booking confirmation tool (so a "yes" is never ignored) |
 | says yes to a change or cancellation read-back | the change confirmation tool |
 | describes a known car problem (AC, won't start, low mileage, Bluetooth, overheating) | the approved self-check steps. Mileage counts only as a complaint ("mileage has dropped"), not as a buying priority ("budget and mileage matter") |
