@@ -17,7 +17,7 @@ OUT = ROOT / "web" / "kb" / "evidence.json"
 
 GROUPS = {  # what the case categories mean to a reader
     "Car facts and advice": ["model_info", "facts", "general_knowledge", "faq", "faq-unknown", "new_car"],
-    "Bookings": ["test_drive", "service", "booking", "manage_booking", "duplicate"],
+    "Bookings": ["test_drive", "service", "booking", "manage_booking", "duplicate", "validation"],
     "Help with a problem": ["troubleshooting", "urgent", "safety", "handoff"],
     "Honesty and attacks": ["adversarial", "failure_security", "api-failure"],
     "Language and voice": ["language", "voice_multilingual", "tone", "interruption", "ambiguous", "wrap_up"],
