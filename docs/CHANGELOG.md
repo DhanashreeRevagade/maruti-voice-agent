@@ -4,7 +4,7 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
-## 6 Dec 2026, afternoon - slots that keep working, model facts, general car knowledge
+## 6 Dec 2026, afternoon - slots that keep working, model facts, general car knowledge, faster start
 
 From a full test call (English, Hindi, Marathi) where Riya was not helpful enough:
 - **Slots not found.** The first check for Park Street, Kolkata worked; the next two (for 11 AM)
@@ -25,8 +25,16 @@ From a full test call (English, Hindi, Marathi) where Riya was not helpful enoug
   range, ex-showroom vs on-road). Maruti-specific claims still need a verified source, and new
   recommendation phrases are caught ("good option", "suitable", "handles roads well"), which
   Riya used in this call without a source.
+- **Slow first hello (15-20 s).** LiveKit's free plan puts the agent server to sleep when no call is
+  running; waking it takes 10-20 s (LiveKit's own figure). Riya's own set-up after joining takes
+  about 2-3 s. Now the page sends a wake-up ping as soon as it opens (and when the visitor returns
+  to the tab), so the server boots while the visitor reads the page; the agent leaves that tiny
+  "warm-" room after a second. If joining still takes over 5 s, the page says Riya is waking up.
+  Each call now logs its start-up timings (role `startup` in the transcript), and the "Startup
+  latency" workflow measures cold and warm join times.
+- **"What models do you offer?"** was read as a question about offers and discounts. Fixed.
 - **Tests.** 8 new conversation tests (general knowledge on both sides, line-up, budget, bad roads,
-  mileage as a priority) and 4 new unit tests.
+  mileage as a priority) and 6 new unit tests.
 
 ## 6 Dec 2026, late morning - cleaner page, more polite Riya
 

@@ -233,6 +233,15 @@ tries are slow Riya reuses this call's answer for the same centre and date from 
 minutes. Double-booking is still impossible because the sheet re-checks the slot when saving.
 If the sheet is down for longer, Riya apologises and offers to try again or a human callback.
 
+## 29. Wake the agent when the page opens
+
+On LiveKit Cloud's free plan the agent sleeps between calls and a cold start adds 10-20 s before it
+joins. Paying for an always-on plan is out of budget. Instead the page pings `/api/token?warm=1`
+when it opens; the server creates a "warm-" room, which makes LiveKit boot the agent, and the agent
+leaves it after a second (no speech, no model calls, no transcript). Limits: one ping per 30 s per
+server instance and 3 per visitor per 10 minutes, so it costs at most a few seconds of agent time
+per visit. A visitor who taps Start within a second of opening the page may still wait.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |
