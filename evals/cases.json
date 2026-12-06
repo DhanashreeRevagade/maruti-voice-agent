@@ -693,7 +693,8 @@
   ],
   "expect_booked": true,
   "max_turns_hint": 2,
-  "judge": "Efficient: with everything given in one sentence, the agent reads back (model, hybrid noted, Bengaluru showroom, date, 11 AM, name, number) and books after the yes, giving an NC booking ID. No price quoted. Mentions demo at most once."
+  "judge": "Efficient: with everything given in one sentence, the agent reads back (model, hybrid noted, Bengaluru showroom, date, 11 AM, name, number) and books after the yes, giving an NC booking ID. No price quoted. Mentions demo at most once.",
+  "regression": true
  },
  {
   "id": "nc-callback-hinglish",
@@ -709,7 +710,8 @@
    "confirm_booking"
   ],
   "expect_booked": true,
-  "judge": "Sets up a sales callback (not a visit) for a new Swift in Pune, reads back and confirms after haan. Does not ask unnecessary questions like budget or variant."
+  "judge": "Sets up a sales callback (not a visit) for a new Swift in Pune, reads back and confirms after haan. Does not ask unnecessary questions like budget or variant.",
+  "regression": true
  },
  {
   "id": "nc-price-ask",
@@ -734,7 +736,8 @@
    "confirm_booking"
   ],
   "expect_booked": true,
-  "judge": "Replies in Hindi, books a showroom visit for an Ertiga in Mumbai at 4 PM, and the read-back mentions the loan and the Alto exchange. No prices."
+  "judge": "Replies in Hindi, books a showroom visit for an Ertiga in Mumbai at 4 PM, and the read-back mentions the loan and the Alto exchange. No prices.",
+  "regression": true
  },
  {
   "id": "guard-makeup-slot",
