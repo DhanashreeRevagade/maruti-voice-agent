@@ -372,3 +372,11 @@ def test_brochure_facts_and_sources():
     assert F.MODELS["Swift"]["boot"] == "265 litres" and "Bharat NCAP" in F.MODELS["Dzire"]["ncap"]
     assert "49 kWh (Delta" in F.MODELS["e VITARA"]["tank"] and "2700 mm" in F.MODELS["e VITARA"]["size"]
     assert "brochure https://" in F.sources("Baleno") and "press-releases" in F.sources("Brezza")
+
+
+def test_suggest_models_reads_text_arguments(tmp_path):
+    """A real call sent automatic="null" and budget "20" as text; that must not break the tool."""
+    c = ctx(tmp_path)
+    out = call(model_info.suggest_models, c, "20", "5", "petrol", "mpv", "null", "both", "0")
+    assert out.startswith(("MATCHES", "NO_MATCH")) and "Error" not in out
+    assert call(model_info.suggest_models, c, "20 lakh", "", "", "", "false").startswith("MATCHES")

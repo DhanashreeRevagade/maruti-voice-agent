@@ -247,6 +247,12 @@ def _from_price(m: str, fuel: str = "", automatic: bool = False) -> int:
 LANG = {"hi": "Hindi", "mr": "Marathi", "en": "English"}
 
 
+def _num(v) -> float:
+    """'20', '20 lakh', 20, 'null' or '' -> a number (0 when nothing usable)."""
+    m = __import__("re").search(r"\d+(?:\.\d+)?", str(v or ""))
+    return float(m.group(0)) if m else 0.0
+
+
 def fuel_guidance(use: str, daily_km: int) -> str:
     """General car knowledge (not Maruti specific) about which fuel suits which use."""
     u = (use or "").lower()
@@ -264,8 +270,8 @@ def fuel_guidance(use: str, daily_km: int) -> str:
 
 
 @function_tool
-async def suggest_models(context: RunContext[CallState], budget_lakh: float = 0, seats: int = 0, fuel: str = "",
-                         body_type: str = "", automatic: bool = False, use: str = "", daily_km: int = 0) -> str:
+async def suggest_models(context: RunContext[CallState], budget_lakh: str = "", seats: str = "", fuel: str = "",
+                         body_type: str = "", automatic: str = "", use: str = "", daily_km: str = "") -> str:
     """Suggest 2 or 3 Maruti models that MATCH what the caller said they need, from verified facts only
     (price page, seats, fuel, body type). Call it after you know at least the budget or the use. Never a
     ranking or your own opinion: every reason is a fact that matches the caller's need.
@@ -280,6 +286,10 @@ async def suggest_models(context: RunContext[CallState], budget_lakh: float = 0,
         daily_km: rough km per day, 0 if not given
     """
     s = context.userdata
+    # The model sometimes sends "null", "false" or "20" as text: read every argument leniently
+    budget_lakh, seats, daily_km = _num(budget_lakh), int(_num(seats)), int(_num(daily_km))
+    automatic = str(automatic).strip().lower() in ("true", "yes", "1", "automatic", "at")
+    fuel, body_type, use = slots.clean(fuel) or "", slots.clean(body_type) or "", slots.clean(use) or ""
     fuel = (fuel or "").lower().strip()
     fuel = "electric" if fuel == "ev" else fuel
     body = (body_type or "").lower().strip()

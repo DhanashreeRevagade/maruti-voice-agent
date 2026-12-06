@@ -290,6 +290,26 @@ def catalogue_report(results: list[dict], llm: str) -> str:
     return "\n".join(md)
 
 
+def report_run(args, results, hard) -> None:
+    """Log the run's score to the Sheet's 'Test runs' tab for the /admin trend (only when the Sheet is configured)."""
+    url, secret = os.environ.get("SHEETS_WEBAPP_URL"), os.environ.get("SHEETS_SECRET", "")
+    if not url or os.environ.get("EVAL_REPORT") != "1":
+        return
+    judge = [r["id"] for r in results if any(x.startswith("judge") for x in r["problems"])]
+    rec = {"suite": args.only or args.cases, "brain": args.llm_model or args.llm, "passed": sum(r["pass"] for r in results),
+           "total": len(results), "hard": len(hard), "judge": len(judge),
+           "failed": ", ".join(r["id"] for r in results if not r["pass"])[:4000],
+           "gate": ("failed" if hard else "passed") if args.gate else "-", "commit": os.environ.get("GITHUB_SHA", "")[:7]}
+    try:
+        import urllib.request
+        req = urllib.request.Request(url, data=json.dumps({"secret": secret, "action": "evalrun", "record": rec}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=20).read()
+        print("Logged this run to the Test runs tab.")
+    except Exception as e:  # never fail a run because the log could not be written
+        print("Could not log the run to the Sheet:", e)
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--llm", default="sarvam")
@@ -345,8 +365,9 @@ async def main() -> None:
         md += [f"### {r['id']}", "```", r["transcript"], "```", ""]
     (out / f"{args.llm}-{stamp}.md").write_text("\n".join(md))
     print(f"\n{p}/{n} passed -> {out}/{args.llm}-{stamp}.md")
+    hard = [r["id"] for r in results if any(not x.startswith("judge") for x in r["problems"])]
+    report_run(args, results, hard)
     if args.gate:
-        hard = [r["id"] for r in results if any(not x.startswith("judge") for x in r["problems"])]
         if hard:
             print("REGRESSION GATE FAILED (hard checks):", ", ".join(hard))
             raise SystemExit(1)

@@ -444,3 +444,9 @@ def test_english_with_me_is_english():
     from agent import language as L
     assert L.detect("Tell me about the Victoris") == "en"
     assert L.detect("Mujhe Brezza ka test drive chahiye") == "hi"
+
+
+def test_car_data_page_is_up_to_date():
+    """web/kb/cars.json feeds the /data and /admin pages; regenerate with python -m scripts.export_cars."""
+    from scripts import export_cars
+    assert export_cars.OUT.read_text(encoding="utf-8") == export_cars.text()

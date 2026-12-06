@@ -1,0 +1,3514 @@
+{
+ "checked": "2026-12-06",
+ "fields": [
+  "Showroom network",
+  "Body type",
+  "Seating",
+  "Fuel options",
+  "Transmission",
+  "Starting ex-showroom price",
+  "Claimed mileage",
+  "Boot space",
+  "Fuel tank / battery",
+  "Ground clearance",
+  "Size",
+  "Colours",
+  "Crash test rating",
+  "Airbags",
+  "Other safety features",
+  "Touchscreen",
+  "Sunroof",
+  "ADAS"
+ ],
+ "cars": [
+  {
+   "model": "S-Presso",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/s-presso",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/s-presso/documents/S-presso-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Hatchback"
+    ],
+    [
+     "Seating",
+     "5 in petrol variants, 4 in CNG variants (brochure)"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or Auto Gear Shift (AGS)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 3,49,900"
+    ],
+    [
+     "Claimed mileage",
+     "about 25.30 km per litre petrol, 32.73 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "about 239 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "27 litres"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "3565 x 1520 x 1567 mm (length x width x height), wheelbase 2380 mm"
+    ],
+    [
+     "Colours",
+     "7: Solid Sizzle Orange, Solid Fire Red, Bluish Black, Pearl Starry Blue, Metallic Granite Grey, Solid White, Metallic Silky Silver"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "dual airbags (the page does not say 6)"
+    ],
+    [
+     "Other safety features",
+     "ABS with EBD, ESP, Hill Hold Assist, reverse parking sensors, HEARTECT platform"
+    ],
+    [
+     "Touchscreen",
+     "SmartPlay Studio (size not stated)"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "from Rs 3.49 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "998 cc K10C dual-jet dual-VVT petrol, 50.4 kW (68.6 PS) at 5600 rpm, 91.1 Nm at 3400 rpm; CNG 41.7 kW (brochure)"
+    ],
+    [
+     "Highlights",
+     "C-shaped tail lamps, SUV-inspired front, SmartPlay Studio touchscreen, 239 litre boot, Auto Gear Shift, idle start-stop on petrol"
+    ],
+    [
+     "Interior",
+     "SmartPlay Studio touchscreen, steering-mounted audio and voice controls"
+    ],
+    [
+     "Safety and driving aids",
+     "dual airbags, ABS with EBD, ESP, Hill Hold Assist, reverse parking sensors, HEARTECT platform"
+    ],
+    [
+     "Colour names",
+     "Solid Sizzle Orange, Solid Fire Red, Bluish Black, Pearl Starry Blue, Metallic Granite Grey, Solid White, Metallic Silky Silver"
+    ]
+   ],
+   "missing": [
+    "Ground clearance",
+    "Crash test rating"
+   ],
+   "conflicts": [
+    "starting price (page text Rs 3.49 lakh, page metadata Rs 4.27 lakh); boot 239 vs 240 litres"
+   ],
+   "variants": [
+    [
+     "Std (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 3.50 lakh",
+     "dual airbags, ABS with EBD, ESP"
+    ],
+    [
+     "LXi (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 3.87 lakh",
+     "dual airbags, ABS with EBD, ESP"
+    ],
+    [
+     "VXi (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 4.37 lakh",
+     "full wheel covers, SmartPlay dock"
+    ],
+    [
+     "LXi (O) CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 4.69 lakh",
+     "dual airbags, ABS with EBD, ESP"
+    ],
+    [
+     "VXi (O) AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 4.82 lakh",
+     "full wheel covers, Hill Hold Assist"
+    ],
+    [
+     "VXi+ (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 4.87 lakh",
+     "electrically adjustable mirrors, SmartPlay Studio 17.78 cm touchscreen"
+    ],
+    [
+     "VXi (O) CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 5.19 lakh",
+     "full wheel covers, SmartPlay dock"
+    ],
+    [
+     "VXi+ (O) AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 5.32 lakh",
+     "electrically adjustable mirrors, SmartPlay Studio 17.78 cm touchscreen"
+    ]
+   ],
+   "variant_note": "",
+   "trims": null
+  },
+  {
+   "model": "Alto K10",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/alto-k10",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/alto-k10/documents/AltoK10-KV-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Hatchback"
+    ],
+    [
+     "Seating",
+     "5 in petrol variants, 4 in CNG variants (brochure)"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual, Auto Gear Shift (AGS) in select variants"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 3,69,900"
+    ],
+    [
+     "Claimed mileage",
+     "about 24.39 km per litre petrol, 24.90 AGS, 33.40 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "214 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "27 litres"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "3530 x 1490 x 1520 mm, wheelbase 2380 mm"
+    ],
+    [
+     "Colours",
+     "7 named: Silky Silver, Granite Grey, Sizzling Red, Speedy Blue, Premium Earth Gold, Solid White, Bluish Black"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard in all variants"
+    ],
+    [
+     "Other safety features",
+     "ESP, ABS with EBD, 3-point ELR seat belts, reverse parking sensor, HEARTECT platform"
+    ],
+    [
+     "Touchscreen",
+     "7-inch touchscreen"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "from Rs 3.69 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "998 cc petrol, 50.4 kW at 5600 rpm, 91.1 Nm at 3400 rpm; CNG 41.7 kW at 5300 rpm (brochure)"
+    ],
+    [
+     "Highlights",
+     "6 airbags as standard, 7-inch SmartPlay Studio touchscreen, Auto Gear Shift, digital speedometer, reverse parking sensor, HEARTECT platform"
+    ],
+    [
+     "Interior",
+     "7-inch touchscreen with smartphone navigation, steering-mounted audio and voice control"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ESP, ABS with EBD, reverse parking sensor"
+    ],
+    [
+     "Colour names",
+     "Silky Silver, Granite Grey, Sizzling Red, Speedy Blue, Premium Earth Gold, Solid White, Bluish Black"
+    ]
+   ],
+   "missing": [
+    "Ground clearance",
+    "Crash test rating"
+   ],
+   "conflicts": [
+    "power (50.4 kW vs 65.7 bhp)"
+   ],
+   "variants": [
+    [
+     "Std (O)",
+     "Petrol",
+     "Manual",
+     "Rs 3.70 lakh",
+     "6 airbags, reverse parking sensors, ABS with EBD"
+    ],
+    [
+     "LXi (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 4.00 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "VXi (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 4.52 lakh",
+     "SmartPlay dock"
+    ],
+    [
+     "LXi (O) CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 4.84 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "VXi (O) AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 4.97 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "VXi+ (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 5.00 lakh",
+     "17.78 cm SmartPlay Studio"
+    ],
+    [
+     "VXi (O) CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 5.34 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "VXi+ (O) AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 5.45 lakh",
+     "17.78 cm SmartPlay Studio"
+    ]
+   ],
+   "variant_note": "",
+   "trims": null
+  },
+  {
+   "model": "Celerio",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/celerio",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/celerio/documents/Arena-Celerio-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Hatchback"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or Auto Gear Shift (AGS)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 4,69,900"
+    ],
+    [
+     "Claimed mileage",
+     "about 26.00 km per litre petrol (ARAI), 34.43 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "292 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "32 litres petrol (CNG tank 60 litres water equivalent)"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "3695 x 1655 x 1555 mm, wheelbase 2435 mm"
+    ],
+    [
+     "Colours",
+     "7: Metallic Speedy Blue, Metallic Glistening Grey, Pearl Arctic White, Metallic Silky Silver, Solid Fire Red, Pearl Caffeine Brown, Pearl Bluish Black"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard across all variants"
+    ],
+    [
+     "Other safety features",
+     "ABS with EBD, Hill Hold Assist, reverse parking sensors, 3-point rear middle seat belt, HEARTECT platform"
+    ],
+    [
+     "Touchscreen",
+     "7-inch SmartPlay Studio touchscreen"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "from Rs 4.69 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "998 cc petrol, 50.4 kW at 5600 rpm, 91.1 Nm"
+    ],
+    [
+     "Highlights",
+     "6 airbags, stereoscopic instrument cluster, all-black interiors, 60:40 rear split seats, Auto Gear Shift, engine push start-stop button"
+    ],
+    [
+     "Interior",
+     "7-inch SmartPlay Studio touchscreen, 60:40 rear split seats, premium all-black interiors"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ABS with EBD, Hill Hold Assist, reverse parking sensors"
+    ],
+    [
+     "Colour names",
+     "Metallic Speedy Blue, Metallic Glistening Grey, Pearl Arctic White, Metallic Silky Silver, Solid Fire Red, Pearl Caffeine Brown, Pearl Bluish Black"
+    ]
+   ],
+   "missing": [
+    "Ground clearance",
+    "Crash test rating"
+   ],
+   "conflicts": [
+    "power (68.5 PS vs 66 bhp)"
+   ],
+   "variants": [
+    [
+     "LXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 4.70 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "VXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 5.18 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "VXi AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 5.63 lakh",
+     "Hill Hold Assist"
+    ],
+    [
+     "ZXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 5.73 lakh",
+     "SmartPlay dock (USB, FM, AUX, Bluetooth)"
+    ],
+    [
+     "VXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 5.98 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "ZXi AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 6.18 lakh",
+     "SmartPlay dock (USB, FM, AUX, Bluetooth)"
+    ],
+    [
+     "ZXi+ MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.30 lakh",
+     "ABS with EBD"
+    ],
+    [
+     "ZXi+ AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 6.75 lakh",
+     "Hill Hold Assist"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "91wheels",
+    "date": "Aug 2024, airbag items left out (6 airbags are standard per the official page)",
+    "url": "https://91wheels.com/expert-review/maruti-celerio-variants-explained-prices-and-features",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "power steering, rear parking sensors, AC, ABS, fuel consumption display"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "body-coloured mirrors and door handles, full wheel covers, day/night mirror, 60:40 rear seat, rear parcel shelf"
+     ],
+     [
+      "ZXi",
+      "over VXi",
+      "15-inch alloy wheels (manual), 4 speakers, SmartPlay Dock, remote keyless entry, steering-mounted audio controls, tilt steering, rear wiper and washer, rear defogger"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "front fog lamps, driver seat height adjust, push-button start with smart key, electrically folding mirrors, 7-inch touchscreen, Android Auto and Apple CarPlay"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Wagon R",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/wagon-r",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/wagonr/documents/Arena-Wagon-r-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Hatchback"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol (1.0 and 1.2 litre) and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or Auto Gear Shift (AGS)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 4,98,900"
+    ],
+    [
+     "Claimed mileage",
+     "23.56 km per litre (1.2 manual), 24.43 (1.2 AGS), about 33.47 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     ""
+    ],
+    [
+     "Fuel tank / battery",
+     "32 litres petrol, 60 litres CNG"
+    ],
+    [
+     "Ground clearance",
+     "approximately 165 mm"
+    ],
+    [
+     "Size",
+     "3655 x 1620 x 1675 mm, wheelbase 2435 mm"
+    ],
+    [
+     "Colours",
+     "7 solid colours and 2 dual-tone: Solid White, Metallic Silky Silver, Metallic Magma Grey, Pearl Metallic Gallant Red, Pearl Metallic Pool Side, Pearl Metallic Nutmeg Brown, Pearl Bluish Black"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     ""
+    ],
+    [
+     "Other safety features",
+     "ABS with EBD, ESP, Hill Hold Assist, HEARTECT platform"
+    ],
+    [
+     "Touchscreen",
+     "17.78 cm SmartPlay Studio with 4 speakers"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "from Rs 4.98 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "1.2 litre 1197 cc petrol, 66.9 kW at 6000 rpm; a 1.0 litre 998 cc option also exists"
+    ],
+    [
+     "Highlights",
+     "floating roof design, electrically retractable mirrors, dual split headlamps with DRLs, tall-boy spacious cabin, 6 airbags, 17.78 cm SmartPlay Studio with 4 speakers"
+    ],
+    [
+     "Interior",
+     "17.78 cm SmartPlay Studio with navigation, 4 speakers, steering-mounted controls, swivel seat"
+    ],
+    [
+     "Safety and driving aids",
+     "ABS with EBD, ESP, Hill Hold Assist, HEARTECT platform"
+    ],
+    [
+     "Colour names",
+     "7 solid colours (Solid White, Metallic Silky Silver, Metallic Magma Grey, Pearl Metallic Gallant Red, Pearl Metallic Pool Side, Pearl Metallic Nutmeg Brown, Pearl Bluish Black) and 2 dual-tone options"
+    ]
+   ],
+   "missing": [
+    "Boot space",
+    "Crash test rating",
+    "Airbags"
+   ],
+   "conflicts": [
+    "boot space (the page gives 355 and 341 litres, the brochure 336 litres petrol)",
+    "airbags (the page says both 6 and dual)"
+   ],
+   "variants": [
+    [
+     "LXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 4.99 lakh",
+     "6 airbags, ESP, idle start-stop"
+    ],
+    [
+     "VXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 5.57 lakh",
+     "remote keyless entry"
+    ],
+    [
+     "LXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 5.99 lakh",
+     "ESP, dual-tone interiors"
+    ],
+    [
+     "VXi AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 5.99 lakh",
+     "Hill Hold Assist"
+    ],
+    [
+     "ZXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.00 lakh",
+     "SmartPlay dock"
+    ],
+    [
+     "ZXi AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 6.46 lakh",
+     "Hill Hold Assist"
+    ],
+    [
+     "VXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 6.54 lakh",
+     "remote keyless entry, ESP"
+    ],
+    [
+     "ZXi+ MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.55 lakh",
+     "17.78 cm SmartPlay Studio"
+    ],
+    [
+     "ZXi+ AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 7.00 lakh",
+     "17.78 cm SmartPlay Studio, Hill Hold Assist"
+    ],
+    [
+     "ZXi+ MT FFV (Bioflex)",
+     "Flex fuel",
+     "Manual",
+     "Rs 7.24 lakh",
+     "17.78 cm SmartPlay Studio, ESP"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "91wheels",
+    "date": "Jul 2024, airbag items left out (the official page conflicts on airbags)",
+    "url": "https://www.91wheels.com/expert-review/maruti-suzuki-wagon-r-variants-explained-which-offers-the-most-value",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "front power windows, manual AC, ESP, rear parking sensors, central locking"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "60:40 rear seats, day/night mirror, tilt steering, remote keyless entry, rear power windows, Bluetooth, 2 speakers, electric mirrors, body-coloured door handles"
+     ],
+     [
+      "ZXi",
+      "over VXi",
+      "1.2 litre engine, steering-mounted audio controls"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "tachometer, 7-inch touchscreen, wired Apple CarPlay and Android Auto, 4 speakers, front fog lamps, alloy wheels, electrically retractable mirrors, rear wiper and washer, dual-tone paint (optional)"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Eeco",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/eeco",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/eeco/document/Arena-Eeco-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Van"
+    ],
+    [
+     "Seating",
+     "5 or 6 seats"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual only (no automatic)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 5,30,900"
+    ],
+    [
+     "Claimed mileage",
+     "19.71 km per litre petrol, 26.78 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     ""
+    ],
+    [
+     "Fuel tank / battery",
+     "32 litres petrol (S-CNG tank 65 litres)"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "3675 x 1475 x 1825 mm, wheelbase 2350 mm"
+    ],
+    [
+     "Colours",
+     "5: Solid White, Metallic Silky Silver, Bluish Black, Metallic Glistening Grey, Metallic Brisk Blue"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard on passenger variants"
+    ],
+    [
+     "Other safety features",
+     "ABS with EBD, ESP, reverse parking sensors, 3-point ELR seat belts for all rear seats"
+    ],
+    [
+     "Touchscreen",
+     ""
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "about Rs 5.31 lakh to Rs 6.48 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "1197 cc K12N petrol, 105.5 Nm, with a CNG option"
+    ],
+    [
+     "Highlights",
+     "5 or 6 seater options, large boot space, air conditioner with heater, 3-point ELR seat belts for all rear seats, 6 airbags as standard"
+    ],
+    [
+     "Interior",
+     "air conditioner with heater, 5 or 6 seats"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ABS with EBD, ESP, reverse parking sensors"
+    ],
+    [
+     "Colour names",
+     "Solid White, Metallic Silky Silver, Bluish Black, Metallic Glistening Grey, Metallic Brisk Blue"
+    ]
+   ],
+   "missing": [
+    "Boot space",
+    "Ground clearance",
+    "Crash test rating",
+    "Touchscreen"
+   ],
+   "conflicts": [
+    "starting price (page text vs metadata)"
+   ],
+   "variants": [
+    [
+     "5 Seater Standard",
+     "Petrol",
+     "Manual",
+     "Rs 5.31 lakh",
+     "digital speedometer, 6 airbags"
+    ],
+    [
+     "6 Seater Standard",
+     "Petrol",
+     "Manual",
+     "Rs 5.57 lakh",
+     "6 seats, 6 airbags"
+    ],
+    [
+     "5 Seater AC",
+     "Petrol",
+     "Manual",
+     "Rs 5.64 lakh",
+     "air conditioner, 6 airbags"
+    ],
+    [
+     "Ambulance Shell",
+     "Petrol",
+     "Manual",
+     "Rs 6.47 lakh",
+     "3+1 patient seating, space for first aid kit"
+    ],
+    [
+     "5 Seater AC CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 6.48 lakh",
+     "air conditioner, 26.78 km per kg"
+    ],
+    [
+     "Ambulance",
+     "Petrol",
+     "Manual",
+     "Rs 8.12 lakh",
+     "3+1 patient seating, oxygen cylinder clamp"
+    ]
+   ],
+   "variant_note": "Passenger variants go up to Rs 6.48 lakh; the two ambulance variants cost more.",
+   "trims": null
+  },
+  {
+   "model": "Swift",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/swift",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/swift/brochures/Swift%20Brochure%20-%20Vertical%20-%205th%20Oct.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Hatchback"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or Auto Gear Shift (AGS)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 5,83,900"
+    ],
+    [
+     "Claimed mileage",
+     "24.8 km per litre manual, 25.75 automatic, 32.85 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "265 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "37 litres"
+    ],
+    [
+     "Ground clearance",
+     "163 mm (unladen, brochure)"
+    ],
+    [
+     "Size",
+     "3860 x 1735 x 1520 mm, wheelbase 2450 mm"
+    ],
+    [
+     "Colours",
+     "9, including three with a Midnight Black roof: Sizzling Red, Luster Blue, Novel Orange, Magma Grey, Splendid Silver, Pearl Arctic White"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard across all variants"
+    ],
+    [
+     "Other safety features",
+     "ABS with EBD, ESP, Hill Hold Assist, reverse camera, ISOFIX child seat anchors, HEARTECT platform"
+    ],
+    [
+     "Touchscreen",
+     "9-inch SmartPlay Pro+"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "from Rs 5.84 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "1.2 litre Z-Series 1197 cc petrol, 61 kW at 5700 rpm, 112.4 Nm at 4500 rpm; CNG 51.3 kW, 101.8 Nm (brochure)"
+    ],
+    [
+     "Highlights",
+     "9 inch SmartPlay Pro+ with wireless Android Auto and Apple CarPlay, wireless charger, Advanced Cruise Control, 6 airbags in all variants, projector LED headlamps with DRLs, dual-tone alloy wheels"
+    ],
+    [
+     "Interior",
+     "Auto Climate Control and rear AC vents (ZXi variants), wireless charger, multi-information display, 60:40 rear split seats, 4 speakers and 2 tweeters"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ABS with EBD, ESP, Hill Hold Assist, reverse camera, ISOFIX"
+    ],
+    [
+     "Colour names",
+     "Sizzling Red, Luster Blue, Novel Orange, Magma Grey, Splendid Silver, Pearl Arctic White, and 3 dual-tone options with a Midnight Black roof"
+    ]
+   ],
+   "missing": [
+    "Crash test rating"
+   ],
+   "conflicts": [
+    "starting price in page metadata"
+   ],
+   "variants": [
+    [
+     "LXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 5.84 lakh",
+     "keyless entry, 6 airbags"
+    ],
+    [
+     "VXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.68 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen, Hill Hold Assist"
+    ],
+    [
+     "VXi (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.94 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "VXi AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 7.13 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "VXi (O) AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 7.39 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "VXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 7.57 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "ZXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 7.62 lakh",
+     "automatic AC, LED projector and auto headlamps (brochure)"
+    ],
+    [
+     "VXi (O) CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 7.83 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "VXi CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 8.02 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "ZXi AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 8.07 lakh",
+     "automatic AC, LED projector and auto headlamps (brochure)"
+    ],
+    [
+     "VXi (O) CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 8.28 lakh",
+     "SmartPlay Pro 17.78 cm touchscreen"
+    ],
+    [
+     "ZXi+ MT",
+     "Petrol",
+     "Manual",
+     "Rs 8.44 lakh",
+     "automatic AC, LED projector and auto headlamps, dual-tone colour option"
+    ],
+    [
+     "ZXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 8.51 lakh",
+     "automatic AC (brochure)"
+    ],
+    [
+     "ZXi+ AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 8.89 lakh",
+     "automatic AC, LED projector and auto headlamps, dual-tone colour option"
+    ],
+    [
+     "ZXi CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 8.96 lakh",
+     "automatic AC (brochure)"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "CarDekho",
+    "date": "May 2024",
+    "url": "https://www.cardekho.com/india-car-news/this-is-what-each-variant-of-the-2024-maruti-swift-offers-32467.htm",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "halogen projector headlights, LED tail lights, 14-inch steel wheels, manual AC, keyless entry, power windows all round, ESP, Hill Hold Assist, reverse parking sensors, ISOFIX"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "wheel covers, body-coloured mirrors and door handles, 7-inch touchscreen, wireless Android Auto and Apple CarPlay, 4 speakers, electrically adjustable mirrors, day/night mirror"
+     ],
+     [
+      "VXi (O)",
+      "over VXi",
+      "push-button start, electrically folding mirrors, Suzuki Connect"
+     ],
+     [
+      "ZXi",
+      "over VXi (O)",
+      "LED projector headlights, LED DRLs, 15-inch alloy wheels, 60:40 split rear seat, 2 tweeters, automatic climate control, rear AC vents, wireless phone charger, driver seat height adjust, rear wiper and washer, auto headlamps, rear USB A and C ports"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "precision-cut alloy wheels, LED fog lamps, leather-wrapped steering, coloured MID, 9-inch touchscreen, ARKAMYS sound, cruise control, auto-folding mirrors, rear parking camera"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Dzire",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/dzire",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/dzire/brochures/Dzire_brochure_Vertical.pdf",
+    "crash test https://www.marutisuzuki.com/corporate/media/press-releases/2025/june/maruti-suzuki-all-new-dzire-becomes-india-first-5-star-bharat-ncap-rated-sedan"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "Sedan"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or Auto Gear Shift (AGS)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 6,33,600"
+    ],
+    [
+     "Claimed mileage",
+     "24.79 km per litre manual, 25.71 AGS, 33.73 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "382 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "37 litres petrol"
+    ],
+    [
+     "Ground clearance",
+     "163 mm (unladen, brochure)"
+    ],
+    [
+     "Size",
+     "3995 x 1735 x 1525 mm, wheelbase 2450 mm"
+    ],
+    [
+     "Colours",
+     ""
+    ],
+    [
+     "Crash test rating",
+     "5-star Bharat NCAP (India's first 5-star Bharat NCAP sedan, June 2025) and 5-star Global NCAP"
+    ],
+    [
+     "Airbags",
+     "6, across all variants"
+    ],
+    [
+     "Other safety features",
+     "ESP with Hill Hold Assist, ABS with EBD, tyre pressure monitoring, ISOFIX, 360-degree view camera, HEARTECT platform"
+    ],
+    [
+     "Touchscreen",
+     "9-inch (22.86 cm) SmartPlay Pro+"
+    ],
+    [
+     "Sunroof",
+     "electric sunroof"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "from Rs 6.34 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "1.2 litre Z-Series 1197 cc petrol, 61 kW (82.93 PS) at 5700 rpm, 112.4 Nm; CNG 51.3 kW, 101.8 Nm (brochure)"
+    ],
+    [
+     "Highlights",
+     "electric sunroof, 9 inch SmartPlay Pro+ with Surround Sense by ARKAMYS, automatic climate control, wireless charger, 360 degree camera, 5-star Global NCAP rating"
+    ],
+    [
+     "Interior",
+     "automatic climate control with rear AC vents, 9 inch SmartPlay Pro+ with ARKAMYS Surround Sense, wireless charger, dual-tone interior, Suzuki Connect, keyless entry"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ESP with Hill Hold Assist, ABS with EBD, TPMS, cruise control, 360 degree camera, ISOFIX"
+    ],
+    [
+     "Colour names",
+     ""
+    ]
+   ],
+   "missing": [
+    "Colours",
+    "Colour names"
+   ],
+   "conflicts": [
+    "starting price"
+   ],
+   "variants": [
+    [
+     "LXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.34 lakh",
+     "6 airbags, ABS with EBD and Brake Assist, dual-tone interiors"
+    ],
+    [
+     "VXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 7.30 lakh",
+     "6 airbags, dual-tone interiors"
+    ],
+    [
+     "VXi AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 7.75 lakh",
+     "Hill Hold Assist"
+    ],
+    [
+     "VXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 8.21 lakh",
+     "6 airbags, dual-tone interiors"
+    ],
+    [
+     "ZXi MT",
+     "Petrol",
+     "Manual",
+     "Rs 8.31 lakh",
+     "LED headlamps, alloy wheels, push start with smart key"
+    ],
+    [
+     "VXi CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 8.63 lakh",
+     "6 airbags, dual-tone interiors"
+    ],
+    [
+     "ZXi AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 8.76 lakh",
+     "LED headlamps, alloy wheels, push start with smart key"
+    ],
+    [
+     "ZXi+ MT",
+     "Petrol",
+     "Manual",
+     "Rs 8.99 lakh",
+     "360 view HD camera, cruise control, electric sunroof"
+    ],
+    [
+     "ZXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 9.22 lakh",
+     "LED headlamps, alloy wheels, push start with smart key"
+    ],
+    [
+     "ZXi+ AMT",
+     "Petrol",
+     "Automatic",
+     "Rs 9.44 lakh",
+     "360 view HD camera, cruise control, electric sunroof"
+    ],
+    [
+     "ZXi CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 9.64 lakh",
+     "LED headlamps, alloy wheels, push start with smart key"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "Autocar India",
+    "date": "Nov 2024",
+    "url": "https://www.autocarindia.com/auto-features/new-maruti-dzire-variant-wise-features-trims-and-prices-explained-433515",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "projector halogen headlights, LED tail lights, 14-inch steel wheels, black and beige interior, all four power windows, keyless entry, manual AC, 6 airbags, ESP, Hill Hold Assist, reverse parking sensors, rear defogger"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "wheel covers, electrically adjustable and folding mirrors, 7-inch touchscreen, wireless Android Auto and Apple CarPlay, 4 speakers, steering-mounted controls, driver seat height adjust, rear armrest with cupholders, rear AC vents"
+     ],
+     [
+      "ZXi",
+      "over VXi",
+      "auto LED headlights, LED DRLs, 15-inch alloy wheels, push-button start, wireless phone charger, automatic AC, 6 speakers including 2 tweeters, connected car tech, reverse camera, TPMS"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "dual-tone alloys, LED fog lamps, leatherette steering, 9-inch touchscreen, ARKAMYS sound, single-pane sunroof, coloured MID, cruise control, auto-folding mirrors, 360-degree camera"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Brezza",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/brezza",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/brezza/brochures/Brezza%20Brochure.pdf",
+    "crash test https://www.marutisuzuki.com/corporate/media/press-releases/2026/july/maruti-suzukis-upcoming-new-brezza-receives-5-star-bharat-ncap-safety-rating"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "SUV"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol (K15C Smart Hybrid and a Boosterjet turbo) and underbody S-CNG"
+    ],
+    [
+     "Transmission",
+     "Boosterjet turbo: 6-speed manual; K15C: 6-speed manual or automatic"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 7,54,900 (introductory price, terms apply)"
+    ],
+    [
+     "Claimed mileage",
+     ""
+    ],
+    [
+     "Boot space",
+     ""
+    ],
+    [
+     "Fuel tank / battery",
+     "48 litres"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "3995 mm long, 1685 mm high (width not readable in the brochure)"
+    ],
+    [
+     "Colours",
+     "single colours include Pearl Arctic White, Splendid Silver, Sizzling Red, Magma Grey and Bluish Black; dual-tone Pearl Arctic White, Sizzling Red and Lustrous Beige with a Bluish Black roof"
+    ],
+    [
+     "Crash test rating",
+     "5-star Bharat NCAP for adult and child protection (July 2026)"
+    ],
+    [
+     "Airbags",
+     "6, standard across the range"
+    ],
+    [
+     "Other safety features",
+     "Blind View Monitoring, Rear Cross Traffic Alert, Exit Warning Support, ESP, Hill Hold Assist, front and rear parking sensors"
+    ],
+    [
+     "Touchscreen",
+     "25.65 cm (10.1-inch) touchscreen with premium audio"
+    ],
+    [
+     "Sunroof",
+     "electric sunroof (the page does not say which variants)"
+    ],
+    [
+     "ADAS",
+     ""
+    ],
+    [
+     "Price range",
+     "from Rs 7.55 lakh ex-showroom, introductory price (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "Boosterjet turbo petrol 81 kW (110.12 PS) at 5500 rpm, 170 Nm at 2000-3500 rpm; 1.5 litre K15C petrol 75.8 kW (103.05 PS) at 6000 rpm, 139 Nm at 4400 rpm; S-CNG option (brochure)"
+    ],
+    [
+     "Highlights",
+     "electric sunroof, ventilated front seats, 64-colour ambient lighting, 360 view camera, SmartPlay Pro X with built-in Alexa, wireless charger with active cooling"
+    ],
+    [
+     "Interior",
+     "Premium sound system with ARKAMYS tuning, 64-colour ambient lighting, ventilated front seats, wireless charger with active cooling, auto AC panel, SmartPlay Pro X with navigation"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ESP, Hill Hold Assist, TPMS, 360 view camera, front and rear parking sensors, Blind View Monitoring, Rear Cross Traffic Alert, Exit Warning Support"
+    ],
+    [
+     "Colour names",
+     "Pearl Arctic White, Splendid Silver, Sizzling Red, Magma Grey, Bluish Black, and Pearl Arctic White, Sizzling Red or Lustrous Beige with a Bluish Black roof (from the brochure; the full count was not readable)"
+    ]
+   ],
+   "missing": [
+    "Claimed mileage",
+    "Boot space",
+    "Ground clearance",
+    "ADAS"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "VXI AT",
+     "Petrol",
+     "Automatic",
+     "Rs 10.61 lakh",
+     "SmartPlay Pro with ARKAMYS tuning, 4 speakers, steering-mounted controls"
+    ],
+    [
+     "ZXI AT",
+     "Petrol",
+     "Automatic",
+     "Rs 12.05 lakh",
+     "electric sunroof, wireless charger, projector LED headlamps"
+    ],
+    [
+     "ZXI+ AT",
+     "Petrol",
+     "Automatic",
+     "Rs 13.76 lakh",
+     "front ventilated seats, SmartPlay Pro X, 360 degree camera"
+    ]
+   ],
+   "variant_note": "The price page lists only three automatic variants from Rs 10.61 lakh, while the model page shows an introductory price from Rs 7.55 lakh, so the dealer confirms manual and CNG variant prices.",
+   "trims": {
+    "site": "Autocar India",
+    "date": "Jul 2026",
+    "url": "https://www.autocarindia.com/auto-features/which-variant-of-the-2026-maruti-suzuki-brezza-should-you-buy-440839",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "6 airbags, ESP, Hill Hold Assist"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "7-inch touchscreen, wireless Android Auto and Apple CarPlay, ARKAMYS sound, steering-mounted controls, automatic climate control, driver seat height adjust, rear defogger, reverse camera, 16-inch alloys and folding mirrors (turbo Boosterjet)"
+     ],
+     [
+      "ZXi",
+      "over VXi",
+      "electric sunroof, push-button start, LED projector headlamps, 60:40 split rear seat, roof rails, wireless charger, ambient lighting, cruise control, front parking sensors, blind-spot warning, rear cross-traffic alert and TPMS (turbo Boosterjet)"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "10.1-inch touchscreen, ARKAMYS Surround Sense, Suzuki Connect, LED fog lamps, LED DRLs, 360-degree camera, ventilated front seats, leatherette upholstery, 64-colour ambient lighting, 16-inch diamond-cut alloys, blind-spot warning, rear cross-traffic alert, Alexa Auto"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Ertiga",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/ertiga",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/ertiga/document/Arena-Ertiga-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "MPV"
+    ],
+    [
+     "Seating",
+     "7"
+    ],
+    [
+     "Fuel options",
+     "Petrol with Smart Hybrid, and factory S-CNG in VXI and ZXI"
+    ],
+    [
+     "Transmission",
+     "6-speed automatic with paddle shifters; the page FAQ also lists a 5-speed manual"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 8,95,000"
+    ],
+    [
+     "Claimed mileage",
+     "around 20.51 km per litre petrol, 26.11 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "209 litres, up to 803 litres with the third row folded"
+    ],
+    [
+     "Fuel tank / battery",
+     "45 litres"
+    ],
+    [
+     "Ground clearance",
+     "approximately 185 mm"
+    ],
+    [
+     "Size",
+     "4395 x 1735 x 1690 mm, wheelbase 2740 mm"
+    ],
+    [
+     "Colours",
+     "Pearl Metallic Auburn Red, Pearl Arctic White, Splendid Silver, Metallic Magma Grey, Pearl Metallic Oxford Blue, Dignity Brown, and Bluish Black in all variants except LXI"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard"
+    ],
+    [
+     "Other safety features",
+     "HEARTECT platform, Hill Hold Assist, ABS with EBD, tyre pressure monitoring"
+    ],
+    [
+     "Touchscreen",
+     "17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Sunroof",
+     ""
+    ],
+    [
+     "ADAS",
+     ""
+    ],
+    [
+     "Price range",
+     "from Rs 8.95 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "1.5 litre K15C 1462 cc petrol with Smart Hybrid, 75.8 kW at 6000 rpm, 139 Nm; factory CNG"
+    ],
+    [
+     "Highlights",
+     "7 seater with Smart Flexi seating, 3rd row AC with 3 stage control, 6-speed automatic with paddle shifters, SmartPlay Pro 17.78 cm with Surround Sense by ARKAMYS, cruise control, TFT multi-information display"
+    ],
+    [
+     "Interior",
+     "17.78 cm SmartPlay Pro with ARKAMYS Surround Sense, 3rd row AC, rear AC vents, USB Type-C fast charger, Metallic Teak wooden finish dashboard, TFT display with turn-by-turn navigation"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ABS with EBD, Hill Hold Assist, TPMS, cruise control, HEARTECT platform"
+    ],
+    [
+     "Colour names",
+     "Pearl Metallic Auburn Red, Pearl Arctic White, Splendid Silver, Metallic Magma Grey, Pearl Metallic Oxford Blue, Dignity Brown, Bluish Black (not in LXI)"
+    ]
+   ],
+   "missing": [
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
+   ],
+   "conflicts": [
+    "power and torque (75.8 kW vs 103 bhp)"
+   ],
+   "variants": [
+    [
+     "LXi MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 8.95 lakh",
+     "ABS with EBD and Brake Assist, Hill Hold"
+    ],
+    [
+     "VXi MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 9.99 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "VXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 10.97 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "ZXi MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 11.06 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "VXi AT",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 11.34 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "ZXi+ MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 11.84 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "ZXi CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 12.05 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "ZXi AT",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 12.41 lakh",
+     "dual-tone interiors"
+    ],
+    [
+     "ZXi+ AT",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 13.19 lakh",
+     "dual-tone interiors"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "Cars24",
+    "date": "Dec 2024, airbag items left out (6 airbags are standard per the brochure)",
+    "url": "https://www.cars24.com/news/reviews/maruti-suzuki-ertiga-variants-explained-lxi-vxi-zxi-zxi-plus",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "6 airbags, Hill Hold Assist, ESP"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "driver auto window, day/night mirror, electric folding mirrors, Bluetooth, 4 speakers, steering-mounted controls, paddle shifters (automatic), 2nd-row armrest, 2nd-row roof AC with 3-speed control, remote keyless entry, 2nd-row 12V socket"
+     ],
+     [
+      "ZXi",
+      "over VXi",
+      "rear wiper and washer, 7-inch SmartPlay Studio touchscreen, wired Android Auto and Apple CarPlay, Suzuki Connect, smart keyless entry, 3rd-row 12V socket, front fog lamps"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "auto headlamps, 7-inch SmartPlay Pro touchscreen, wireless Android Auto and Apple CarPlay, cruise control, rear parking camera"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Victoris",
+   "network": "Arena",
+   "sources": [
+    "https://www.marutisuzuki.com/arena/victoris",
+    "brochure https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/Victoris/brochures/Victoris_Brochure_Vertical_Aug-26.pdf",
+    "review site https://www.v3cars.com/news/maruti-suzuki-victoris-ground-clearance-and-boot-space-revealed"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "Arena"
+    ],
+    [
+     "Body type",
+     "SUV"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol Smart Hybrid, Strong Hybrid and underbody S-CNG"
+    ],
+    [
+     "Transmission",
+     "5-speed manual, 6-speed automatic with paddle shifters, e-CVT (Strong Hybrid); ALLGRIP Select AWD with the automatic"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 10,59,900"
+    ],
+    [
+     "Claimed mileage",
+     "petrol 21.18 km per litre manual, 21.06 automatic, 19.07 ALLGRIP automatic; Strong Hybrid 28.65; CNG 27.02 km per kg"
+    ],
+    [
+     "Boot space",
+     "439 litres petrol, 320 litres CNG, as reported by V3Cars (Sep 2025), not stated by Maruti"
+    ],
+    [
+     "Fuel tank / battery",
+     "45 litres petrol (CNG 55 litres water equivalent)"
+    ],
+    [
+     "Ground clearance",
+     "210 mm, as reported by V3Cars (Sep 2025), not stated by Maruti"
+    ],
+    [
+     "Size",
+     "4360 x 1795 x 1655 mm, wheelbase 2600 mm"
+    ],
+    [
+     "Colours",
+     "10 combinations: 7 single colours (Eternal Blue, Sizzling Red, Mystic Green, Bluish Black, Splendid Silver, Magma Grey, Pearl Arctic White) and 3 dual-tone with a Bluish Black roof"
+    ],
+    [
+     "Crash test rating",
+     "5-star Bharat NCAP"
+    ],
+    [
+     "Airbags",
+     "6, standard"
+    ],
+    [
+     "Other safety features",
+     "360-degree HD camera with 11 views, front parking assist, electronic parking brake with Brake Hold"
+    ],
+    [
+     "Touchscreen",
+     "SmartPlay Pro X (size not stated)"
+    ],
+    [
+     "Sunroof",
+     "panoramic sunroof (variants not stated)"
+    ],
+    [
+     "ADAS",
+     "Advanced Level 2 ADAS"
+    ],
+    [
+     "Price range",
+     "from Rs 10.60 lakh ex-showroom (upper price not stated)"
+    ],
+    [
+     "Engine",
+     "1.5 litre K15C petrol Smart Hybrid 75.8 kW, 139 Nm; CNG; strong hybrid 68 kW, 122 Nm"
+    ],
+    [
+     "Highlights",
+     "Advanced Level 2 ADAS, panoramic sunroof, Infinity by Harman speakers with Dolby Atmos, 64-colour ambient lighting, 360 degree HD camera with 11 views, powered tailgate with gesture control"
+    ],
+    [
+     "Interior",
+     "Infinity by Harman speakers with Dolby Atmos, 64-colour ambient lighting, 26.03 cm digital cluster, ventilated seats, wireless charging, SmartPlay Pro X with Alexa Auto, dual-tone interiors"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, Advanced Level 2 ADAS, 360 degree HD camera with 11 views, front parking sensor, Electronic Parking Brake with Brake Hold, Suzuki-Tect high-strength steel body"
+    ],
+    [
+     "Colour names",
+     "7 single colours (Eternal Blue, Sizzling Red, Mystic Green, Bluish Black, Splendid Silver, Magma Grey, Pearl Arctic White) and 3 with a Bluish Black roof"
+    ]
+   ],
+   "missing": [],
+   "conflicts": [
+    "starting price (Rs 10.60 lakh vs Rs 10.49 lakh in metadata)"
+   ],
+   "variants": [
+    [
+     "LXI MT",
+     "Petrol",
+     "Manual",
+     "Rs 10.60 lakh",
+     "7 inch SmartPlay Pro touchscreen, 6 airbags, push start"
+    ],
+    [
+     "LXI CNG MT",
+     "S-CNG",
+     "Manual",
+     "Rs 11.65 lakh",
+     "6 airbags, push start"
+    ],
+    [
+     "VXI MT",
+     "Petrol",
+     "Manual",
+     "Rs 11.80 lakh",
+     "Suzuki Connect, TPMS, connected tail lamp"
+    ],
+    [
+     "VXI CNG MT",
+     "S-CNG",
+     "Manual",
+     "Rs 12.85 lakh",
+     "Suzuki Connect, TPMS"
+    ],
+    [
+     "VXI AT",
+     "Petrol",
+     "Automatic",
+     "Rs 13.41 lakh",
+     "Suzuki Connect, TPMS"
+    ],
+    [
+     "ZXI MT",
+     "Petrol",
+     "Manual",
+     "Rs 13.77 lakh",
+     "LED projector headlamps, 10.25 inch digital cluster, powered tailgate with gesture control"
+    ],
+    [
+     "ZXI (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 13.84 lakh",
+     "panoramic sunroof, powered tailgate"
+    ],
+    [
+     "ZXI CNG MT",
+     "S-CNG",
+     "Manual",
+     "Rs 14.82 lakh",
+     "Suzuki Connect, TPMS"
+    ],
+    [
+     "ZXI AT",
+     "Petrol",
+     "Automatic",
+     "Rs 15.33 lakh",
+     "LED projector headlamps, 10.25 inch digital cluster, powered tailgate"
+    ],
+    [
+     "ZXI (O) AT",
+     "Petrol",
+     "Automatic",
+     "Rs 15.40 lakh",
+     "panoramic sunroof, powered tailgate"
+    ],
+    [
+     "ZXI+ MT",
+     "Petrol",
+     "Manual",
+     "Rs 15.54 lakh",
+     "SmartPlay Pro X, 8-speaker Infinity sound"
+    ],
+    [
+     "ZXI+ (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 15.63 lakh",
+     "8-speaker Infinity sound, 64-colour ambient light"
+    ],
+    [
+     "VXI Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 16.43 lakh",
+     "Suzuki Connect, TPMS"
+    ],
+    [
+     "ZXI+ AT (ADAS)",
+     "Petrol",
+     "Automatic",
+     "Rs 17.49 lakh",
+     "8-speaker Infinity sound, 64-colour ambient light, Level 2 ADAS"
+    ],
+    [
+     "ZXI+ (O) AT (ADAS)",
+     "Petrol",
+     "Automatic",
+     "Rs 17.58 lakh",
+     "Level 2 ADAS, panoramic sunroof, 8-speaker Infinity sound"
+    ],
+    [
+     "ZXI Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 18.00 lakh",
+     "LED projector headlamps, 10.25 inch digital cluster, powered tailgate"
+    ],
+    [
+     "ZXI (O) Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 18.59 lakh",
+     "panoramic sunroof, powered tailgate"
+    ],
+    [
+     "ZXI+ AT AllGrip",
+     "Petrol",
+     "Automatic",
+     "Rs 18.84 lakh",
+     "8-speaker Infinity sound, 64-colour ambient light"
+    ],
+    [
+     "ZXI+ (O) AT AllGrip",
+     "Petrol",
+     "Automatic",
+     "Rs 19.42 lakh",
+     "Level 2 ADAS, panoramic sunroof, AllGrip"
+    ],
+    [
+     "ZXI+ Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 19.67 lakh",
+     "8-speaker Infinity sound, 64-colour ambient light"
+    ],
+    [
+     "ZXI+ (O) Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 19.99 lakh",
+     "8-speaker Infinity sound, panoramic sunroof"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "Autocar India",
+    "date": "Sep 2025",
+    "url": "https://www.autocarindia.com/auto-features/maruti-victoris-variants-and-features-explained-437003",
+    "rows": [
+     [
+      "LXi",
+      "base trim",
+      "6 airbags, ESP, traction control, Hill Hold Assist, ISOFIX, 17-inch steel wheels, 7-inch touchscreen, wireless Android Auto and Apple CarPlay, push-button start, auto AC, rear AC vents"
+     ],
+     [
+      "VXi",
+      "over LXi",
+      "reverse camera, TPMS, roof rails, connected tail lights, electric mirrors, seat height adjust, rear USB-C chargers, PM 2.5 filter, 2 tweeters, paddle shifters (automatic), cruise control, 10.25-inch driver display (strong hybrid)"
+     ],
+     [
+      "ZXi",
+      "over VXi",
+      "LED DRLs, auto headlights, LED fog lamps, 17-inch alloy wheels, rear wiper, powered tailgate with gesture control, auto-dimming mirror, 10.25-inch driver display, leatherette seats"
+     ],
+     [
+      "ZXi (O)",
+      "over ZXi",
+      "panoramic sunroof"
+     ],
+     [
+      "ZXi+",
+      "over ZXi",
+      "Level 2 ADAS, machined 17-inch alloys, 10.1-inch touchscreen, ventilated front seats, head-up display, Dolby Atmos, front USB-C chargers, terrain modes (AllGrip)"
+     ],
+     [
+      "ZXi+ (O)",
+      "over ZXi+",
+      "panoramic sunroof"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Baleno",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/baleno",
+    "brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/newbaleno/download-brochure/The-Stunning-New-Baleno-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "Premium hatchback"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol and S-CNG (Delta and Zeta)"
+    ],
+    [
+     "Transmission",
+     "Manual or automatic (AMT / AGS)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "about Rs 5.99 lakh (the page shows Rs 5.99 lakh to 9.99 lakh)"
+    ],
+    [
+     "Claimed mileage",
+     "23.80 km per litre manual, 24.77 AMT; CNG 33.61 km per kg manual, 34.47 AMT (brochure)"
+    ],
+    [
+     "Boot space",
+     "318 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "37 litres petrol (CNG 55 litres water equivalent)"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "3990 x 1745 x 1530 mm, wheelbase 2520 mm"
+    ],
+    [
+     "Colours",
+     "7: Enigmatic Teal Green (new), NEXA Blue, Opulent Red, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6"
+    ],
+    [
+     "Other safety features",
+     "automatic emergency braking, lane keep assist, adaptive cruise control, high beam assist, ESP with Hill Hold Assist"
+    ],
+    [
+     "Touchscreen",
+     "SmartPlay Pro+ (size not stated)"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "ADAS Level 2+ (adaptive cruise, lane keep assist, emergency braking) on the top variant only, per the brochure"
+    ],
+    [
+     "Price range",
+     "Rs 5.99 lakh to Rs 9.99 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "1197 cc Z-Series petrol, 61 kW (82.93 PS) at 5700 rpm, 112.4 Nm at 4500 rpm; S-CNG option (brochure)"
+    ],
+    [
+     "Highlights",
+     "ADAS Level 2+ (top variant), 6 airbags as standard, Head Up Display, 360 view camera, front ventilated seats, SmartPlay Pro+ with Surround Sense by ARKAMYS"
+    ],
+    [
+     "Interior",
+     "SmartPlay Pro+ with ARKAMYS Surround Sense, automatic climate control with rear AC vent, front ventilated seats, wireless charging dock with active cooling, leatherette seats, Head Up Display"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ADAS Level 2+ on the top variant, ESP with Hill Hold Assist, 360 view camera, Adaptive Cruise Control, High Beam Assist"
+    ],
+    [
+     "Colour names",
+     "Enigmatic Teal Green (new), NEXA Blue, Opulent Red, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black"
+    ]
+   ],
+   "missing": [
+    "Ground clearance",
+    "Crash test rating"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "Sigma MT",
+     "Petrol",
+     "Manual",
+     "Rs 5.99 lakh",
+     "halogen projector headlamps, reverse parking sensors, 6 airbags"
+    ],
+    [
+     "Delta MT",
+     "Petrol",
+     "Manual",
+     "Rs 7.00 lakh",
+     "steering-mounted audio controls, electric folding mirrors"
+    ],
+    [
+     "Delta AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 7.50 lakh",
+     "steering-mounted audio controls, electric folding mirrors"
+    ],
+    [
+     "Delta CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 7.92 lakh",
+     "steering-mounted audio controls, 60:40 split rear seat"
+    ],
+    [
+     "Zeta MT",
+     "Petrol",
+     "Manual",
+     "Rs 8.00 lakh",
+     "TPMS, wireless charger, SmartPlay Pro+"
+    ],
+    [
+     "Delta CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 8.42 lakh",
+     "SmartPlay Pro, reverse parking sensors"
+    ],
+    [
+     "Zeta AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 8.50 lakh",
+     "TPMS, wireless charger, SmartPlay Pro+"
+    ],
+    [
+     "Zeta CNG MT",
+     "S-CNG",
+     "Manual",
+     "Rs 8.92 lakh",
+     "TPMS, wireless charger, SmartPlay Pro+"
+    ],
+    [
+     "Alpha MT",
+     "Petrol",
+     "Manual",
+     "Rs 9.10 lakh",
+     "ventilated seats, wireless charger, Clarion sound system"
+    ],
+    [
+     "Zeta CNG AGS",
+     "S-CNG",
+     "Automatic",
+     "Rs 9.42 lakh",
+     "SmartPlay Pro+, LED projector headlamps"
+    ],
+    [
+     "Alpha (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 9.50 lakh",
+     "Level 2 ADAS, ventilated seats"
+    ],
+    [
+     "Alpha AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 9.60 lakh",
+     "ventilated seats, Clarion sound system"
+    ],
+    [
+     "Alpha (O) AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 9.99 lakh",
+     "Level 2 ADAS, ventilated seats"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "Autocar India",
+    "date": "Oct 2026",
+    "url": "https://www.autocarindia.com/auto-features/2026-maruti-baleno-variants-and-features-explained-441020",
+    "rows": [
+     [
+      "Sigma",
+      "base trim",
+      "6 airbags, ESP with Hill Hold, rear defogger, keyless entry, 60:40 split rear seats, power windows all round, 15-inch wheels with covers, halogen projector headlamps, LED tail lights"
+     ],
+     [
+      "Delta",
+      "over Sigma",
+      "TPMS, rear AC vents, rear fast-charging USB A and C, steering-mounted audio controls, electrically folding mirrors, 7-inch touchscreen, wireless Android Auto and Apple CarPlay, 4 speakers"
+     ],
+     [
+      "Zeta",
+      "over Delta",
+      "rear camera, Suzuki Connect, rear wiper and washer, telescopic steering, driver seat height adjust, push-button start, automatic climate control, wireless charger, 9-inch touchscreen, 6-speaker ARKAMYS sound, auto LED projector headlights, 16-inch alloy wheels, LED DRLs"
+     ],
+     [
+      "Alpha",
+      "over Zeta",
+      "360-degree camera, head-up display, cruise control, auto-dimming mirror, auto-folding mirrors, Clarion sound system, leather-wrapped steering, front ventilated seats, semi-leatherette seats, precision-cut alloy wheels"
+     ],
+     [
+      "Alpha (O)",
+      "over Alpha",
+      "Level 2 ADAS: adaptive cruise control, lane keep assist, lane departure warning, emergency braking"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Fronx",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/fronx",
+    "brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/fronx/documents/NEXA-Fronx-Brochure.pdf",
+    "review site https://www.91wheels.com/what-is-the-ground-clearance-of-maruti-suzuki-fronx/199330"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "SUV"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Petrol (1.2 litre Dual Jet with Smart Hybrid, 1.0 litre Boosterjet turbo) and S-CNG"
+    ],
+    [
+     "Transmission",
+     "manual, Auto Gear Shift (AGS) or 6-speed automatic with paddle shifters"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 6,94,900"
+    ],
+    [
+     "Claimed mileage",
+     "1.2 litre 21.79 km per litre manual, 22.89 automatic; 1.0 turbo 21.5 manual, 20.01 automatic; CNG 28.51 km per kg"
+    ],
+    [
+     "Boot space",
+     "308 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "37 litres petrol (CNG 55 litres water equivalent)"
+    ],
+    [
+     "Ground clearance",
+     "190 mm, as listed by 91wheels, not stated by Maruti"
+    ],
+    [
+     "Size",
+     "3995 x 1765 x 1550 mm, wheelbase 2520 mm"
+    ],
+    [
+     "Colours",
+     "7 base colours (Arctic White, Earthen Brown, Opulent Red, Splendid Silver, Grandeur Grey, Bluish Black, NEXA Blue) in 10 combinations including roof colours"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, front, side and curtain"
+    ],
+    [
+     "Other safety features",
+     "HEARTECT platform, Hill Hold Assist, ABS with EBD, ESP, 360-degree camera, head-up display"
+    ],
+    [
+     "Touchscreen",
+     "9-inch (22.86 cm) SmartPlay Pro+"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "Rs 6.95 lakh to Rs 12.08 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "1.2 litre K-Series Dual Jet 66 kW (89.73 PS), 113 Nm (CNG 57 kW, 98.5 Nm); 1.0 litre Boosterjet turbo 73.6 kW (100.06 PS), 147.6 Nm (brochure)"
+    ],
+    [
+     "Highlights",
+     "Head Up Display, 360 view camera, wireless charging dock, Surround Sense by ARKAMYS, cruise control, SmartPlay Pro+ 22.86 cm touchscreen"
+    ],
+    [
+     "Interior",
+     "SmartPlay Pro+ 22.86 cm with Surround Sense by ARKAMYS, rear AC vents, wireless charging dock, Head Up Display"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ABS with EBD, ESP, Hill Hold Assist, 360 view camera, cruise control, HEARTECT platform"
+    ],
+    [
+     "Colour names",
+     "7 base colours (Arctic White, Earthen Brown, Opulent Red, Splendid Silver, Grandeur Grey, Bluish Black, NEXA Blue) and dual-tone combinations"
+    ]
+   ],
+   "missing": [
+    "Crash test rating"
+   ],
+   "conflicts": [
+    "variant count (13 vs 14)"
+   ],
+   "variants": [
+    [
+     "Sigma MT",
+     "Petrol",
+     "Manual",
+     "Rs 6.95 lakh",
+     "halogen projector headlamps, Hill Hold Assist, 6 airbags"
+    ],
+    [
+     "Delta MT",
+     "Petrol",
+     "Manual",
+     "Rs 7.80 lakh",
+     "17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Sigma CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 7.99 lakh",
+     "Hill Hold Assist, 6 airbags"
+    ],
+    [
+     "Delta Plus",
+     "Petrol",
+     "Manual",
+     "Rs 8.20 lakh",
+     "LED multi-reflector headlamps"
+    ],
+    [
+     "Delta AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 8.30 lakh",
+     "17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Delta Plus AGS",
+     "Petrol",
+     "Automatic",
+     "Rs 8.70 lakh",
+     "LED multi-reflector headlamps"
+    ],
+    [
+     "Delta CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 8.79 lakh",
+     "17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Delta Plus DiTC",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 9.02 lakh",
+     "LED multi-reflector headlamps"
+    ],
+    [
+     "Zeta MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 9.81 lakh",
+     "LED multi-reflector headlamps, 17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Alpha MT Dual Tone",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 10.80 lakh",
+     "22.86 cm SmartPlay Pro+"
+    ],
+    [
+     "Zeta AT",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 11.09 lakh",
+     "17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Alpha AT Dual Tone",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 12.08 lakh",
+     "22.86 cm SmartPlay Pro+"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "CarDekho",
+    "date": "Jan 2023, airbag items left out (6 airbags are now standard per the brochure)",
+    "url": "https://www.cardekho.com/india-car-news/heres-what-each-variant-of-the-maruti-fronx-features-30288.htm",
+    "rows": [
+     [
+      "Sigma",
+      "base trim",
+      "halogen projector headlamps, 16-inch steel wheels, dual-tone interior, keyless entry, 60:40 rear seats, auto AC, ESP, Hill Hold Assist, ISOFIX"
+     ],
+     [
+      "Delta",
+      "over Sigma",
+      "electrically adjustable and folding mirrors, steering-mounted controls, 7-inch touchscreen, Android Auto and Apple CarPlay, 4 speakers"
+     ],
+     [
+      "Delta Plus",
+      "over Delta",
+      "auto LED headlamps, LED DRLs, alloy wheels"
+     ],
+     [
+      "Zeta",
+      "over Delta Plus",
+      "rear wiper and washer, wireless charger, paddle shifters (automatic), telescopic steering, push-button start, driver seat height adjust, rear AC vents, rear fast-charging sockets, 2 tweeters, Suzuki Connect, rear parking camera"
+     ],
+     [
+      "Alpha",
+      "over Zeta",
+      "dual-tone paint, leather-wrapped steering, cruise control, auto-folding mirrors, 9-inch touchscreen, wireless Android Auto and Apple CarPlay, head-up display, 360-degree camera, auto-dimming mirror"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Grand Vitara",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/grand-vitara",
+    "brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/grand-vitara/sigma/documents/NEXA-Grand-Vitara-brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "SUV"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Strong Hybrid, petrol with Smart Hybrid, and factory S-CNG (Delta and Zeta)"
+    ],
+    [
+     "Transmission",
+     "e-CVT (Strong Hybrid), manual and 6-speed automatic with paddle shifters; ALLGRIP SELECT 4x4 in Alpha and Alpha (O)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 10,76,500"
+    ],
+    [
+     "Claimed mileage",
+     "Strong Hybrid up to 27.97 km per litre, Smart Hybrid 19.38 to 21.11, CNG 26.6 km per kg"
+    ],
+    [
+     "Boot space",
+     "265 to 373 litres"
+    ],
+    [
+     "Fuel tank / battery",
+     "45 litres"
+    ],
+    [
+     "Ground clearance",
+     "210 mm"
+    ],
+    [
+     "Size",
+     "4345 x 1795 x 1645 mm, wheelbase 2600 mm"
+    ],
+    [
+     "Colours",
+     "10: NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Chestnut Brown, Opulent Red, Midnight Black and 3 dual-tone with a black roof"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard (front, side and curtain)"
+    ],
+    [
+     "Other safety features",
+     "Hill Descent Control, Hill Hold Assist, tyre pressure monitoring, 360-degree camera, electronic parking brake, Suzuki TECT platform"
+    ],
+    [
+     "Touchscreen",
+     "22.86 cm SmartPlay Pro+"
+    ],
+    [
+     "Sunroof",
+     "panoramic sunroof (listed with the ALLGRIP SELECT 4x4 variants)"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "Rs 10.77 lakh to Rs 19.77 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "1.5 litre K15C Smart Hybrid petrol 75.8 kW (103.06 PS) at 6000 rpm, 139 Nm; 1490 cc strong hybrid 68 kW engine plus 59 kW motor, 85 kW (115.56 PS) combined, e-CVT; CNG option (brochure)"
+    ],
+    [
+     "Highlights",
+     "panoramic sunroof, Head Up Display, 360 view camera, ventilated seats, Premium Sound System by Clarion, AllGrip Select 4x4"
+    ],
+    [
+     "Interior",
+     "Premium Sound System by Clarion, ambient lighting, wireless charging dock, 17.78 cm digital instrument cluster, 22.86 cm SmartPlay Pro+ with Android Auto and Apple CarPlay, ventilated seats, 8-way power driver seat"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, Hill Hold Assist, Hill Descent Control, TPMS, 360 view camera, Electronic Parking Brake"
+    ],
+    [
+     "Colour names",
+     "NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Chestnut Brown, Opulent Red, Midnight Black and 3 dual-tone options"
+    ]
+   ],
+   "missing": [
+    "Crash test rating"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "Sigma MT",
+     "Petrol",
+     "Manual",
+     "Rs 10.77 lakh",
+     "6 airbags, rear parking sensors, Hill Hold Assist"
+    ],
+    [
+     "Delta MT",
+     "Petrol",
+     "Manual",
+     "Rs 12.15 lakh",
+     "SmartPlay Pro, Suzuki Connect, TPMS"
+    ],
+    [
+     "Delta MT CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 13.05 lakh",
+     "SmartPlay Pro, Suzuki Connect, TPMS"
+    ],
+    [
+     "Delta AT",
+     "Petrol",
+     "Automatic",
+     "Rs 13.50 lakh",
+     "Electronic Parking Brake, paddle shifters, TPMS"
+    ],
+    [
+     "Zeta MT",
+     "Petrol",
+     "Manual",
+     "Rs 14.00 lakh",
+     "auto headlamps, air purifier, front ventilated seats"
+    ],
+    [
+     "Zeta (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 14.04 lakh",
+     "auto headlamps, air purifier, front ventilated seats"
+    ],
+    [
+     "Zeta MT CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 14.80 lakh",
+     "air purifier, front ventilated seats"
+    ],
+    [
+     "Zeta AT",
+     "Petrol",
+     "Automatic",
+     "Rs 15.35 lakh",
+     "Electronic Parking Brake, front ventilated seats"
+    ],
+    [
+     "Zeta (O) AT",
+     "Petrol",
+     "Automatic",
+     "Rs 15.45 lakh",
+     "Electronic Parking Brake, front ventilated seats"
+    ],
+    [
+     "Alpha MT",
+     "Petrol",
+     "Manual",
+     "Rs 15.50 lakh",
+     "8-way powered driver seat, leatherette seats, 17 inch alloys"
+    ],
+    [
+     "Alpha (O) MT",
+     "Petrol",
+     "Manual",
+     "Rs 15.54 lakh",
+     "8-way powered driver seat, leatherette seats"
+    ],
+    [
+     "Delta+ Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 16.68 lakh",
+     "EV mode, air purifier, front ventilated seats"
+    ],
+    [
+     "Alpha AT",
+     "Petrol",
+     "Automatic",
+     "Rs 16.85 lakh",
+     "8-way powered driver seat, Electronic Parking Brake"
+    ],
+    [
+     "Alpha (O) AT",
+     "Petrol",
+     "Automatic",
+     "Rs 16.89 lakh",
+     "8-way powered driver seat, Electronic Parking Brake"
+    ],
+    [
+     "Zeta+ Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 18.12 lakh",
+     "EV mode, front ventilated seats"
+    ],
+    [
+     "Alpha AllGrip",
+     "Petrol",
+     "Automatic",
+     "Rs 18.20 lakh",
+     "AllGrip 4x4, drive mode selector, 8-way powered driver seat"
+    ],
+    [
+     "Zeta+ (O) Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 18.71 lakh",
+     "EV mode, front ventilated seats"
+    ],
+    [
+     "Alpha (O) AllGrip",
+     "Petrol",
+     "Automatic",
+     "Rs 18.78 lakh",
+     "AllGrip 4x4, drive mode selector"
+    ],
+    [
+     "Alpha+ Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 19.71 lakh",
+     "Head Up Display, 8-way powered driver seat"
+    ],
+    [
+     "Alpha+ (O) Strong Hybrid",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 19.77 lakh",
+     "Head Up Display, 8-way powered driver seat"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "Autocar India",
+    "date": "2026 (variant page)",
+    "url": "https://www.autocarindia.com/cars/maruti-suzuki/grand-vitara/variants",
+    "rows": [
+     [
+      "Sigma",
+      "base trim",
+      "6 airbags, ESP, rear parking sensors, LED tail lamps, 4.2-inch display, push-button start"
+     ],
+     [
+      "Delta",
+      "over Sigma",
+      "7-inch touchscreen, Apple CarPlay and Android Auto, 4 speakers, rear camera, TPMS, cruise control, Suzuki Connect, automatic with paddle shifters, CNG option"
+     ],
+     [
+      "Delta+",
+      "over Delta",
+      "strong hybrid, 7-inch colour display, drive modes"
+     ],
+     [
+      "Zeta",
+      "over Delta",
+      "dual-tone paint options, LED headlamps, ambient lighting, front ventilated seats, air purifier, wireless charger, 9-inch touchscreen, 6-speaker Clarion sound"
+     ],
+     [
+      "Zeta (O)",
+      "over Zeta",
+      "panoramic sunroof"
+     ],
+     [
+      "Zeta+",
+      "over Zeta",
+      "strong hybrid"
+     ],
+     [
+      "Zeta+ (O)",
+      "over Zeta+",
+      "panoramic sunroof"
+     ],
+     [
+      "Alpha",
+      "over Zeta",
+      "head-up display, 8-way powered driver seat, 360-degree camera, leatherette seats, machined alloy wheels"
+     ],
+     [
+      "Alpha (O)",
+      "over Alpha",
+      "panoramic sunroof"
+     ],
+     [
+      "Alpha+",
+      "over Alpha",
+      "strong hybrid, remote AC via app, puddle lamps"
+     ],
+     [
+      "Alpha+ (O)",
+      "over Alpha+",
+      "panoramic sunroof"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "XL6",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/xl6",
+    "brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/xl6/Documents/NEXA-Xl6-Brochure.pdf",
+    "review site https://www.v3cars.com/variant-explained/maruti-suzuki-nexa-xl6-petrol-variants-explained-which-one-to-buy"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "Premium MPV"
+    ],
+    [
+     "Seating",
+     "6"
+    ],
+    [
+     "Fuel options",
+     "Petrol and factory S-CNG (Zeta)"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or 6-speed automatic with paddle shifters"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 11,67,300"
+    ],
+    [
+     "Claimed mileage",
+     "20.97 km per litre manual, 20.27 automatic, 26.32 km per kg CNG"
+    ],
+    [
+     "Boot space",
+     "209 litres behind the third row, 550 litres with it folded, as listed by V3Cars (Sep 2025), not stated by Maruti"
+    ],
+    [
+     "Fuel tank / battery",
+     "45 litres petrol (CNG 60 litres water equivalent)"
+    ],
+    [
+     "Ground clearance",
+     "180 mm, as listed by V3Cars (Sep 2025), not stated by Maruti"
+    ],
+    [
+     "Size",
+     "4485 x 1775 x 1745 mm, wheelbase 2740 mm"
+    ],
+    [
+     "Colours",
+     "10: NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black, Brave Khaki and Opulent Red (Zeta and Alpha only), plus Splendid Silver, Opulent Red and Brave Khaki with a Bluish Black roof (Alpha+ only)"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard"
+    ],
+    [
+     "Other safety features",
+     "360-degree view camera, HEARTECT platform, ESP, Hill Hold Assist, tyre pressure monitoring"
+    ],
+    [
+     "Touchscreen",
+     "17.78 cm SmartPlay Pro"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "Rs 11.67 lakh to Rs 14.73 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "1.5 litre K15C 1462 cc Smart Hybrid petrol, 75.8 kW at 6000 rpm, 139 Nm at 4300 rpm; CNG option (brochure)"
+    ],
+    [
+     "Highlights",
+     "6 seater, 360 view camera, cruise control, SmartPlay Pro 17.78 cm, quad chamber LED reflector headlamps, 6 airbags"
+    ],
+    [
+     "Interior",
+     "premium sound system, auto climate control, 17.78 cm SmartPlay Pro with wired Android Auto and Apple CarPlay, 17.78 cm coloured multi-information display"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, ESP, Hill Hold Assist, TPMS, 360 view camera, cruise control"
+    ],
+    [
+     "Colour names",
+     "NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black, Brave Khaki and Opulent Red (Zeta and Alpha only), and Splendid Silver, Opulent Red or Brave Khaki with a Bluish Black roof (Alpha+ only)"
+    ]
+   ],
+   "missing": [
+    "Crash test rating"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "Zeta MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 11.67 lakh",
+     "cruise control, 17.78 cm SmartPlay, ESP with Hill Hold"
+    ],
+    [
+     "Alpha MT",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 12.64 lakh",
+     "360 view camera, cruise control"
+    ],
+    [
+     "Zeta CNG",
+     "S-CNG",
+     "Manual",
+     "Rs 12.66 lakh",
+     "cruise control, ESP with Hill Hold"
+    ],
+    [
+     "Zeta AT",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 13.02 lakh",
+     "cruise control, 17.78 cm SmartPlay"
+    ],
+    [
+     "Alpha Plus MT Dual Tone",
+     "Petrol Smart Hybrid",
+     "Manual",
+     "Rs 13.38 lakh",
+     "360 view camera, cruise control"
+    ],
+    [
+     "Alpha AT",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 13.99 lakh",
+     "360 view camera, cruise control"
+    ],
+    [
+     "Alpha Plus AT Dual Tone",
+     "Petrol Smart Hybrid",
+     "Automatic",
+     "Rs 14.72 lakh",
+     "360 view camera, cruise control"
+    ]
+   ],
+   "variant_note": "",
+   "trims": {
+    "site": "V3Cars",
+    "date": "Sep 2025",
+    "url": "https://www.v3cars.com/variant-explained/maruti-suzuki-nexa-xl6-petrol-variants-explained-which-one-to-buy",
+    "rows": [
+     [
+      "Zeta",
+      "base trim",
+      "6 airbags, ESP, Hill Hold Assist, 7-inch SmartPlay Pro touchscreen, cruise control, 2nd-row AC vents, push-button start"
+     ],
+     [
+      "Alpha",
+      "over Zeta",
+      "360-degree camera, IR-cut windscreen, UV-cut windows, auto headlamps, auto-folding mirrors, voice commands, leather-wrapped steering, leather upholstery"
+     ],
+     [
+      "Alpha Plus",
+      "over Alpha",
+      "TPMS, ventilated front seats, rear spoiler, chrome side detailing"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "Jimny",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/jimny",
+    "brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/jimny/documents/NEXA-Jimny-Brochure.pdf"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "Off-roading SUV"
+    ],
+    [
+     "Seating",
+     "4"
+    ],
+    [
+     "Fuel options",
+     "Petrol (1.5 litre)"
+    ],
+    [
+     "Transmission",
+     "5-speed manual or 4-speed automatic; ALLGRIP PRO 4x4 with low-range gears"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 12,69,000"
+    ],
+    [
+     "Claimed mileage",
+     "16.94 km per litre manual, 16.39 automatic"
+    ],
+    [
+     "Boot space",
+     "211 litres with the rear seat up, 332 litres folded"
+    ],
+    [
+     "Fuel tank / battery",
+     "40 litres"
+    ],
+    [
+     "Ground clearance",
+     "210 mm"
+    ],
+    [
+     "Size",
+     "3985 x 1645 x 1720 mm, wheelbase 2590 mm"
+    ],
+    [
+     "Colours",
+     "7 listed: Kinetic Yellow and Sizzling Red (each with a Bluish Black roof), NEXA Blue, Bluish Black, Granite Gray, Pearl Arctic White, and Sizzling Red (Zeta only)"
+    ],
+    [
+     "Crash test rating",
+     ""
+    ],
+    [
+     "Airbags",
+     "6, standard across all variants"
+    ],
+    [
+     "Other safety features",
+     "Hill Hold Assist, Hill Descent Control, brake limited slip differential"
+    ],
+    [
+     "Touchscreen",
+     "touchscreen (size not stated)"
+    ],
+    [
+     "Sunroof",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "ADAS",
+     "not in the official brochure's feature list"
+    ],
+    [
+     "Price range",
+     "Rs 12.69 lakh to Rs 14.77 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "1.5 litre K15B 1462 cc petrol, 77.1 kW (104.8 PS) at 6000 rpm, 134.2 Nm"
+    ],
+    [
+     "Highlights",
+     "Hill Descent Control, Brake LSD, 210 mm ground clearance, adaptive cruise control on automatic, LED headlamps, 6 airbags"
+    ],
+    [
+     "Interior",
+     "automatic climate control, touchscreen infotainment (size not stated)"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, Hill Hold Assist, Hill Descent Control, Brake LSD, ABS"
+    ],
+    [
+     "Colour names",
+     "Kinetic Yellow with Bluish Black roof, Sizzling Red with Bluish Black roof, NEXA Blue, Bluish Black, Granite Gray, Pearl Arctic White, Sizzling Red (Zeta only)"
+    ]
+   ],
+   "missing": [
+    "Crash test rating"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "Zeta PRO",
+     "Petrol",
+     "Manual",
+     "Rs 12.69 lakh",
+     "rear view camera, 6 airbags, 17.78 cm touchscreen"
+    ],
+    [
+     "Alpha PRO Dual Tone",
+     "Petrol",
+     "Manual",
+     "Rs 13.71 lakh",
+     "LED headlamp washers, cruise control, 22.86 cm touchscreen"
+    ],
+    [
+     "Zeta PRO AT",
+     "Petrol",
+     "Automatic",
+     "Rs 13.75 lakh",
+     "rear view camera, 17.78 cm touchscreen"
+    ],
+    [
+     "Alpha PRO AT Dual Tone",
+     "Petrol",
+     "Automatic",
+     "Rs 14.77 lakh",
+     "LED headlamp washers, cruise control, 22.86 cm touchscreen"
+    ]
+   ],
+   "variant_note": "",
+   "trims": null
+  },
+  {
+   "model": "Invicto",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/invicto",
+    "brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/invicto/documents/NEXA-Invicto-Brochure.pdf",
+    "crash test https://www.marutisuzuki.com/corporate/media/press-releases/2025/september/maruti-suzuki-invicto-indias-premium-strong-hybrid-uv-secures-5star-safety-rating"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "Premium MPV"
+    ],
+    [
+     "Seating",
+     "7 or 8 (Zeta+), 7 (Alpha+)"
+    ],
+    [
+     "Fuel options",
+     "Strong Hybrid (2.0 litre)"
+    ],
+    [
+     "Transmission",
+     "e-CVT"
+    ],
+    [
+     "Starting ex-showroom price",
+     "Rs 25,27,400"
+    ],
+    [
+     "Claimed mileage",
+     "23.24 km per litre"
+    ],
+    [
+     "Boot space",
+     ""
+    ],
+    [
+     "Fuel tank / battery",
+     ""
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     ""
+    ],
+    [
+     "Colours",
+     "4: NEXA Blue (Celestial), Stellar Bronze, Majestic Silver, Mystic White"
+    ],
+    [
+     "Crash test rating",
+     "5-star Bharat NCAP (September 2025)"
+    ],
+    [
+     "Airbags",
+     "6 (front, side and curtain)"
+    ],
+    [
+     "Other safety features",
+     "360-degree view camera, Suzuki Connect with e-Call button, tyre pressure monitoring"
+    ],
+    [
+     "Touchscreen",
+     "SmartPlay Magnum+ (size not stated)"
+    ],
+    [
+     "Sunroof",
+     "panoramic sunroof on Alpha+"
+    ],
+    [
+     "ADAS",
+     ""
+    ],
+    [
+     "Price range",
+     "Rs 25.27 lakh to Rs 29.05 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "2.0 litre strong hybrid with e-CVT (power, torque and battery not stated)"
+    ],
+    [
+     "Highlights",
+     "7 or 8 seater (Zeta+), 7 seater (Alpha+), panoramic sunroof (Alpha+), ventilated seats, 8-way power driver seat with memory, 360 view camera, ambient lighting"
+    ],
+    [
+     "Interior",
+     "SmartPlay Magnum+ with premium sound, ambient lighting, auto climate control with rear AC vents, ventilated seats, 8-way power driver seat with memory, digital multi-information display"
+    ],
+    [
+     "Safety and driving aids",
+     "6 airbags, 360 view camera with dynamic guidelines, TPMS, Suzuki Connect with e-Call, cruise control (Zeta+), Electronic Power Brake"
+    ],
+    [
+     "Colour names",
+     "NEXA Blue Celestial, Stellar Bronze, Majestic Silver, Mystic White"
+    ]
+   ],
+   "missing": [
+    "Boot space",
+    "Fuel tank / battery",
+    "Ground clearance",
+    "Size",
+    "ADAS"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "Zeta Plus 7 seater",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 25.27 lakh",
+     "2nd-row captain seats, roof AC vents for rows 2 and 3, drive modes"
+    ],
+    [
+     "Zeta Plus 8 seater",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 25.62 lakh",
+     "2nd-row 60:40 bench, roof AC vents for rows 2 and 3, drive modes"
+    ],
+    [
+     "Alpha Plus 7 seater",
+     "Strong Hybrid",
+     "Automatic",
+     "Rs 28.95 lakh",
+     "panoramic sunroof with ambient lights, 360 view camera, ventilated front seats"
+    ]
+   ],
+   "variant_note": "The price page lists the top variant at Rs 28,95,500 while the header range goes to Rs 29.05 lakh.",
+   "trims": {
+    "site": "ZigWheels",
+    "date": "Jul 2023",
+    "url": "https://zigwheels.com/news-features/general-news/maruti-invicto-variant-wise-feature-split-detailed/50348",
+    "rows": [
+     [
+      "Zeta Plus",
+      "base trim",
+      "LED automatic headlights, alloy wheels, ambient lighting, 2nd-row captain seats (7-seater), automatic climate control, paddle shifters, cruise control, 8-inch touchscreen, 6 speakers, Apple CarPlay and Android Auto, 6 airbags, rear camera, electronic parking brake with auto hold"
+     ],
+     [
+      "Alpha Plus",
+      "over Zeta Plus",
+      "panoramic sunroof, leatherette seats, powered tailgate, 8-way powered driver seat, 2nd-row climate control, 10.1-inch touchscreen, wireless Apple CarPlay, TPMS, 360-degree camera, front and rear parking sensors, auto-dimming mirror, ISOFIX"
+     ]
+    ]
+   }
+  },
+  {
+   "model": "e VITARA",
+   "network": "NEXA",
+   "sources": [
+    "https://www.nexaexperience.com/e-vitara",
+    "brochure https://www.nexaexperience.com/content/dam/msil/ev/in/en/assets/cars/e-vitara/brochure/NEXA-eVITARA-Brochure-Mobile-.pdf",
+    "crash test https://www.marutisuzuki.com/corporate/media/press-releases/2025/december/indias-first-global-ev-maruti-suzuki-e-vitara-receives-5-star-bharat-ncap-safety-rating"
+   ],
+   "facts": [
+    [
+     "Showroom network",
+     "NEXA"
+    ],
+    [
+     "Body type",
+     "Electric SUV"
+    ],
+    [
+     "Seating",
+     "5"
+    ],
+    [
+     "Fuel options",
+     "Electric (no petrol)"
+    ],
+    [
+     "Transmission",
+     "Electric drive (four drive modes: Eco, Normal, Sports, Snow)"
+    ],
+    [
+     "Starting ex-showroom price",
+     "about Rs 16.19 lakh"
+    ],
+    [
+     "Claimed mileage",
+     "ARAI certified range 543 km (61 kWh battery)"
+    ],
+    [
+     "Boot space",
+     ""
+    ],
+    [
+     "Fuel tank / battery",
+     "49 kWh (Delta, 440 km certified range) or 61 kWh (Zeta and Alpha, 543 km) battery; DC fast charge 10 to 80 percent in about 45 minutes"
+    ],
+    [
+     "Ground clearance",
+     ""
+    ],
+    [
+     "Size",
+     "4275 x 1800 x 1640 mm, wheelbase 2700 mm, turning radius 5.2 m (web brochure)"
+    ],
+    [
+     "Colours",
+     "10: 4 dual-tone and 6 single-tone, including Arctic White, Splendid Silver, NEXA Blue, Land Breeze Green, Opulent Red"
+    ],
+    [
+     "Crash test rating",
+     "5-star Bharat NCAP for adult and child protection (December 2025)"
+    ],
+    [
+     "Airbags",
+     "7, including a driver knee airbag"
+    ],
+    [
+     "Other safety features",
+     "ESP, rear camera, parking sensors, acoustic vehicle alerting system"
+    ],
+    [
+     "Touchscreen",
+     "25.65 cm (10.1-inch) display"
+    ],
+    [
+     "Sunroof",
+     "sunroof with fixed glass"
+    ],
+    [
+     "ADAS",
+     "ADAS Level 2 with 15 plus features"
+    ],
+    [
+     "Price range",
+     "Rs 16.19 lakh to Rs 20.21 lakh ex-showroom"
+    ],
+    [
+     "Engine",
+     "electric: 49 kWh or 61 kWh battery; 543 km ARAI range for the 61 kWh (49 kWh range, motor power and charging time not stated). Battery warranty 8 years or 1,60,000 km; 7.4 kW AC wall box charger included"
+    ],
+    [
+     "Highlights",
+     "ADAS Level 2 with 15+ features, 543 km claimed range (61 kWh), 5-star Bharat NCAP rating, ventilated front seats, 10.1 inch infotainment, drive modes Eco, Normal, Sports, Snow"
+    ],
+    [
+     "Interior",
+     "multi-colour ambient lighting, wireless charger, 26.04 cm (10.25 inch) multi-information display, ventilated front seats, 10-way power driver seat, 25.65 cm (10.1 inch) infotainment"
+    ],
+    [
+     "Safety and driving aids",
+     "7 airbags including a driver knee airbag, ADAS Level 2 (lane departure warning, adaptive cruise, high beam assist, emergency braking), ESP, rear camera with parking sensors, AVAS pedestrian alert"
+    ],
+    [
+     "Colour names",
+     "10 combinations (6 single colour, 4 dual-tone)"
+    ]
+   ],
+   "missing": [
+    "Boot space",
+    "Ground clearance"
+   ],
+   "conflicts": [],
+   "variants": [
+    [
+     "Delta",
+     "Electric",
+     "Automatic",
+     "not listed",
+     "49 kWh battery, 440 km certified range, 105.8 kW"
+    ],
+    [
+     "Zeta",
+     "Electric",
+     "Automatic",
+     "not listed",
+     "61 kWh battery, 543 km certified range, 128 kW"
+    ],
+    [
+     "Alpha",
+     "Electric",
+     "Automatic",
+     "not listed",
+     "61 kWh battery, 543 km certified range, 128 kW, sunroof with fixed glass"
+    ]
+   ],
+   "variant_note": "The price page names Delta, Zeta and Alpha but lists no variant prices (the model page gives Rs 16.19 lakh to Rs 20.21 lakh); it mentions an introductory battery-as-a-service offer, which the NEXA dealer explains.",
+   "trims": {
+    "site": "Autocar India",
+    "date": "Feb 2026",
+    "url": "https://www.autocarindia.com/auto-features/variants-and-features-of-maruti-e-vitara-explained-440239",
+    "rows": [
+     [
+      "Delta",
+      "base trim",
+      "49 kWh battery, 10.25-inch driver display, 10.1-inch touchscreen, wireless Android Auto and Apple CarPlay, 4 speakers, automatic climate control with rear vents, 7 airbags, front and rear parking sensors, TPMS, electronic parking brake with auto hold, sliding and reclining rear seats, LED projector headlights, LED fog lamps, 18-inch alloy wheels, drive modes, regenerative braking levels"
+     ],
+     [
+      "Zeta",
+      "over Delta",
+      "61 kWh battery, wireless phone charger, rear parking camera, parcel tray"
+     ],
+     [
+      "Alpha",
+      "over Zeta",
+      "Level 2 ADAS, 360-degree camera, ventilated front seats, 10-way powered driver seat, fixed glass roof, 8-speaker Infinity sound with subwoofer, semi-leatherette seats"
+     ]
+    ]
+   }
+  }
+ ]
+}

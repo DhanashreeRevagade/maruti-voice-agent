@@ -12,8 +12,9 @@ const TABS = {
             'Call ID', 'Status', 'Updated at', 'Change note'],
   handoff: ['Requested at', 'Call ID', 'Reason', 'Name', 'Phone', 'Priority'],
   transcript: ['Ended at', 'Call ID', 'Duration (s)', 'Models', 'Turns', 'Transcript JSON', 'Issue resolved', 'Ended by'],
+  evalrun: ['Run at', 'Suite', 'Brain', 'Passed', 'Total', 'Hard failures', 'Judge flags', 'Failed cases', 'Gate', 'Commit'],
 };
-const TAB_NAMES = { booking: 'Bookings', handoff: 'Human handoffs', transcript: 'Call transcripts' };
+const TAB_NAMES = { booking: 'Bookings', handoff: 'Human handoffs', transcript: 'Call transcripts', evalrun: 'Test runs' };
 // Booking columns (0-based)
 const C = { id: 1, kind: 2, date: 3, time: 4, name: 5, phone: 6, car: 7, loc: 8, details: 9, call: 10, status: 11, updated: 12, note: 13 };
 
@@ -99,6 +100,18 @@ function doGet(e) {
       booking_id: r[C.id], kind: r[C.kind], date: r[C.date], time: r[C.time], name: r[C.name], phone: last10(r[C.phone]),
       car_model: r[C.car], location: r[C.loc], details: r[C.details], status: r[C.status] || 'Booked' })) });
   }
+  if (p.action === 'dump') {
+    // Read-only copy of every tab for the /data and /admin pages. The page's server masks names and
+    // phone numbers before anything reaches a browser.
+    const out = {};
+    Object.keys(TAB_NAMES).forEach(k => {
+      const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB_NAMES[k]);
+      const v = sh ? sh.getDataRange().getValues() : [];
+      const limit = Number(p.limit || 300);
+      out[k] = { header: v.length ? v[0] : TABS[k], rows: v.slice(1).slice(-limit) };
+    });
+    return json({ ok: true, tabs: out });
+  }
   return json({ ok: false, error: 'unknown action' });
 }
 
@@ -138,6 +151,8 @@ function doPost(e) {
       b.sh.getRange(row, C.status + 1, 1, 3).setValues([['Updated', now, ch.note || '']]);
     } else if (body.action === 'handoff') {
       sheetFor('handoff').appendRow([now, r.call_id || '', r.reason || '', r.name || '', "'" + (r.phone || ''), r.priority || '']);
+    } else if (body.action === 'evalrun') {
+      sheetFor('evalrun').appendRow([now, r.suite, r.brain, r.passed, r.total, r.hard, r.judge, r.failed, r.gate, r.commit]);
     } else if (body.action === 'transcript') {
       const t = JSON.stringify(r.turns || []);
       sheetFor('transcript').appendRow([now, r.call_id, r.duration_s, r.models, (r.turns || []).length, t.slice(0, 49000),
