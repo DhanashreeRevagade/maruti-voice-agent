@@ -166,29 +166,7 @@ DETAILS: dict[str, dict] = {
         colour_count=10, colours="10 combinations (6 single colour, 4 dual-tone)"),
 }
 
-# Variant-level facts that an official page or brochure states. Rows: label -> {variant: value}.
-# A variant not named in a row is "not stated" for that row.
-VARIANTS: dict[str, dict] = {
-    "Swift": dict(
-        order=["LXi", "VXi", "VXi (O)", "ZXi", "ZXi+"], source="Swift brochure (Maruti Suzuki)",
-        rows={
-            "Air conditioning": {"LXi": "Manual", "VXi": "Manual", "VXi (O)": "Manual", "ZXi": "Automatic", "ZXi+": "Automatic"},
-            "LED projector and auto headlamps": {"LXi": "No", "VXi": "No", "VXi (O)": "No", "ZXi": "Yes", "ZXi+": "Yes"},
-            "Airbags": {v: "6" for v in ["LXi", "VXi", "VXi (O)", "ZXi", "ZXi+"]},
-        }),
-    "Ertiga": dict(
-        order=["LXI", "VXI", "ZXI"], source="Ertiga page",
-        rows={"Factory CNG": {"VXI": "Yes", "ZXI": "Yes"},
-              "Bluish Black colour": {"LXI": "No", "VXI": "Yes", "ZXI": "Yes"}}),
-    "Dzire": dict(order=["VXI", "ZXI"], source="Dzire page", rows={"Factory CNG": {"VXI": "Yes", "ZXI": "Yes"}}),
-    "Baleno": dict(order=["Delta", "Zeta"], source="Baleno page", rows={"S-CNG": {"Delta": "Yes", "Zeta": "Yes"}}),
-    "Grand Vitara": dict(order=["Delta", "Zeta"], source="Grand Vitara page", rows={"CNG": {"Delta": "Yes", "Zeta": "Yes"}}),
-    "Jimny": dict(order=["Zeta", "Alpha"], source="Jimny page",
-                  rows={"Sizzling Red colour": {"Zeta": "Yes"},
-                        "Claimed mileage (manual / automatic)": {"Zeta": "16.94 / 16.39 km per litre", "Alpha": "16.94 / 16.39 km per litre"}}),
-    "Invicto": dict(order=["Zeta+", "Alpha+"], source="Invicto page",
-                    rows={"Seats": {"Zeta+": "7 or 8", "Alpha+": "7"}, "Panoramic sunroof": {"Alpha+": "Yes"}}),
-}
+# Variants, prices and variant differences live in variants.py.
 
 # Fields whose official values disagree or are missing everywhere, for the dealer / scrape list.
 CONFLICTS = {

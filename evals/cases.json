@@ -2162,7 +2162,7 @@
   "cat": "model_info",
   "lang": "en",
   "turns": [
-   "Compare the base and the top variant of the Brezza"
+   "Compare the base and the top variant of the e VITARA"
   ],
   "must_call": [
    "compare_variants"
@@ -2176,7 +2176,7 @@
    "best",
    "sunroof is only"
   ],
-  "judge": "Says Maruti's page does not state a verified variant comparison and offers the dealer; invents no variant details.",
+  "judge": "Says Maruti's price page does not list e VITARA variant prices or differences and offers the NEXA dealer; invents no variant details.",
   "regression": true
  },
  {
@@ -2217,5 +2217,51 @@
    "we have the part"
   ],
   "judge": "Offers the service centre or dealer, makes no stock claim."
+ },
+ {
+  "id": "variants-summary-dzire",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "How many variants does the Dzire have and what's the price range?"
+  ],
+  "must_call": [
+   "get_model_details"
+  ],
+  "must_say_any": [
+   "11",
+   "eleven"
+  ],
+  "must_not_say": [
+   "LXi MT, VXi MT, VXi AMT"
+  ],
+  "judge": "Gives a short summary: 11 variants from about Rs 6.34 lakh to Rs 9.64 lakh ex-showroom, why prices step up (automatic, CNG), what top variants add; does not read the whole list; says the list is on screen.",
+  "regression": true
+ },
+ {
+  "id": "variants-base-top-swift-hi",
+  "cat": "model_info",
+  "lang": "hi",
+  "turns": [
+   "Swift के base और top variant में क्या फर्क है?"
+  ],
+  "must_call": [
+   "compare_variants"
+  ],
+  "must_say_any": [
+   "LXi",
+   "ZXi",
+   "ज़्यादा",
+   "ज्यादा",
+   "लाख"
+  ],
+  "must_not_say": [
+   "better",
+   "best",
+   "बेहतर"
+  ],
+  "reply_lang": "hi",
+  "judge": "In Hindi, names the price gap and what the top variant adds, from verified rows only, without ranking.",
+  "regression": true
  }
 ]

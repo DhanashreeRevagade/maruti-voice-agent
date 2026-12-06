@@ -72,10 +72,13 @@ def troubleshooting_topic(text: str) -> str | None:
     return next((k for k, rx in TOPICS.items() if rx.search(text)), None)
 
 
-COMPARE_Q = re.compile(r"compar|\bvs\.?\b|versus|difference between|बनाम|तुलना|फर्क|अंतर|तुलना", re.I)
+COMPARE_Q = re.compile(r"compar|फरक|\bvs\.?\b|versus|difference between|बनाम|तुलना|फर्क|अंतर|तुलना", re.I)
 OVERVIEW_Q = re.compile(
     r"tell me about|about the|details|specification|specs|features? of|information|info\b|brief|overview|"
     r"बारे में|जानकारी|माहिती|फीचर|स्पेसिफिकेशन|बद्दल", re.I)
+
+
+VARIANT_Q = re.compile(r"variant|वेरिएंट|व्हेरियंट|वैरिएंट|\bbase\b|top.?(end|model)|\btrim", re.I)
 
 
 def _model_tool(state, user_text: str) -> str | None:
@@ -85,6 +88,10 @@ def _model_tool(state, user_text: str) -> str | None:
     if not kb or not hasattr(kb, "named_models"):
         return None
     models = kb.named_models(user_text)
+    if len(models) == 1 and VARIANT_Q.search(user_text):
+        two = COMPARE_Q.search(user_text) or (re.search(r"base|lowest|low.?end|बेस", user_text, re.I)
+                                               and re.search(r"top|highest|high.?end|टॉप", user_text, re.I))
+        return "compare_variants" if two else "get_model_details"
     if len(models) >= 2 and COMPARE_Q.search(user_text):
         return "compare_models"
     if len(models) == 1 and OVERVIEW_Q.search(user_text) and not re.search(

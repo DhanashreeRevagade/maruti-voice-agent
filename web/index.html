@@ -329,8 +329,8 @@ function addCard(c) {
   if (c.card === 'faq' && c.status === 'success') ptxt = 'Verified';
   if (c.card === 'safety') { pcls = 'p-bad'; ptxt = 'Safety first'; }
   if (c.card === 'steps') ptxt = 'Approved guide';
-  if (c.card === 'modelinfo' || c.card === 'compare') { pcls = 'p-ok'; ptxt = 'Official facts'; }
-  const titles = { centres: 'Centres', slots: 'Available times', faq: 'From the knowledge base', modelinfo: 'Model facts', compare: 'Comparison' };
+  if (c.card === 'modelinfo' || c.card === 'compare' || c.card === 'variants') { pcls = 'p-ok'; ptxt = 'Official facts'; }
+  const titles = { centres: 'Centres', slots: 'Available times', faq: 'From the knowledge base', modelinfo: 'Model facts', compare: 'Comparison', variants: 'Variants' };
   const srcHtml = /^https:\/\//.test(c.source || '') ? '<a href="' + esc(c.source) + '" target="_blank" rel="noopener">Maruti official page</a>' : esc(c.source || '');
 
   const el = document.createElement('div');
@@ -352,6 +352,9 @@ function addCard(c) {
   if (c.card === 'compare') h += '<table class="cmp"><tr><th></th>' + c.columns.map((x) => '<th>' + esc(x) + '</th>').join('') + '</tr>' +
     c.rows.map((r) => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(ns(r[1])) + '</td><td>' + esc(ns(r[2])) + '</td></tr>').join('') + '</table>' +
     '<div class="note">Facts only, from Maruti\'s official pages. "Not stated" means the page does not say, not that the car lacks it.</div>';
+  if (c.card === 'variants') h += '<table class="cmp"><tr>' + c.columns.map((x) => '<th>' + esc(x) + '</th>').join('') + '</tr>' +
+    c.rows.map((r) => '<tr>' + r.map((x) => '<td>' + esc(x) + '</td>').join('') + '</tr>').join('') + '</table>' +
+    '<div class="note">Ex-showroom prices from Maruti\'s price page. The dealer confirms the on-road price and waiting period.</div>';
   if (c.card === 'summary') h += '<div class="actions"><button class="yes">Yes, book it</button><button class="no">Change something</button></div><div class="note">Not booked yet. Nothing is saved until you say yes.</div>';
   if (c.card === 'confirmation') h += '<div class="ref">Booking reference<b>' + esc(c.reference) + '</b>Demonstration only: no real appointment was made.</div>';
   if (c.card === 'confirmation' && c.sms) h += '<div class="sms"><div class="smsh">SMS to ' + esc(c.sms.to) + ' <span>(simulated, not actually sent)</span></div>' + esc(c.sms.text) + '</div>';

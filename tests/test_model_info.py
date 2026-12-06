@@ -162,13 +162,33 @@ def test_comparison_includes_price_range_engine_and_highlights():
 def test_variant_comparison_uses_only_verified_rows_and_falls_back_to_the_dealer(tmp_path):
     c = ctx(tmp_path)
     ok = call(model_info.compare_variants, c, "Swift", "LXi", "ZXi")
-    assert ok.startswith("VARIANT_COMPARISON") and "Manual" in ok and "Automatic" in ok and "Do NOT rank" in ok
+    assert ok.startswith("VARIANT_COMPARISON") and "Rs 1,78,000 more" in ok and "Do NOT rank" in ok
+    assert "automatic AC" in ok  # what the higher variant adds, from the brochure and price page
     top = call(model_info.compare_variants, c, "Swift", "base", "top")
-    assert top.startswith("VARIANT_COMPARISON")
-    miss = call(model_info.compare_variants, c, "Brezza", "base", "top")
+    assert top.startswith("VARIANT_COMPARISON") and "LXi MT" in top and "ZXi CNG AGS" in top
+    assert call(model_info.compare_variants, c, "Dzire", "ZXi", "ZXi plus").count("Rs 68,600 more") == 1
+    miss = call(model_info.compare_variants, c, "e VITARA", "base", "top")  # no variant prices published
     assert miss.startswith("VARIANT_DATA_MISSING") and "dealer" in miss
     assert call(model_info.compare_variants, c, "Swift", "Platinum", "ZXi").startswith("VARIANT_DATA_MISSING")
     assert call(model_info.compare_variants, c, "Tata Nexon", "a", "b").startswith("UNKNOWN_MODEL")
+
+
+def test_variant_summary_is_short_and_explains_price_steps(tmp_path):
+    from agent.knowledge import variants as VR
+
+    assert set(VR.V) == set(F.MODELS)
+    for m in F.MODELS:
+        s = VR.summary(m)
+        assert s and len(s) < 520, (m, len(s))
+        assert not OPINION.search(s), (m, s)
+    sw = VR.summary("Swift")
+    assert "15 variants" in sw and "Rs 5.84 lakh" in sw and "Rs 8.96 lakh" in sw
+    assert "automatic costs about Rs 45,000 more" in sw and "CNG adds about" in sw
+    assert "does not list the feature differences" in VR.summary("Ertiga")
+    c = ctx(tmp_path)
+    out = call(model_info.get_model_details, c, "Swift", "variants")
+    assert out.startswith("VARIANTS") and "Do NOT read" in out and "ZXi+ AMT" in out
+    assert c.userdata.brief.startswith("The Swift has 15 variants")
 
 
 def test_spare_parts_and_demo_rule_entries_are_safe():
@@ -257,7 +277,10 @@ def test_model_questions_are_routed_to_the_model_tools(tmp_path):
              ("Tell me about the Victoris", "get_model_details"),
              ("मुझे Invicto के बारे में बताइए", "get_model_details"),
              ("What is the price of the Baleno?", "search_faq"),
-             ("Does the Dzire have a sunroof?", "search_faq")]
+             ("Does the Dzire have a sunroof?", "search_faq"),
+             ("How many variants does the Dzire have?", "get_model_details"),
+             ("Swift के base और top variant में क्या फर्क है?", "compare_variants"),
+             ("difference between Swift VXi and ZXi variant", "compare_variants")]
     for text, want in cases:
         st.forced_at_turn = -5
         assert forced_tool(st, text) == want, text

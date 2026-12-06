@@ -254,9 +254,12 @@ brief is spoken. The spoken brief is built in code from verified facts (`brief()
 
 ## 31. Variant comparisons only from stated variant facts
 
-**Decision.** `VARIANTS` in `model_details.py` holds only what Maruti's pages or the Swift brochure state.
-Anything else returns "not stated, the dealer or the Maruti website comparison will confirm". Riya
-never ranks cars or variants. To add a variant fact, add a row with its source.
+**Decision.** `agent/knowledge/variants.py` lists every variant with fuel, gearbox, ex-showroom price
+and the features Maruti's price page shows for it (all 17 models, 6 Dec 2026; the e VITARA page has
+names only). Aloud, Riya gives a short summary: how many variants, the price span, why prices step
+up (automatic and CNG premiums measured from these prices), and what the top variants add. She never
+reads the list; the full table is on screen. Anything the page does not show is "not stated, the
+dealer will confirm". Riya never ranks cars or variants. To update, edit the rows from the price page.
 
 ## How to swap each piece
 

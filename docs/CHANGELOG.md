@@ -4,6 +4,15 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, night - variants and prices for every model
+
+- All 17 models now have their full variant list from Maruti's price pages (name, fuel, gearbox,
+  ex-showroom price, features shown). Riya says it in two or three sentences, for example "15
+  variants from Rs 5.84 lakh to Rs 8.96 lakh; automatic costs about Rs 45,000 more, CNG about
+  Rs 90,000 more; the top variants add automatic AC and LED projector headlamps", and shows the
+  table on screen. Comparing two variants (or base and top) gives the price gap and what it brings.
+- Variant and comparison questions go straight to these tools, not a general search.
+
 ## 6 Dec 2026, evening - a spoken brief for every model, comparisons, retrieved facts always spoken
 
 From callers who said "there is no information on every model" and one who saw the facts in the
