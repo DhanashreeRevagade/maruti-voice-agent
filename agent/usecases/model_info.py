@@ -214,6 +214,9 @@ def _from_price(m: str, fuel: str = "", automatic: bool = False) -> int:
     return int(digits) if digits and not fuel and not automatic else 0
 
 
+LANG = {"hi": "Hindi", "mr": "Marathi", "en": "English"}
+
+
 def fuel_guidance(use: str, daily_km: int) -> str:
     """General car knowledge (not Maruti specific) about which fuel suits which use."""
     u = (use or "").lower()
@@ -292,10 +295,11 @@ async def suggest_models(context: RunContext[CallState], budget_lakh: float = 0,
                      "columns": ["Model", "Showroom", "Type", "From (ex-showroom)", "Fuel"], "rows": rows})
     return R.text(
         "MATCHES", R.SUCCESS,
-        "These models match the caller's stated needs on Maruti's official pages. SAY NOW, in the caller's language, in two "
-        "short sentences: name the matches and the one fact each that meets their need (price within budget, seats, fuel); "
-        "if you mention fuel types, you may first give the general point below in one short sentence, labelled as general "
-        "advice. Do NOT call any model the best or say which you prefer; offer details, a comparison or a test drive. "
+        f"These models match the caller's stated needs on Maruti's official pages. SAY NOW, in {LANG.get(s.reply_lang, 'the caller\'s language')}, "
+        "in two short sentences: name the matches and the one fact each that meets their need (price within budget, seats, fuel). "
+        + ("You may first give the general point below in one short sentence, labelled as general advice. " if general else
+           "Add no general claims of your own. ")
+        + "Do NOT call any model the best or say which you prefer; offer details, a comparison or a test drive. "
         "Arena and NEXA are different showroom networks that sell different models, NEXA being Maruti's premium retail "
         "format with relationship managers.\n" + "\n".join(lines) + ("\n" + general if general else ""))
 

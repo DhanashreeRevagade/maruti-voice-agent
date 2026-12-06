@@ -122,6 +122,13 @@ class KeywordKB:
         q = set(_tokens(query))
         if not q:
             return [e for e in self.entries if e.meta.get("category") == "lineup"][:1] if _LINEUP_Q.search(query) else []
+        # "NEXA or Arena?" is about the two networks, even when the caller mentions prices
+        if re.search(r"nexa|नेक्सा", query, re.I) and re.search(r"arena|एरीना|अरेना", query, re.I):
+            net = [e for e in self.entries if e.question.startswith(("Should I buy from NEXA or Arena",
+                                                                      "What is the difference between Arena and Nexa"))]
+            net.sort(key=lambda e: not e.question.startswith("Should I buy"))
+            if net:
+                return net[:k]
         # Price questions: only the official starting ex-showroom price of the named model, always
         # paired with the "dealer confirms on-road price and offers" entry. Offers, discounts and
         # EMIs only ever get the dealer entry (they change by city, dealer and date).

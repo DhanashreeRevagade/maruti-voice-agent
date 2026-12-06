@@ -328,3 +328,8 @@ def test_a_blocked_read_back_is_replaced_by_the_exact_read_back(tmp_path):
     rb = "READ_BACK (status: success). Details: " + st.brief
     spoken = asyncio.run(_run(["Kabir, the Invicto test drive at NEXA Saket is ready for mobile 98112 2233. "], st, rb))
     assert "NEXA showroom" in spoken and "Shall I book it?" in spoken and "98112" not in spoken
+
+
+def test_nexa_or_arena_question_finds_the_networks_entry_even_with_prices():
+    top = KB.search("Why should I go to NEXA instead of Arena if prices are similar")[0]
+    assert top.question.startswith("Should I buy from NEXA or Arena")
