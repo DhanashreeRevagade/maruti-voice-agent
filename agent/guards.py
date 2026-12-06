@@ -48,7 +48,7 @@ PRODUCT_Q = re.compile(
     r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
     r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
-    r"colou?rs?|\bboot\b|\bnexa\b|\barena\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
+    r"colou?rs?|\bcars\b|गाड्या|गाड़ियाँ|\bboot\b|\bnexa\b|\barena\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
     r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन|तुलना|बनाम|बारे में|बद्दल|जानकारी|माहिती",
     re.I,
 )
@@ -83,7 +83,7 @@ VARIANT_Q = re.compile(r"variant|वेरिएंट|व्हेरियं�
 
 ADVICE_Q = re.compile(r"which (car|model|one)|suggest|recommend|should i (buy|go|take|get)|suit(s|able)? me|"
                       r"कौन सी (गाड़ी|कार)|कौनसी|कोणती (गाडी|कार)|सुझा|सुचव|सलाह", re.I)
-NEEDS_Q = re.compile(r"lakh|लाख|budget|बजट|seater|सीटर|family|फैमिली|परिवार|cng|सीएनजी|electric|\bev\b|इलेक्ट्रिक|"
+NEEDS_Q = re.compile(r"lakh|लाख|budget|बजट|road|सड़क|रस्ता|गाँव|village|seater|सीटर|family|फैमिली|परिवार|cng|सीएनजी|electric|\bev\b|इलेक्ट्रिक|"
                      r"hybrid|हाइब्रिड|automatic|ऑटोमैटिक|city|शहर|highway|हाईवे|km", re.I)
 
 
@@ -95,7 +95,8 @@ def _model_tool(state, user_text: str) -> str | None:
         return None
     models = kb.named_models(user_text)
     if not models and ADVICE_Q.search(user_text) and not re.search(r"nexa|arena|नेक्सा|एरीना", user_text, re.I):
-        return "suggest_models" if NEEDS_Q.search(user_text) else "none"
+        # with a need (budget, seats, roads, fuel) the knowledge base answers first; with none, Riya asks
+        return "search_faq" if NEEDS_Q.search(user_text) or PRODUCT_Q.search(user_text) else "none"
     if len(models) == 1 and VARIANT_Q.search(user_text):
         two = COMPARE_Q.search(user_text) or (re.search(r"base|lowest|low.?end|बेस", user_text, re.I)
                                                and re.search(r"top|highest|high.?end|टॉप", user_text, re.I))

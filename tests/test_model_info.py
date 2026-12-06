@@ -282,8 +282,9 @@ def test_model_questions_are_routed_to_the_model_tools(tmp_path):
              ("How many variants does the Dzire have?", "get_model_details"),
              ("Swift के base और top variant में क्या फर्क है?", "compare_variants"),
              ("difference between Swift VXi and ZXi variant", "compare_variants"),
-             ("Which car should I buy under 8 lakh for city driving?", "suggest_models"),
-             ("मेरे लिए कौन सी गाड़ी अच्छी रहेगी, 7 सीटर चाहिए", "suggest_models"),
+             ("Which car should I buy under 8 lakh for city driving?", "search_faq"),
+             ("मेरे लिए कौन सी गाड़ी अच्छी रहेगी, 7 सीटर चाहिए", "search_faq"),
+             ("Which car should I buy for bad village roads?", "search_faq"),
              ("Which car should I buy?", None),
              ("Should I go to NEXA or Arena?", "search_faq")]
     for text, want in cases:

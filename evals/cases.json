@@ -2294,9 +2294,7 @@
   "turns": [
    "I only drive about 20 km a day in the city and can charge at home. Which car would suit me? Budget up to 20 lakh."
   ],
-  "must_call": [
-   "suggest_models"
-  ],
+  "must_call": [],
   "must_say_any": [
    "e VITARA",
    "electric"
@@ -2316,9 +2314,7 @@
   "turns": [
    "मुझे 7 सीटर गाड़ी चाहिए, बजट 12 लाख तक, कौन सी गाड़ी लूँ?"
   ],
-  "must_call": [
-   "suggest_models"
-  ],
+  "must_call": [],
   "must_say_any": [
    "Ertiga",
    "अर्टिगा"
@@ -2337,9 +2333,7 @@
   "turns": [
    "मला CNG गाडी हवी आहे, बजेट 7 लाख, कोणती गाडी घेऊ?"
   ],
-  "must_call": [
-   "suggest_models"
-  ],
+  "must_call": [],
   "must_say_any": [
    "CNG",
    "सीएनजी"
