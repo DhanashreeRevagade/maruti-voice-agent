@@ -410,3 +410,78 @@ Meta: category=variants; models=Invicto; type=official; verified=2026-12-06; sta
 The e VITARA variants listed on Maruti's official website: e VITARA Delta, Zeta and Alpha, electric with a 61 kWh battery version. Features and prices differ by variant; the dealer confirms them.
 Source: https://www.nexaexperience.com/e-vitara (fetched 6 Dec 2026)
 Meta: category=variants; models=e VITARA; type=official; verified=2026-12-06; status=approved
+
+## What cars does Maruti Suzuki sell? Which models are available?
+Maruti Suzuki currently lists 17 passenger models. Arena: hatchbacks S-Presso, Alto K10, Celerio, Wagon R and Swift; the Dzire sedan; SUVs Brezza and Victoris; the Ertiga MPV; and the Eeco van. NEXA: the Baleno premium hatchback, the Fronx crossover, the Grand Vitara SUV, the Jimny off-roader, the e VITARA electric SUV, and the XL6 and Invicto MPVs. Ask which matters most (budget, seats, fuel, road conditions) and Riya can share the official facts for those models.
+Source: https://www.marutisuzuki.com/arena/suv-cars, /arena/hatchback-cars, /arena/mpv-cars and the 17 model pages (fetched 5-6 Dec 2026)
+Meta: category=lineup; models=all; type=official; verified=2026-12-06; status=approved
+
+## Which Maruti SUVs are available? Which SUV options are there?
+SUVs listed by Maruti: Brezza and Victoris at Arena; Fronx (crossover), Grand Vitara, Jimny (off-roader) and e VITARA (electric SUV) at NEXA. The only electric model is the e VITARA. The Grand Vitara, Victoris and Jimny offer 4x4 (ALLGRIP) on some versions.
+Source: https://www.marutisuzuki.com/arena/suv-cars and model pages on marutisuzuki.com and nexaexperience.com (fetched 5-6 Dec 2026)
+Meta: category=lineup; models=all; type=official; verified=2026-12-06; status=approved
+
+## Which Maruti cars fit my budget? What are the cheapest and most affordable models?
+Official starting ex-showroom prices (5 Dec 2026), lowest first: S-Presso Rs 3,49,900; Alto K10 Rs 3,69,900; Celerio Rs 4,69,900; Wagon R Rs 4,98,900; Eeco Rs 5,30,900; Swift Rs 5,83,900; Dzire Rs 6,33,600; Fronx Rs 6,94,900; Brezza Rs 7,54,900; Ertiga Rs 8,95,000; Victoris Rs 10,59,900; Grand Vitara Rs 10,76,500; XL6 Rs 11,67,300; Jimny Rs 12,69,000; e VITARA about Rs 16.19 lakh; Invicto Rs 25,27,400. The Baleno page lists no price. On-road prices and offers are confirmed by the dealer.
+Source: model and price pages on marutisuzuki.com and nexaexperience.com (fetched 5 Dec 2026)
+Meta: category=lineup; models=all; type=official; verified=2026-12-06; status=approved
+
+## Which Maruti car is good for bad roads, rough roads or high ground clearance?
+For rough roads, ground clearance and 4x4 matter most. Maruti's official pages state a ground clearance of 210 mm for the Grand Vitara and for the Jimny. The Jimny has ALLGRIP PRO 4x4 with low-range gears, and the Grand Vitara offers ALLGRIP SELECT 4x4 in its top variants. The other model pages do not list ground clearance, so the dealer can confirm it for those cars.
+Source: https://www.nexaexperience.com/grand-vitara and https://www.nexaexperience.com/jimny (fetched 6 Dec 2026)
+Meta: category=lineup; models=Grand Vitara, Jimny; type=official; verified=2026-12-06; status=approved
+
+## What is ADAS? What does Level 2 ADAS mean?
+General car knowledge: ADAS (Advanced Driver Assistance Systems) uses cameras and radar to help the driver, for example by warning before a possible collision, braking automatically in an emergency, keeping the car in its lane, and adaptive cruise control that keeps a distance from the car ahead. Level 2 means the system can help with steering and speed together, but the driver must stay alert with hands on the wheel. Which features a specific car has depends on the model and variant.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What are ABS, EBD and ESP? What is electronic stability?
+General car knowledge: ABS (anti-lock braking system) stops the wheels from locking under hard braking so the driver can still steer. EBD (electronic brake-force distribution) shares braking force between the wheels depending on load. ESP or ESC (electronic stability program or control) brakes individual wheels to help prevent skidding in sharp turns or on slippery roads. Hill hold assist stops the car rolling back when starting on a slope.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What do airbags do? What are side and curtain airbags?
+General car knowledge: airbags inflate in a fraction of a second during a crash to cushion the people inside. Front airbags protect the driver and front passenger, side airbags protect the chest in a side impact, and curtain airbags protect the head along the windows. They work together with seat belts, so belts should always be worn. A knee airbag protects the driver's knees.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What is NCAP or BNCAP? What does a 5-star safety rating mean?
+General car knowledge: NCAP (New Car Assessment Programme) bodies crash test cars and rate how well they protect people. Bharat NCAP (BNCAP) is India's programme and Global NCAP is an international one. Ratings go from 0 to 5 stars, separately for adult and child occupants, and 5 stars is the highest. A car's own rating applies to the version that was tested.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What is a Smart Hybrid or mild hybrid? What is a Strong Hybrid? What does hybrid mean?
+General car knowledge: a mild hybrid (Maruti calls it Smart Hybrid) adds a small battery and starter-generator to a petrol engine. It switches the engine off at idle, gives a little help when accelerating, and recovers energy when braking, which improves fuel efficiency; the car cannot drive on electricity alone. A strong hybrid has a bigger battery and electric motor, can drive short distances on electric power alone at low speeds, and usually gives much higher mileage. Neither needs to be plugged in.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What is CNG? How does a CNG car work?
+General car knowledge: a CNG car runs on compressed natural gas stored in a tank, and also has a petrol tank, so it can switch between CNG and petrol. CNG usually costs less per kilometre than petrol, while boot space is often smaller because of the tank and power is slightly lower. Factory-fitted CNG (Maruti calls it S-CNG) is built and covered by the maker, unlike an aftermarket kit.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What is the difference between manual, AMT, AGS, automatic and CVT gearboxes?
+General car knowledge: in a manual the driver uses a clutch pedal and shifts gears. An AMT (automated manual; Maruti calls it Auto Gear Shift or AGS) shifts a manual gearbox automatically, so there is no clutch pedal; it is affordable and efficient but can feel slower to shift. A torque converter automatic shifts more smoothly. A CVT or e-CVT has no fixed gears and changes ratios smoothly. Paddle shifters let the driver change gears by hand in an automatic.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What is ground clearance? What is 4x4 or AllGrip? What is an off-roader?
+General car knowledge: ground clearance is the gap between the lowest part of the car and the road; more clearance helps on bad roads, speed breakers and flooded streets. 4x4 or all-wheel drive sends power to all four wheels for better grip on mud, sand or snow; Maruti calls its systems ALLGRIP. Low-range gears help crawl over very rough ground. An off-roader is built mainly for such terrain.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What does mileage, ARAI mileage, kWh or range mean? What is a turbo engine?
+General car knowledge: mileage is how far a car goes per litre of petrol or per kg of CNG. ARAI or claimed mileage is measured in standard lab test conditions, so real mileage is usually lower and depends on traffic, driving style, AC use and load. For an electric car, battery size is measured in kWh and range is the distance on one full charge, which also varies in real driving. A turbo engine uses exhaust gas to push more air into the engine, giving more power from a smaller engine.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## What is the difference between ex-showroom and on-road price?
+General car knowledge: the ex-showroom price is the car's price at the showroom including GST. The on-road price adds road tax and registration (set by each state), insurance and sometimes accessories or extended warranty, so it is higher and differs by city. The dealer gives the exact on-road price.
+Source: General automotive knowledge (not Maruti specific)
+Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=approved
+
+## Which Maruti cars have 7 seats or more? Which car suits a big family?
+Maruti's pages list these people carriers: the Ertiga (7-seater MPV, Arena), the XL6 (6-seater MPV with second-row captain seats, NEXA), the Invicto (premium MPV, 7 or 8 seats, NEXA) and the Eeco van (5 or 6 seats, Arena). The other models are smaller cars and SUVs; the dealer can confirm the exact seating for any model.
+Source: model pages for Ertiga, XL6, Invicto and Eeco on marutisuzuki.com and nexaexperience.com (fetched 5-6 Dec 2026)
+Meta: category=lineup; models=Ertiga, XL6, Invicto, Eeco; type=official; verified=2026-12-06; status=approved

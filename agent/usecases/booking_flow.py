@@ -15,6 +15,8 @@ Enforced in code, not in the prompt:
 from __future__ import annotations
 
 import asyncio
+import logging
+import time as _time
 from datetime import datetime
 
 from livekit.agents import RunContext, function_tool
@@ -31,9 +33,33 @@ def booking_key(r: dict) -> str:
     return "|".join(str(x) for x in (r["kind"], r["date"], time_part, r["location"], r["phone"]))
 
 
+log = logging.getLogger("maruti.booking")
+LOOKUP_TIMEOUT_S = 6.0   # one try at the bookings sheet; it is sometimes slow to wake up
+CACHE_MAX_AGE_S = 600    # a recent answer for the same centre and date is good enough to offer times
+
+
 async def free_times(state: CallState, kind: str, d: str, location: str) -> list[str]:
-    taken = await state.store.taken_slots(kind, d, location)
-    return [t for t in slots.TIMES if t not in taken]
+    """Free times from the bookings store. Tries twice; if the store is still slow, reuses this
+    call's answer for the same centre and date from the last 10 minutes. The final save is
+    re-checked by the store itself, so a slightly old list can never double-book a slot."""
+    key = (kind, d, location)
+    cache = state.__dict__.setdefault("slot_cache", {})
+    last_err = None
+    for attempt in range(2):
+        try:
+            taken = await asyncio.wait_for(state.store.taken_slots(kind, d, location), LOOKUP_TIMEOUT_S)
+            free = [t for t in slots.TIMES if t not in taken]
+            cache[key] = (_time.monotonic(), free)
+            return free
+        except Exception as e:  # noqa: BLE001
+            last_err = e
+            log.warning("slot lookup try %d failed for %s: %r", attempt + 1, key, e)
+    hit = cache.get(key)
+    if hit and _time.monotonic() - hit[0] < CACHE_MAX_AGE_S:
+        log.warning("using this call's earlier slot list for %s", key)
+        return list(hit[1])
+    state.__dict__["last_store_error"] = type(last_err).__name__ if last_err else "unknown"
+    raise last_err or RuntimeError("slot lookup failed")
 
 
 @function_tool
@@ -68,13 +94,14 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
     title = f"{ctr}, {c} - {slots.pretty_date(d.isoformat())}"
     try:
         free = await asyncio.wait_for(
-            free_times(state, kind, d.isoformat(), slots.location_key(c, ctr)), SAVE_TIMEOUT_S
+            free_times(state, kind, d.isoformat(), slots.location_key(c, ctr)), 2 * LOOKUP_TIMEOUT_S + 1
         )
     except Exception:  # noqa: BLE001
         await R.emit(state, {"card": "slots", "status": R.SERVICE_UNAVAILABLE, "source": R.SRC_AVAILABILITY,
                              "title": title, "items": []})
         return R.text("SLOTS_UNAVAILABLE", R.SERVICE_UNAVAILABLE,
-                      "Could not reach the booking system. Nothing is booked. Apologise and offer a human callback.")
+                      "The booking system did not answer after two tries. Nothing is booked. Apologise once, "
+                      "and offer to try again in a moment or to arrange a human callback.")
     await R.emit(state, {"card": "slots", "status": R.SUCCESS if free else R.NO_RESULTS,
                          "source": R.SRC_AVAILABILITY, "title": title,
                          "items": [slots.pretty_time(t) for t in free]})
@@ -112,7 +139,7 @@ async def prepare(state: CallState, record: dict) -> str:
         await R.working(state, "Checking that time is free")
         try:
             free = await asyncio.wait_for(
-                free_times(state, record["kind"], record["date"], record["location"]), SAVE_TIMEOUT_S
+                free_times(state, record["kind"], record["date"], record["location"]), 2 * LOOKUP_TIMEOUT_S + 1
             )
         except Exception:  # noqa: BLE001
             return R.text("SLOTS_UNAVAILABLE", R.SERVICE_UNAVAILABLE,
@@ -189,7 +216,7 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
     # Re-check the slot right before saving: it may have been taken since the read-back.
     if not str(rec["time"]).lower().startswith("callback"):
         try:
-            free = await asyncio.wait_for(free_times(s, rec["kind"], rec["date"], rec["location"]), SAVE_TIMEOUT_S)
+            free = await asyncio.wait_for(free_times(s, rec["kind"], rec["date"], rec["location"]), 2 * LOOKUP_TIMEOUT_S + 1)
         except Exception:  # noqa: BLE001
             free = None  # unknown: the store's own double-booking guard still protects the save
         if free is not None and rec["time"] not in free:

@@ -104,3 +104,80 @@ def test_greeting_and_fallbacks_are_polite():
     for lang, text in FALLBACK.items():  # the fallback must still pass the claim check itself
         from agent.claims import Grounding, check
         assert check(text, Grounding("", "", "")) is None, lang
+
+
+def test_general_car_knowledge_is_allowed_but_maruti_claims_still_need_sources():
+    nothing = Grounding("", "", "Smart Hybrid मतलब क्या?", last_user="Smart Hybrid मतलब क्या?")
+    # generic explanations: allowed from general knowledge
+    for ok in ["Smart Hybrid एक petrol engine technology है जो बेहतर efficiency देती है।",
+               "ADAS uses cameras and radar to help you brake in time.",
+               "Airbags cushion you in a crash and work with the seat belt.",
+               "I can help you with a showroom visit to discuss road conditions, budget and mileage."]:
+        assert check(ok, nothing) is None, ok
+    # Maruti-specific claims without a source: blocked
+    for bad in ["The Ertiga has a sunroof.", "हमारी cars में ADAS मिलता है।",
+                "e VITARA एक अच्छा option है, जो rough road conditions के लिए suitable है।",
+                "For bad roads I'd suggest the Grand Vitara or Brezza, which handle varied roads well.",
+                "The Swift is the best car for you."]:
+        assert check(bad, nothing), bad
+    # "it" right after the caller named a model counts as that model
+    g = Grounding("", "", "Ertiga के बारे में बताइए", last_user="Ertiga के बारे में बताइए")
+    assert check("It has a sunroof.", g)
+    # a generic scary verdict is still never allowed
+    assert check("Diesel engines are not safe.", nothing) == "unverified safety claim"
+
+
+def test_phone_number_is_not_mistaken_for_a_price():
+    g = Grounding("", "", "my number is 7350312208")
+    assert check("क्या मैं यही number, 7350312208, पर call arrange कर दूँ?", g) is None
+    assert check("Shall I call you on 98765 43210?", Grounding("", "", "9876543210")) is None
+    assert check("Shall I call you on 98765 43210?", Grounding("", "", ""))  # a number nobody gave
+
+
+def test_lineup_budget_and_glossary_questions_find_entries():
+    def qs(q):
+        return " | ".join(e.question for e in KB.search(q))
+    assert "What cars does Maruti Suzuki sell" in qs("What cars do you have")
+    assert "SUVs" in qs("Which SUV options are there")
+    assert "budget" in qs("cars under 6 lakh")
+    assert "bad roads" in qs("Which car is best for bad roads")
+    assert "ADAS" in qs("What is ADAS")
+    assert "Smart Hybrid" in qs("What is Smart Hybrid technology in Maruti cars")
+    assert "Tell me about the Ertiga" in qs("Tell me about Ertiga features fuel types variants")
+    assert "7 seats" in qs("7 seater cars for my family")
+    assert "NCAP" in qs("What is a 5 star BNCAP rating")
+
+
+def test_slot_lookup_retries_then_uses_this_calls_recent_answer():
+    import asyncio
+    from agent.usecases import booking_flow as bf
+
+    class Flaky:
+        def __init__(self):
+            self.calls = 0
+            self.fail = False
+
+        async def taken_slots(self, kind, date, location):
+            self.calls += 1
+            if self.fail:
+                raise TimeoutError("sheet slow")
+            return {"10:00"}
+
+    st = CallState(call_id="t", store=Flaky(), kb=KB)
+    first = asyncio.run(bf.free_times(st, "test_drive", "2026-12-07", "Kolkata - Park Street"))
+    assert "10:00" not in first and "11:00" in first
+    st.store.fail = True
+    again = asyncio.run(bf.free_times(st, "test_drive", "2026-12-07", "Kolkata - Park Street"))
+    assert again == first and st.store.calls == 3  # two tries, then this call's earlier list
+    try:
+        asyncio.run(bf.free_times(st, "test_drive", "2026-12-08", "Kolkata - Park Street"))
+        assert False, "no earlier answer for this date, so it must report the failure"
+    except TimeoutError:
+        pass
+
+
+def test_mileage_as_a_buying_priority_is_not_a_breakdown():
+    from agent.guards import troubleshooting_topic
+    assert troubleshooting_topic("Road conditions first, then budget and also the mileage.") is None
+    assert troubleshooting_topic("Swift ka mileage kitna hai") is None
+    assert troubleshooting_topic("मेरी गाड़ी का माइलेज कम हो गया है") == "low_mileage"

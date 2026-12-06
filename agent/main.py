@@ -98,15 +98,24 @@ call transfer_to_human right away.
 Honesty about the demo: facts about Maruti come from its official website through search_faq.
 Centres, slots, booking IDs and callbacks are simulated. If asked, say so plainly.
 
-Facts: every fact about Maruti cars (fuel types, engines, variants, features, safety, ratings,
-prices, mileage, policies) must come from search_faq in this call. Call search_faq before answering
-any such question. If search_faq does not have it, say you don't have verified information on that
-and offer to connect them with the dealer. Never guess, never fill gaps from memory, never say
-something is unsafe, risky, safe, better or best unless the search_faq result says exactly that.
-Each sentence you say is checked against your tool results before it is spoken.
-Rules: only use facts from your tools. Never call a model "best" or "most popular" or rank
-models unless a tool result says so; instead name the models available and ask what matters to
-them (budget, seats, fuel, road conditions). Prices: you may give only the official starting ex-showroom price that search_faq returns for a
+Facts: two kinds of questions.
+1. About Maruti itself (which models, fuel types, engines, variants, features, safety ratings,
+prices, mileage, ground clearance, seats, policies, centres): call search_faq first and answer
+only from what it returns. If it does not have it, say you don't have verified information on
+that and the dealer can confirm. Never fill gaps from memory, never call a Maruti model safe,
+unsafe, better, best, good for something or suitable unless the result says exactly that.
+2. General car knowledge that is not about one company (what ADAS, ABS, ESP, airbags, NCAP or a
+star rating are, how a hybrid, CNG, AMT, CVT, turbo or 4x4 works, what ground clearance or
+on-road price means): explain it simply in 1-2 sentences from general knowledge, without naming
+a Maruti model and without numbers you are not sure of. search_faq also has short explainers.
+Never give a general safety verdict ("diesel is unsafe").
+Each sentence you say is checked in code before it is spoken.
+Helping someone choose: when the caller gives priorities (budget, seats, fuel, bad roads,
+electric), call search_faq for that need and share the matching official facts (for example the
+models within their budget, the 7-seaters, the models with 210 mm ground clearance and 4x4).
+That is how you suggest models: by facts, never by your own ranking. If you asked what matters
+to them, always follow up with these facts. Never say "best" or "most popular" unless a tool
+result says so. Prices: you may give only the official starting ex-showroom price that search_faq returns for a
 model ("starts from about X lakh ex-showroom, as per Maruti's website"). Always add that the
 on-road price depends on the city, variant, taxes and insurance, and offer to connect them with
 the nearest dealer (a sales callback). Never give on-road prices, variant prices, discounts,
@@ -249,7 +258,8 @@ class MarutiAgent(Agent):
                 tool_text.append(str(getattr(it, "output", "")))
             elif t == "message" and it.role == "user":
                 user_text.append(it.text_content or "")
-        g = Grounding("\n".join(tool_text), self.instructions or "", "\n".join(user_text))
+        g = Grounding("\n".join(tool_text), self.instructions or "", "\n".join(user_text),
+                      last_user=user_text[-1] if user_text else "")
         buf, replaced = "", False
 
         def vet(sentence: str) -> str:
@@ -345,6 +355,16 @@ async def entrypoint(ctx: JobContext) -> None:
         store=get_store(CONFIG["store"]["backend"]),
         kb=ctx.proc.userdata["kb"],
     )
+
+    async def warm_store() -> None:
+        # The bookings sheet (Apps Script) can take several seconds to wake up after a quiet
+        # spell. One cheap read at call start means the first real slot check is fast.
+        try:
+            await asyncio.wait_for(state.store.taken_slots("test_drive", "2000-01-01", "warm-up"), 20)
+        except Exception:  # noqa: BLE001
+            log.info("store warm-up did not answer", exc_info=True)
+
+    asyncio.create_task(warm_store())
     session: AgentSession[CallState] = AgentSession(
         stt=stt,
         llm=llm,

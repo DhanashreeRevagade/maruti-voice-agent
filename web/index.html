@@ -347,7 +347,7 @@ function addCard(c) {
   if (c.card === 'steps' || c.card === 'safety') h += (c.card === 'steps' ? '<ol>' : '<ul>') + c.items.map((x) => '<li>' + esc(x) + '</li>').join('') + (c.card === 'steps' ? '</ol>' : '</ul>');
   if (c.card === 'faq') {
     if (c.items.length) h += c.items.map((f) => '<div class="faq"><div class="q">' + esc(f.q) + '</div>' + esc(f.a) +
-      '<div class="src">' + (f.type === 'demo' ? 'Demo rule, not Maruti policy' : f.type === 'third-party' ? 'Third-party summary'
+      '<div class="src">' + (f.type === 'demo' ? 'Demo rule, not Maruti policy' : f.type === 'general' ? 'General car knowledge, not Maruti specific' : f.type === 'third-party' ? 'Third-party summary'
         : /^https:\/\/([a-z]+\.)?(marutisuzuki|marutisuzukicommercial|nexaexperience|marutisuzukitruevalue)\.com\//.test(f.source || '')
           ? '<a href="' + esc(f.source) + '" target="_blank" rel="noopener">Official Maruti page</a>' : 'Official Maruti page') +
       (f.verified ? ' · checked ' + esc(f.verified) : '') + '</div></div>').join('');

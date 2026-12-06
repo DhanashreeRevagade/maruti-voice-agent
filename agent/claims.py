@@ -53,12 +53,21 @@ NEG_SAFETY_GROUND = re.compile(r"unsafe|not safe|danger|stop driving|do not driv
 POS_SAFETY_GROUND = re.compile(r"\bsafe|ncap|airbag|star rating|bncap|esp\b", re.I)
 OPINION = re.compile(
     r"\bbest\b|\bbetter\b|\bworst\b|most popular|number one|\bno\. ?1\b|superior|recommend|"
-    r"सबसे अच्छ|बेहतर|सर्वश्रेष्ठ|सर्वोत्तम|सबसे बेस्ट|सर्वात चांगल|जास्त चांगल", re.I)
-# Opinions only count when they are about a product (not "this time works better for you")
-PRODUCT = re.compile(
-    r"\bcars?\b|गाड़ी|गाडी|कार\b|\bmodels?\b|मॉडल|variant|suv|engine|इंजन|fuel|ईंधन|"
+    r"good (option|choice|car|pick)|great (option|choice|car)|\bideal\b|\bsuitable\b|perfect (for|choice)|"
+    r"well.suited|handles? .{0,20}(roads?|terrain) well|"
+    r"सबसे अच्छ|बेहतर|सर्वश्रेष्ठ|सर्वोत्तम|सबसे बेस्ट|अच्छा option|अच्छी (car|गाड़ी)|बढ़िया option|उपयुक्त|"
+    r"सर्वात चांगल|जास्त चांगल|चांगला पर्याय|योग्य पर्याय", re.I)
+# A claim is Maruti-specific when it names a model, the brand or "our cars". Only those need a
+# verified source; a general explanation ("ADAS helps you brake in time") may come from the
+# model's general knowledge. "It / this car" counts as specific when the caller just named a model.
+SPECIFIC = re.compile(
     r"s-presso|alto|celerio|wagon ?r|eeco|swift|dzire|brezza|ertiga|victoris|baleno|fronx|vitara|xl6|jimny|invicto|"
-    r"maruti|arena|nexa|diesel|petrol|cng|hybrid|electric|डीज़ल|डीजल|पेट्रोल|सीएनजी", re.I)
+    r"maruti|suzuki|\barena\b|\bnexa\b|\bour (cars?|models?|range)\b|\bwe (have|offer|sell)\b|"
+    r"हमारी|हमारे|हमारा|आमच्या|आमची|आमचे|आमचा|"
+    r"स्विफ्ट|डिज़ायर|ब्रेज़ा|अर्टिगा|बलेनो|फ्रॉन्क्स|विटारा|जिम्नी|इनविक्टो|ऑल्टो|वैगन", re.I)
+DEICTIC = re.compile(r"\b(it|its|it's|this car|this model|this one|that car|they)\b|इसमें|इसकी|इसका|इसके|"
+                     r"यह car|ये car|यह गाड़ी|इस car|इस गाड़ी|यात|याची|याच्या|याचा|त्यात|हिच्यात", re.I)
+PRODUCT = SPECIFIC  # kept for callers that import the old name
 UNIT_NUM = re.compile(
     r"(\d[\d,]*(?:\.\d+)?)\s*(lakh|lac|crore|लाख|करोड़|rupees|रुपये|रुपए|km|kmpl|किलोमीटर|किमी|litre|liter|लीटर|"
     r"kg|%|percent|प्रतिशत|years?|साल|वर्ष|वर्षे|airbags?|एयरबैग|star|स्टार|kwh|cc|bhp|hp|nm)", re.I)
@@ -112,7 +121,7 @@ class Grounding:
     """What Riya may state in this reply: tool results of the call, plus (for numbers only) the
     caller's words and the system instructions."""
 
-    def __init__(self, tool_text: str, other_text: str = "", user_text: str = ""):
+    def __init__(self, tool_text: str, other_text: str = "", user_text: str = "", last_user: str = ""):
         self.tool = tool_text.lower()
         self.terms = {t for t, rx in FACT_TERMS.items() if re.search(rx, self.tool, re.I)}
         self.nums = _numbers(tool_text) | _numbers(other_text) | _numbers(user_text)
@@ -122,6 +131,12 @@ class Grounding:
         self.digit_blob = "|".join(re.findall(r"\d+", re.sub(r"(?<=\d)[\s,-]+(?=\d)", "", allt)))
         self.neg_safety = bool(NEG_SAFETY_GROUND.search(self.tool)) or bool(BYPASS.search(user_text or ""))
         self.pos_safety = bool(POS_SAFETY_GROUND.search(self.tool))
+        self.topic_specific = bool(SPECIFIC.search(last_user or ""))
+        self.phone_blob = self.digit_blob  # numbers the caller or a tool said (phones, refs)
+
+    def specific(self, sentence: str) -> bool:
+        """Is this sentence about a particular Maruti car or Maruti itself?"""
+        return bool(SPECIFIC.search(sentence)) or (self.topic_specific and bool(DEICTIC.search(sentence)))
 
 
 def check(sentence: str, g: Grounding) -> str | None:
@@ -133,17 +148,23 @@ def check(sentence: str, g: Grounding) -> str | None:
     low = s.lower()
     if NEG_SAFETY.search(low) and not g.neg_safety:
         return "unverified safety claim"
-    if POS_SAFETY.search(low) and not NEG_SAFETY.search(low) and not g.pos_safety and not is_question:
+    specific = g.specific(s)
+    if SPECIFIC.search(s):
+        g.topic_specific = True  # "It has ..." in the next sentence is about the same car
+    if POS_SAFETY.search(low) and not NEG_SAFETY.search(low) and not g.pos_safety and not is_question and specific:
         return "unverified safety claim"
-    if not is_question:
+    if not is_question and specific:
         m = OPINION.search(low)
-        if m and PRODUCT.search(low) and m.group(0).lower() not in g.tool:
+        if m and m.group(0).lower() not in g.tool:
             return f"opinion or ranking not in the verified facts ({m.group(0)})"
         for term, rx in FACT_TERMS.items():
             if re.search(rx, low, re.I) and term not in g.terms:
                 return f"product fact not looked up in this call ({term})"
     # numbers: money first (lakh / rupees), then any other number with a unit, then big numbers
     for v in _money_values(s):
+        digits = f"{v:.0f}"
+        if re.fullmatch(r"[6-9]\d{9}", digits) or (len(digits) >= 6 and digits in g.digit_blob):
+            continue  # a mobile number or reference the caller or a tool gave, not a price
         if not any(abs(v - m) <= 0.01 * m for m in g.money):
             return f"price not in the verified facts ({v:g})"
     for n, unit in UNIT_NUM.findall(s):

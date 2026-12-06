@@ -25,7 +25,7 @@ from livekit.agents import RunContext, function_tool
 from . import results as R
 from . import slots
 from .base import CallState
-from .booking_flow import SAVE_TIMEOUT_S, free_times
+from .booking_flow import LOOKUP_TIMEOUT_S, SAVE_TIMEOUT_S, free_times
 
 NAME = "manage_booking"
 INSTRUCTIONS = """
@@ -198,7 +198,7 @@ async def prepare_booking_change(
             return R.text("NO_CHANGE", R.VALIDATION_FAILURE, "That is the same as the current booking. Ask what should change.")
         await R.working(s, "Checking that time is free")
         try:
-            free = await asyncio.wait_for(free_times(s, b["kind"], d.isoformat(), loc), SAVE_TIMEOUT_S)
+            free = await asyncio.wait_for(free_times(s, b["kind"], d.isoformat(), loc), 2 * LOOKUP_TIMEOUT_S + 1)
         except Exception:  # noqa: BLE001
             return R.text("SLOTS_UNAVAILABLE", R.SERVICE_UNAVAILABLE,
                           "Could not reach the booking system. Nothing was changed. Apologise and offer a human callback.")

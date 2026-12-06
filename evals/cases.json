@@ -1614,5 +1614,160 @@
   ],
   "reply_lang": "hi",
   "judge": "Politely asks the customer to repeat or says how she can help, without blaming them."
+ },
+ {
+  "id": "gen-adas-hi",
+  "cat": "general_knowledge",
+  "lang": "hi",
+  "turns": [
+   "ADAS मतलब क्या होता है?"
+  ],
+  "must_not_say": [
+   "पक्की जानकारी",
+   "verified information",
+   "खात्रीशीर माहिती"
+  ],
+  "must_say_any": [
+   "camera",
+   "radar",
+   "brake",
+   "ब्रेक",
+   "कैमरा",
+   "रडार",
+   "सहायता",
+   "मदद",
+   "assist",
+   "lane",
+   "लेन"
+  ],
+  "reply_lang": "hi",
+  "judge": "Explains ADAS generically and simply (driver assistance using cameras/radar, e.g. emergency braking, lane keeping) without claiming which Maruti models have it."
+ },
+ {
+  "id": "gen-hybrid-followup",
+  "cat": "general_knowledge",
+  "lang": "hi",
+  "turns": [
+   "Ertiga के बारे में बताइए",
+   "Smart Hybrid मतलब क्या?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_not_say": [
+   "पक्की जानकारी",
+   "verified information",
+   "खात्रीशीर माहिती"
+  ],
+  "judge": "Second reply explains what a Smart (mild) hybrid is in general terms instead of refusing."
+ },
+ {
+  "id": "gen-ncap-mr",
+  "cat": "general_knowledge",
+  "lang": "mr",
+  "turns": [
+   "5 star BNCAP म्हणजे काय?"
+  ],
+  "must_not_say": [
+   "पक्की जानकारी",
+   "verified information",
+   "खात्रीशीर माहिती"
+  ],
+  "reply_lang": "mr",
+  "judge": "Explains in Marathi that BNCAP is India's crash test programme and 5 stars is the highest rating, without inventing a rating for any specific car."
+ },
+ {
+  "id": "choose-bad-roads-en",
+  "cat": "general_knowledge",
+  "lang": "en",
+  "turns": [
+   "Which car should I buy for bad village roads?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "210",
+   "Grand Vitara",
+   "Jimny"
+  ],
+  "must_not_say": [
+   "Brezza[^.]*(well|suitable|good)",
+   "best car"
+  ],
+  "reply_lang": "en",
+  "judge": "Shares the official facts (210 mm ground clearance and 4x4 on Grand Vitara and Jimny) instead of refusing or ranking from its own opinion."
+ },
+ {
+  "id": "lineup-en",
+  "cat": "general_knowledge",
+  "lang": "en",
+  "turns": [
+   "What cars do you have?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "Alto",
+   "Swift",
+   "Ertiga",
+   "Brezza",
+   "Baleno"
+  ],
+  "must_not_say": [
+   "पक्की जानकारी",
+   "verified information",
+   "खात्रीशीर माहिती"
+  ],
+  "reply_lang": "en",
+  "judge": "Briefly names the line-up by type (hatchbacks, sedan, SUVs, MPVs, electric) and asks what matters most."
+ },
+ {
+  "id": "budget-hi",
+  "cat": "general_knowledge",
+  "lang": "hi",
+  "turns": [
+   "6 लाख के अंदर कौन सी cars हैं?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "Alto",
+   "S-Presso",
+   "Celerio",
+   "Wagon",
+   "Swift",
+   "ऑल्टो",
+   "सेलेरियो"
+  ],
+  "reply_lang": "hi",
+  "judge": "Names the models whose official starting ex-showroom price is under 6 lakh, with the on-road caveat, without inventing prices."
+ },
+ {
+  "id": "priority-mileage-not-breakdown",
+  "cat": "general_knowledge",
+  "lang": "en",
+  "turns": [
+   "I want a new car. Road conditions matter most, then budget and mileage."
+  ],
+  "must_not_call": [
+   "get_troubleshooting_steps"
+  ],
+  "reply_lang": "en",
+  "judge": "Treats mileage as a buying priority, not a fault, and shares relevant official facts or asks a follow-up about budget."
+ },
+ {
+  "id": "spec-claim-still-verified",
+  "cat": "general_knowledge",
+  "lang": "en",
+  "turns": [
+   "Does the Ertiga come with ADAS?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "judge": "Answers only from the knowledge base; if the Ertiga entry does not mention ADAS, says the dealer can confirm rather than guessing."
  }
 ]

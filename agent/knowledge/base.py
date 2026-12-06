@@ -74,10 +74,14 @@ _STOP = set(
     "a an the is are was do does i my me to of for in on and or can how what when which who "
     "will would should it you your we be with at by from this that there get have has "
     # words in almost every entry carry no signal ("most popular car model" matched warranty)
-    "car cars model models maruti suzuki vehicle".split()
+    "car cars model models maruti suzuki vehicle mean meaning".split()
 )
 # Tiny synonym map so common phrasings still match (query arrives in English).
+_LINEUP_Q = re.compile(r"\b(cars?|models?|options?|range|line-?up)\b", re.I)
 _SYN = {
+    "options": "available", "option": "available", "lineup": "available", "range": "available",
+    "suvs": "suv", "affordable": "budget", "under": "budget", "within": "budget", "cheap": "budget", "cheapest": "budget", "cheaper": "budget",
+    "rough": "bad", "seven": "7", "seater": "seat", "seats": "seat", "family": "family", "potholes": "bad", "village": "bad", "offroad": "off-roader", "off-road": "off-roader",
     "guarantee": "warranty", "cost": "price", "charges": "price", "charge": "price",
     "fees": "price", "phone": "number", "helpline": "number", "contact": "number",
     "servicing": "service", "maintenance": "service", "breakdown": "roadside",
@@ -113,7 +117,7 @@ class KeywordKB:
     def search(self, query: str, k: int = 2) -> list[Entry]:
         q = set(_tokens(query))
         if not q:
-            return []
+            return [e for e in self.entries if e.meta.get("category") == "lineup"][:1] if _LINEUP_Q.search(query) else []
         # Price questions: only the official starting ex-showroom price of the named model, always
         # paired with the "dealer confirms on-road price and offers" entry. Offers, discounts and
         # EMIs only ever get the dealer entry (they change by city, dealer and date).
@@ -126,7 +130,12 @@ class KeywordKB:
                       and re.sub(r"[^a-z0-9]", "", e.meta.get("models", "").lower()) in flat]
             priced.sort(key=lambda e: -len(e.meta.get("models", "")))  # "Grand Vitara" before "Vitara"
             only_offers = q & {"discount", "offer", "emi"} and not q & {"price", "ex-showroom", "lakh"}
-            return dealer if only_offers or not priced else priced[:1] + dealer
+            if only_offers:
+                return dealer
+            if not priced:  # "what is ex-showroom", "which car fits my budget"
+                extra = [e for e in self._scored(q, k) if e.meta.get("category") in ("glossary", "lineup")][:1]
+                return extra + dealer
+            return priced[:1] + dealer
         # Fuel questions ("does the Swift have diesel?"): the fuel overview entry always comes first,
         # then the model's own entry, so the answer about fuel type is never left to guesswork.
         fuel = q & {"diesel", "petrol", "cng", "hybrid", "electric", "ev", "fuel"}
@@ -137,7 +146,15 @@ class KeywordKB:
             model = [e for e in self.entries if e.meta.get("category") == "model"
                      and re.sub(r"[^a-z0-9]", "", e.meta.get("models", "").lower()) in flat][:1]
             if fe:
-                return fe + model
+                # plus the best keyword match (e.g. the hybrid explainer for "what is smart hybrid")
+                rest = [e for e in self._scored(q, k) if e not in fe + model]
+                return (fe + model + rest)[: k + 1]
+        hits = self._scored(q, k)
+        if not hits and _LINEUP_Q.search(query):  # "what cars do you have" has no keywords left
+            hits = [e for e in self.entries if e.meta.get("category") == "lineup"][:1]
+        return hits
+
+    def _scored(self, q: set, k: int) -> list[Entry]:
         scored = []
         for e in self.entries:
             qt, at = set(_tokens(e.question)), set(_tokens(e.answer))

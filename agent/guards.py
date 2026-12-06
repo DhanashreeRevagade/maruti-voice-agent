@@ -26,7 +26,10 @@ CHANGE_WORDS = re.compile(
 TOPICS = {
     "wont_start": re.compile(r"(won'?t|not|can'?t|doesn'?t) start|start nahi|स्टार्ट नहीं|clicking sound|dead battery", re.I),
     "ac_not_cooling": re.compile(r"\bac\b|a/c|air ?con|cooling|thanda|एसी|ठंडा", re.I),
-    "low_mileage": re.compile(r"mileage|average (kam|low)|माइलेज|fuel efficiency", re.I),
+    # a mileage COMPLAINT, not mileage as a buying priority ("budget and mileage matter")
+    "low_mileage": re.compile(
+        r"(mileage|average|माइलेज|मायलेज|fuel efficiency).{0,30}(kam|low|less|drop|poor|bad|reduced|gir|कम|घट|गिर)|"
+        r"(low|poor|bad|less|kam|कम|खराब)\s*(mileage|average|माइलेज|मायलेज|fuel efficiency)", re.I),
     "bluetooth_infotainment": re.compile(r"bluetooth|infotainment|touchscreen|ब्लूटूथ|carplay|android auto", re.I),
     "overheating": re.compile(r"overheat|temperature (is )?high|engine (is )?hot|ओवरहीट|इंजन गर्म", re.I),
 }
@@ -44,6 +47,7 @@ HUMAN_REQUEST = re.compile(
 PRODUCT_Q = re.compile(
     r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
+    r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
     r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन",
     re.I,
 )
