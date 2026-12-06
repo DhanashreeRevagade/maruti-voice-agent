@@ -45,7 +45,7 @@ def test_facts_contain_no_opinions_and_missing_fields_are_stated_as_not_stated()
         assert not OPINION.search(text.lower()), (name, OPINION.search(text.lower()).group(0))
     # Baleno: most fields are not on the page, so the sheet says so instead of guessing
     ans = F.entry_answer("Baleno")
-    assert "Not stated on Maruti's official page" in ans and "boot space" in ans
+    assert "Not stated on Maruti's official page" in ans and "ground clearance" in ans
     # conflicting page values are never presented as one number
     assert "conflicting" in F.entry_answer("Wagon R") and "355" in F.entry_answer("Wagon R")
 
@@ -85,10 +85,13 @@ def test_get_model_details_and_compare_tools(tmp_path):
 
 
 def test_unknown_is_not_no(tmp_path):
-    """The Swift page does not list a sunroof: the sheet says 'not stated', never 'no'."""
+    """A fact missing from page and brochure is 'not stated', never 'no'; a feature missing from the
+    brochure's full feature table is said exactly that way."""
     c = ctx(tmp_path)
+    out = call(model_info.get_model_details, c, "Eeco")
+    assert "Not stated on Maruti's official page" in out and "touchscreen" in out.lower()
     out = call(model_info.get_model_details, c, "Swift")
-    assert "Not stated on Maruti's official page" in out and "sunroof" in out.lower()
+    assert "sunroof: not in the official brochure's feature list" in out.lower()
     assert "no sunroof" not in out.lower()
 
 

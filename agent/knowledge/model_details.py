@@ -12,7 +12,7 @@ from __future__ import annotations
 DETAILS: dict[str, dict] = {
     "S-Presso": dict(
         price_range="from Rs 3.49 lakh ex-showroom (upper price not stated)",
-        engine="998 cc K10C dual-jet dual-VVT petrol, 49 kW at 5500 rpm, 89 Nm",
+        engine="998 cc K10C dual-jet dual-VVT petrol, 50.4 kW (68.6 PS) at 5600 rpm, 91.1 Nm at 3400 rpm; CNG 41.7 kW (brochure)",
         highlights=["C-shaped tail lamps", "SUV-inspired front", "SmartPlay Studio touchscreen",
                     "239 litre boot", "Auto Gear Shift", "idle start-stop on petrol"],
         interior=["SmartPlay Studio touchscreen", "steering-mounted audio and voice controls"],
@@ -21,7 +21,7 @@ DETAILS: dict[str, dict] = {
         colours="Solid Sizzle Orange, Solid Fire Red, Bluish Black, Pearl Starry Blue, Metallic Granite Grey, Solid White, Metallic Silky Silver"),
     "Alto K10": dict(
         price_range="from Rs 3.69 lakh ex-showroom (upper price not stated)",
-        engine="998 cc petrol, 50.4 kW at 5600 rpm, 89 Nm",
+        engine="998 cc petrol, 50.4 kW at 5600 rpm, 91.1 Nm at 3400 rpm; CNG 41.7 kW at 5300 rpm (brochure)",
         highlights=["6 airbags as standard", "7-inch SmartPlay Studio touchscreen", "Auto Gear Shift",
                     "digital speedometer", "reverse parking sensor", "HEARTECT platform"],
         interior=["7-inch touchscreen with smartphone navigation", "steering-mounted audio and voice control"],
@@ -55,7 +55,7 @@ DETAILS: dict[str, dict] = {
         colour_count=5, colours="Solid White, Metallic Silky Silver, Bluish Black, Metallic Glistening Grey, Metallic Brisk Blue"),
     "Swift": dict(
         price_range="from Rs 5.84 lakh ex-showroom (upper price not stated)",
-        engine="1.2 litre Z-Series 1197 cc petrol, 60 kW at 5700 rpm, 112.4 Nm; CNG 51.3 kW, 101.8 Nm",
+        engine="1.2 litre Z-Series 1197 cc petrol, 61 kW at 5700 rpm, 112.4 Nm at 4500 rpm; CNG 51.3 kW, 101.8 Nm (brochure)",
         highlights=["9 inch SmartPlay Pro+ with wireless Android Auto and Apple CarPlay", "wireless charger",
                     "Advanced Cruise Control", "6 airbags in all variants", "projector LED headlamps with DRLs",
                     "dual-tone alloy wheels"],
@@ -65,7 +65,7 @@ DETAILS: dict[str, dict] = {
         colour_count=9, colours="Sizzling Red, Luster Blue, Novel Orange, Magma Grey, Splendid Silver, Pearl Arctic White, and 3 dual-tone options with a Midnight Black roof"),
     "Dzire": dict(
         price_range="from Rs 6.34 lakh ex-showroom (upper price not stated)",
-        engine="1.2 litre 1197 cc petrol, 66 kW at 5700 rpm, 111.7 Nm",
+        engine="1.2 litre Z-Series 1197 cc petrol, 61 kW (82.93 PS) at 5700 rpm, 112.4 Nm; CNG 51.3 kW, 101.8 Nm (brochure)",
         highlights=["electric sunroof", "9 inch SmartPlay Pro+ with Surround Sense by ARKAMYS", "automatic climate control",
                     "wireless charger", "360 degree camera", "5-star Global NCAP rating"],
         interior=["automatic climate control with rear AC vents", "9 inch SmartPlay Pro+ with ARKAMYS Surround Sense",
@@ -74,14 +74,14 @@ DETAILS: dict[str, dict] = {
         colour_count=None, colours=None),
     "Brezza": dict(
         price_range="from Rs 7.55 lakh ex-showroom, introductory price (upper price not stated)",
-        engine="Boosterjet turbo petrol, K15C petrol and S-CNG options (cc, power and torque not stated)",
+        engine="Boosterjet turbo petrol 81 kW (110.12 PS) at 5500 rpm, 170 Nm at 2000-3500 rpm; 1.5 litre K15C petrol 75.8 kW (103.05 PS) at 6000 rpm, 139 Nm at 4400 rpm; S-CNG option (brochure)",
         highlights=["electric sunroof", "ventilated front seats", "64-colour ambient lighting", "360 view camera",
                     "SmartPlay Pro X with built-in Alexa", "wireless charger with active cooling"],
         interior=["Premium sound system with ARKAMYS tuning", "64-colour ambient lighting", "ventilated front seats",
                   "wireless charger with active cooling", "auto AC panel", "SmartPlay Pro X with navigation"],
         safety=["6 airbags", "ESP", "Hill Hold Assist", "TPMS", "360 view camera", "front and rear parking sensors",
                 "Blind View Monitoring", "Rear Cross Traffic Alert", "Exit Warning Support"],
-        colour_count=None, colours=None),
+        colour_count=None, colours="Pearl Arctic White, Splendid Silver, Sizzling Red, Magma Grey, Bluish Black, and Pearl Arctic White, Sizzling Red or Lustrous Beige with a Bluish Black roof (from the brochure; the full count was not readable)"),
     "Ertiga": dict(
         price_range="from Rs 8.95 lakh ex-showroom (upper price not stated)",
         engine="1.5 litre K15C 1462 cc petrol with Smart Hybrid, 75.8 kW at 6000 rpm, 139 Nm; factory CNG",
@@ -103,16 +103,16 @@ DETAILS: dict[str, dict] = {
         colour_count=10, colours="7 single colours (Eternal Blue, Sizzling Red, Mystic Green, Bluish Black, Splendid Silver, Magma Grey, Pearl Arctic White) and 3 with a Bluish Black roof"),
     "Baleno": dict(
         price_range="Rs 5.99 lakh to Rs 9.99 lakh ex-showroom",
-        engine="Z12E series petrol with S-CNG option (cc, power and torque not stated)",
-        highlights=["ADAS Level 2", "6 airbags", "Head Up Display", "360 view camera", "front ventilated seats",
+        engine="1197 cc Z-Series petrol, 61 kW (82.93 PS) at 5700 rpm, 112.4 Nm at 4500 rpm; S-CNG option (brochure)",
+        highlights=["ADAS Level 2+ (top variant)", "6 airbags as standard", "Head Up Display", "360 view camera", "front ventilated seats",
                     "SmartPlay Pro+ with Surround Sense by ARKAMYS"],
         interior=["SmartPlay Pro+ with ARKAMYS Surround Sense", "automatic climate control with rear AC vent",
                   "front ventilated seats", "wireless charging dock with active cooling", "leatherette seats", "Head Up Display"],
-        safety=["6 airbags", "ADAS Level 2", "ESP with Hill Hold Assist", "360 view camera", "Adaptive Cruise Control", "High Beam Assist"],
-        colour_count=None, colours=None),
+        safety=["6 airbags", "ADAS Level 2+ on the top variant", "ESP with Hill Hold Assist", "360 view camera", "Adaptive Cruise Control", "High Beam Assist"],
+        colour_count=7, colours="Enigmatic Teal Green (new), NEXA Blue, Opulent Red, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black"),
     "Fronx": dict(
         price_range="Rs 6.95 lakh to Rs 12.08 lakh ex-showroom",
-        engine="1.2 litre K-Series Dual Jet 88 hp, 113 Nm, and 1.0 litre turbo Boosterjet petrol; CNG option",
+        engine="1.2 litre K-Series Dual Jet 66 kW (89.73 PS), 113 Nm (CNG 57 kW, 98.5 Nm); 1.0 litre Boosterjet turbo 73.6 kW (100.06 PS), 147.6 Nm (brochure)",
         highlights=["Head Up Display", "360 view camera", "wireless charging dock", "Surround Sense by ARKAMYS",
                     "cruise control", "SmartPlay Pro+ 22.86 cm touchscreen"],
         interior=["SmartPlay Pro+ 22.86 cm with Surround Sense by ARKAMYS", "rear AC vents", "wireless charging dock", "Head Up Display"],
@@ -120,7 +120,7 @@ DETAILS: dict[str, dict] = {
         colour_count=10, colours="7 base colours (Arctic White, Earthen Brown, Opulent Red, Splendid Silver, Grandeur Grey, Bluish Black, NEXA Blue) and dual-tone combinations"),
     "Grand Vitara": dict(
         price_range="Rs 10.77 lakh to Rs 19.77 lakh ex-showroom",
-        engine="strong hybrid (e-CVT), smart hybrid and CNG options (cc, power and torque not stated)",
+        engine="1.5 litre K15C Smart Hybrid petrol 75.8 kW (103.06 PS) at 6000 rpm, 139 Nm; 1490 cc strong hybrid 68 kW engine plus 59 kW motor, 85 kW (115.56 PS) combined, e-CVT; CNG option (brochure)",
         highlights=["panoramic sunroof", "Head Up Display", "360 view camera", "ventilated seats",
                     "Premium Sound System by Clarion", "AllGrip Select 4x4"],
         interior=["Premium Sound System by Clarion", "ambient lighting", "wireless charging dock", "17.78 cm digital instrument cluster",
@@ -129,16 +129,16 @@ DETAILS: dict[str, dict] = {
         colour_count=10, colours="NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Chestnut Brown, Opulent Red, Midnight Black and 3 dual-tone options"),
     "XL6": dict(
         price_range="Rs 11.67 lakh to Rs 14.73 lakh ex-showroom",
-        engine="1.5 litre K-Series Dual Jet Dual VVT petrol with CNG option (power and torque not stated)",
+        engine="1.5 litre K15C 1462 cc Smart Hybrid petrol, 75.8 kW at 6000 rpm, 139 Nm at 4300 rpm; CNG option (brochure)",
         highlights=["6 seater", "360 view camera", "cruise control", "SmartPlay Pro 17.78 cm",
                     "quad chamber LED reflector headlamps", "6 airbags"],
         interior=["premium sound system", "auto climate control", "17.78 cm SmartPlay Pro with wired Android Auto and Apple CarPlay",
                   "17.78 cm coloured multi-information display"],
         safety=["6 airbags", "ESP", "Hill Hold Assist", "TPMS", "360 view camera", "cruise control"],
-        colour_count=10, colours=None),
+        colour_count=10, colours="NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black, Brave Khaki and Opulent Red (Zeta and Alpha only), and Splendid Silver, Opulent Red or Brave Khaki with a Bluish Black roof (Alpha+ only)"),
     "Jimny": dict(
         price_range="Rs 12.69 lakh to Rs 14.77 lakh ex-showroom",
-        engine="1.5 litre K15B 1462 cc petrol, 104.8 PS at 6000 rpm, 134.2 Nm",
+        engine="1.5 litre K15B 1462 cc petrol, 77.1 kW (104.8 PS) at 6000 rpm, 134.2 Nm",
         highlights=["Hill Descent Control", "Brake LSD", "210 mm ground clearance", "adaptive cruise control on automatic",
                     "LED headlamps", "6 airbags"],
         interior=["automatic climate control", "touchscreen infotainment (size not stated)"],
@@ -156,12 +156,12 @@ DETAILS: dict[str, dict] = {
         colour_count=4, colours="NEXA Blue Celestial, Stellar Bronze, Majestic Silver, Mystic White"),
     "e VITARA": dict(
         price_range="Rs 16.19 lakh to Rs 20.21 lakh ex-showroom",
-        engine="electric: 61 kWh battery, 543 km ARAI claimed range (motor power, torque and charging time not stated)",
-        highlights=["ADAS Level 2 with 15+ features", "543 km claimed range", "5-star BNCAP rating",
+        engine="electric: 49 kWh or 61 kWh battery; 543 km ARAI range for the 61 kWh (49 kWh range, motor power and charging time not stated). Battery warranty 8 years or 1,60,000 km; 7.4 kW AC wall box charger included",
+        highlights=["ADAS Level 2 with 15+ features", "543 km claimed range (61 kWh)", "5-star Bharat NCAP rating",
                     "ventilated front seats", "10.1 inch infotainment", "drive modes Eco, Normal, Sports, Snow"],
         interior=["multi-colour ambient lighting", "wireless charger", "26.04 cm (10.25 inch) multi-information display",
                   "ventilated front seats", "10-way power driver seat", "25.65 cm (10.1 inch) infotainment"],
-        safety=["6 airbags and a driver knee airbag", "ADAS Level 2 (lane departure warning, adaptive cruise, high beam assist, emergency braking)",
+        safety=["7 airbags including a driver knee airbag", "ADAS Level 2 (lane departure warning, adaptive cruise, high beam assist, emergency braking)",
                 "ESP", "rear camera with parking sensors", "AVAS pedestrian alert"],
         colour_count=10, colours="10 combinations (6 single colour, 4 dual-tone)"),
 }
@@ -173,7 +173,7 @@ CONFLICTS = {
     "S-Presso": "starting price (page text Rs 3.49 lakh, page metadata Rs 4.27 lakh); boot 239 vs 240 litres",
     "Alto K10": "power (50.4 kW vs 65.7 bhp)", "Celerio": "power (68.5 PS vs 66 bhp)",
     "Wagon R": "boot 355 vs 341 litres; airbags 6 vs dual", "Eeco": "starting price (page text vs metadata)",
-    "Swift": "starting price in page metadata", "Dzire": "starting price and petrol power (66 kW vs 60 kW)",
+    "Swift": "starting price in page metadata", "Dzire": "starting price",
     "Ertiga": "power and torque (75.8 kW vs 103 bhp)", "Victoris": "starting price (Rs 10.60 lakh vs Rs 10.49 lakh in metadata)",
     "Fronx": "variant count (13 vs 14)",
 }
