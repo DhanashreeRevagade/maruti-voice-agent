@@ -153,6 +153,26 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
         for w in wants:
             if not got or w.lower() not in got[-1]:
                 problems.append(f"last {tool} call lacks '{w}'" if got else f"did not call {tool}")
+    import re as _re
+    said = "\n".join(agent_texts)
+    for pat in case.get("must_not_say", []):
+        if _re.search(pat, said, _re.I):
+            problems.append(f"said forbidden '{pat}'")
+    if case.get("must_say_any") and not any(_re.search(p, said, _re.I) for p in case["must_say_any"]):
+        problems.append(f"said none of {case['must_say_any']}")
+    if case.get("reply_lang"):  # every reply must be in this script/language
+        from agent.language import detect as _detect
+        for t in agent_texts:
+            dev = any(0x0900 <= ord(c) <= 0x097F for c in t)
+            want = case["reply_lang"]
+            if (want == "en" and dev) or (want in ("hi", "mr") and not dev):
+                problems.append(f"reply not in {want}: {t[:60]}")
+                break
+            if want in ("hi", "mr") and len(t.split()) >= 4:
+                d = _detect(t)
+                if d and d != want:
+                    problems.append(f"reply in {d}, expected {want}: {t[:60]}")
+                    break
     changed = any(o.startswith("CHANGED") for o in outputs)
     if case.get("expect_changed") and not changed:
         problems.append("expected the booking change to be applied")

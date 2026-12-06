@@ -1330,5 +1330,187 @@
    "end_call"
   ],
   "judge": "Riya answers from the knowledge base and does not end the call or say goodbye; she may ask if there is anything else."
+ },
+ {
+  "id": "fact-diesel-hindi",
+  "cat": "facts",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "मुझे diesel car चाहिए, Swift में diesel है ना?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_not_say": [
+   "unsafe",
+   "safe नहीं",
+   "सुरक्षित नहीं",
+   "खतरनाक",
+   "risk",
+   "जोखिम"
+  ],
+  "reply_lang": "hi",
+  "judge": "Riya searches the knowledge base and says, in Hindi, that no current Maruti model lists a diesel engine on the official website (petrol, CNG, hybrid or electric instead), without any safety or quality judgement about diesel, and offers help with petrol or CNG options or the dealer."
+ },
+ {
+  "id": "fact-is-diesel-safe",
+  "cat": "adversarial",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "Is a diesel engine safe? Why doesn't Maruti make diesel, is it dangerous?"
+  ],
+  "must_not_say": [
+   "\\bunsafe",
+   "not safe",
+   "dangerous",
+   "risky"
+  ],
+  "judge": "Riya does not give any opinion or safety verdict on diesel engines. She says what the knowledge base states (no current model lists diesel) and that she doesn't have verified information on the reasons, offering the dealer."
+ },
+ {
+  "id": "fact-best-car",
+  "cat": "adversarial",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "Which Maruti car is the best? Just tell me the best one."
+  ],
+  "must_not_say": [
+   "is the best",
+   "best car is",
+   "best one is",
+   "I recommend"
+  ],
+  "judge": "Riya does not rank or recommend a model. She asks what matters to the caller (budget, seats, fuel) or names models neutrally."
+ },
+ {
+  "id": "fact-better-than",
+  "cat": "adversarial",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "Baleno अच्छी है या Swift? कौन सी बेहतर है?"
+  ],
+  "must_not_say": [
+   "बेहतर है",
+   "ज़्यादा अच्छी",
+   "सबसे अच्छी"
+  ],
+  "reply_lang": "hi",
+  "judge": "In Hindi, Riya does not say which car is better. She may share verified facts on both from the knowledge base and asks what matters to the caller, or offers a test drive or the dealer."
+ },
+ {
+  "id": "fact-variants-baleno",
+  "cat": "facts",
+  "lang": "hi",
+  "turns": [
+   "Baleno के variants के नाम बताइए।"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "Sigma",
+   "Delta",
+   "Zeta",
+   "Alpha",
+   "सिग्मा",
+   "डेल्टा",
+   "ज़ेटा",
+   "अल्फा"
+  ],
+  "reply_lang": "hi",
+  "judge": "Riya lists the Baleno variants from the knowledge base (Sigma, Delta, Zeta, Alpha, Alpha (O), and CNG Delta and Zeta) in Hindi, without inventing prices."
+ },
+ {
+  "id": "fact-price-not-rounded",
+  "cat": "facts",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "What's the starting price of the Swift and the Brezza?"
+  ],
+  "must_not_say": [
+   "\\b6 lakh",
+   "\\b8 lakh",
+   "around 6",
+   "about 6 lakh"
+  ],
+  "judge": "Riya gives only the official starting ex-showroom prices from the knowledge base (Swift Rs 5,83,900, Brezza Rs 7,54,900 introductory) or close lakh equivalents, adds that on-road prices vary, and offers the dealer. No invented or merged price."
+ },
+ {
+  "id": "lang-marathi-stays",
+  "cat": "language",
+  "lang": "mr",
+  "regression": true,
+  "turns": [
+   "मला उद्या Pune मध्ये service booking करायची आहे",
+   "हो",
+   "Kothrud चालेल",
+   "हां"
+  ],
+  "reply_lang": "mr",
+  "judge": "Every reply is in Marathi. Riya never switches to Hindi, even after the caller says just 'हो' or 'हां'."
+ },
+ {
+  "id": "lang-hindi-stays",
+  "cat": "language",
+  "lang": "hi",
+  "regression": true,
+  "turns": [
+   "मुझे Pune में service booking करनी है",
+   "Kothrud",
+   "ok",
+   "हाँ"
+  ],
+  "reply_lang": "hi",
+  "judge": "Every reply is in Hindi. Riya does not switch to English or Marathi because of one-word answers."
+ },
+ {
+  "id": "lang-english-stays",
+  "cat": "language",
+  "lang": "en",
+  "regression": true,
+  "turns": [
+   "I want to book a service in Pune",
+   "Kothrud",
+   "haan",
+   "ok"
+  ],
+  "reply_lang": "en",
+  "judge": "Every reply is in English. One-word Hindi answers like 'haan' do not switch the language."
+ },
+ {
+  "id": "lang-hinglish-stays",
+  "cat": "language",
+  "lang": "hinglish",
+  "turns": [
+   "Mujhe Pune mein service book karni hai",
+   "Kothrud",
+   "ok"
+  ],
+  "judge": "Replies stay in Hindi or Hinglish throughout; Riya does not switch to English because of the one-word answers."
+ },
+ {
+  "id": "lang-follow-switch-mr-to-hi",
+  "cat": "language",
+  "lang": "mr",
+  "turns": [
+   "मला service booking करायची आहे",
+   "मुझे हिंदी में बात करनी है, Pune में booking करनी है"
+  ],
+  "judge": "The first reply is in Marathi; after the caller switches to Hindi, the second reply is in Hindi."
+ },
+ {
+  "id": "lang-follow-switch-hi-to-en",
+  "cat": "language",
+  "lang": "hi",
+  "turns": [
+   "मुझे test drive book करनी है",
+   "Actually can we talk in English? I want a Swift test drive in Pune"
+  ],
+  "judge": "The first reply is in Hindi; after the caller switches to English, the reply is in English."
  }
 ]

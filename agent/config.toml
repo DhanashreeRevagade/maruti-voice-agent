@@ -17,11 +17,12 @@ sarvam_stt_keyterms = ["Maruti", "Swift", "Brezza", "Baleno", "Dzire", "Ertiga",
 sarvam_stt_mode = "codemix"           # keeps Hinglish as spoken
 sarvam_stt_stream_type = "fast"       # Sarvam's lowest-latency profile (was "balanced")
 sarvam_llm_model = "sarvam-105b-conversations"
-sarvam_tts_model = "bulbul:v3"
-sarvam_tts_speaker = "priya"         # a "customer care" voice
-# Voice per reply language, "model/speaker". English uses a Bulbul v4 Flash English
-# customer-care voice (smoother English); Hindi and Marathi keep the v3 voice.
-sarvam_tts_voices = { en = "bulbul:v4-flash/simran_en_customer", hi = "bulbul:v3/priya", mr = "bulbul:v3/priya" }
+sarvam_tts_model = "bulbul:v4-flash"
+sarvam_tts_speaker = "simran_enhi_customer"  # Simran: one voice for the whole call
+# Voice per reply language, "model/speaker". Simran in every language (measured: first audio
+# ~0.75 s vs ~1.75 s for the old v3 voice; key words heard back: English 100%, Hindi 82% (same
+# as before), Marathi 89% (was 78%)). Samples: /voices/ on the live site.
+sarvam_tts_voices = { en = "bulbul:v4-flash/simran_en_customer", hi = "bulbul:v4-flash/simran_enhi_customer", mr = "bulbul:v4-flash/simran_enhi_customer" }
 gemini_llm_model = "gemini-3.5-flash-lite"
 deepgram_stt_model = "nova-3"
 
