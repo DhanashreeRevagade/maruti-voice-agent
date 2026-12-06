@@ -540,6 +540,9 @@ async function start() {
     await room.connect(data.url, data.token);
     room.startAudio().catch(() => {});
     setState('joining'); startTimer();
+    // If the server was asleep, say so honestly instead of leaving the caller guessing.
+    setTimeout(() => { if (room && $('status').textContent === 'Riya is joining...')
+      $('hint').textContent = 'Waking Riya up, this takes a few extra seconds after a quiet spell. Thank you for waiting.'; }, 5000);
     $('start').style.display = 'none'; $('stop').style.display = 'inline-block'; $('mute').style.display = 'inline-block';
     $('typebox').style.display = 'flex'; $('consent').style.display = 'none'; $('caps').classList.add('live');
     const mic = await micAsk;
@@ -590,6 +593,12 @@ async function micHint() {
 }
 micHint();
 $('start').onclick = start;
+/* Wake Riya up as soon as the page opens (and again when the visitor comes back to the tab), so
+   the first call does not wait for a sleeping server. Costs nothing visible to the visitor. */
+function wakeRiya() { if (!room) fetch('/api/token?warm=1', { cache: 'no-store' }).catch(() => {}); }
+wakeRiya();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeRiya(); });
+$('start').addEventListener('pointerenter', wakeRiya, { once: true });
 $('b-audio').onclick = async () => { try { await room.startAudio(); } catch {} $('b-audio').style.display = 'none'; };
 if (IN_APP) micHelp('inapp');
 $('stop').onclick = async () => { userEnded = true; if (room) await room.disconnect(); };

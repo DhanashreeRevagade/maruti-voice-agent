@@ -325,8 +325,18 @@ server = AgentServer(setup_fnc=prewarm)
 
 @server.rtc_session()
 async def entrypoint(ctx: JobContext) -> None:
+    t_job = time.time()
+    if ctx.room.name.startswith("warm-"):
+        # Wake-up ping from the web page (sent when someone opens it): booting this worker is
+        # the slow part of a first call on a sleeping deployment, so do only that and leave.
+        await ctx.connect()
+        log.info("warm-up job: worker is awake")
+        await asyncio.sleep(1)
+        ctx.shutdown(reason="warm-up")
+        return
     await ctx.connect()
     started = time.time()
+    boot = {"connect_s": round(started - t_job, 2)}
     m, opts, limits = CONFIG["models"], CONFIG["models"]["options"], CONFIG["limits"]
     vad = ctx.proc.userdata["vad"]
 
@@ -457,6 +467,9 @@ async def entrypoint(ctx: JobContext) -> None:
         if ev.new_state == "speaking":
             state.agent_speaking = True
             speak_started["t"] = time.time()
+            if "greeting_audio_s" not in boot:  # how long from job start to Riya's first sound
+                boot["greeting_audio_s"] = round(speak_started["t"] - t_job, 2)
+                turns.append({"t": round(time.time() - started, 2), "role": "startup", **boot})
         elif ev.old_state == "speaking":
             state.agent_speaking = False
             state.agent_stopped_at = time.time()
@@ -569,6 +582,7 @@ async def entrypoint(ctx: JobContext) -> None:
         state.user_turns += 1
         await _default_text_input_cb(sess, ev)
 
+    boot["setup_s"] = round(time.time() - t_job, 2)
     await session.start(
         agent=agent,
         room=ctx.room,
@@ -581,12 +595,14 @@ async def entrypoint(ctx: JobContext) -> None:
             text_input=room_io.TextInputOptions(text_input_cb=on_text_input),
         ),
     )
+    boot["session_started_s"] = round(time.time() - t_job, 2)
     # Wait until the caller's page is in the room before sending the panel info: a status sent
     # earlier is lost, which left the Ear/Brain/Voice panel empty in some new sessions.
     try:
         await asyncio.wait_for(ctx.wait_for_participant(), timeout=10)
     except Exception:  # noqa: BLE001
         log.debug("no participant within 10 s", exc_info=True)
+    boot["session_ready_s"] = round(time.time() - t_job, 2)
     await send_status({"type": "ready", "active": dict(active)})
     asyncio.create_task(call_timer())
     asyncio.create_task(end_safety_net())

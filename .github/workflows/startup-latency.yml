@@ -1,0 +1,51 @@
+# Measures how long the deployed agent takes to join a new room, cold and warm. Uses "warm-" rooms,
+# which the agent leaves after a second (no speech, no model calls, no transcript rows).
+name: Startup latency
+
+on:
+  workflow_dispatch:
+    inputs:
+      gaps:
+        description: 'seconds to wait before each probe after the first, comma-separated'
+        default: '20,60,180'
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q livekit-api
+      - name: Probe
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          GAPS: ${{ github.event.inputs.gaps }}
+        run: |
+          python - <<'PY'
+          import asyncio, os, random, string, time
+          from livekit import api
+          async def probe(lk, label):
+              name = "warm-probe-" + "".join(random.choices(string.ascii_lowercase, k=6))
+              t0 = time.time()
+              await lk.room.create_room(api.CreateRoomRequest(name=name, empty_timeout=20, departure_timeout=5))
+              created = time.time() - t0
+              while time.time() - t0 < 60:
+                  ps = await lk.room.list_participants(api.ListParticipantsRequest(room=name))
+                  if ps.participants:
+                      print(f"{label}: agent joined after {time.time() - t0:.1f} s (room created in {created:.1f} s)", flush=True)
+                      return
+                  await asyncio.sleep(0.25)
+              print(f"{label}: agent did not join within 60 s", flush=True)
+          async def main():
+              lk = api.LiveKitAPI(os.environ["LIVEKIT_URL"].replace("wss://", "https://"),
+                                  os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+              await probe(lk, "probe 1 (as found)")
+              for i, gap in enumerate([int(g) for g in os.environ["GAPS"].split(",") if g.strip()], 2):
+                  await asyncio.sleep(gap)
+                  await probe(lk, f"probe {i} ({gap} s after the previous one)")
+              await lk.aclose()
+          asyncio.run(main())
+          PY

@@ -1,6 +1,6 @@
 // Vercel serverless function: gives each visitor a short-lived ticket to a fresh
 // LiveKit room. The agent auto-joins every new room. API keys stay on the server.
-import { AccessToken } from 'livekit-server-sdk';
+import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 
 // Rate limit: at most 4 new calls per visitor (IP) per 10 minutes, and 60 per 10 minutes overall.
 // Kept in memory, so it is per server instance: enough to stop a script from burning the free
@@ -27,6 +27,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server is missing LiveKit settings' });
   }
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+  if (req.query && req.query.warm) return warm(res, ip);
   if (!allowed(ip, Date.now())) {
     return res.status(429).json({ error: 'rate_limited' });
   }
@@ -35,4 +36,26 @@ export default async function handler(req, res) {
   const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, { identity, ttl: '15m' });
   at.addGrant({ room, roomJoin: true, canPublish: true, canSubscribe: true, canPublishData: true });
   return res.status(200).json({ url: LIVEKIT_URL, token: await at.toJwt(), room });
+}
+
+// Wake-up ping, sent when someone opens the page. On LiveKit's free plan the agent sleeps when no
+// call is running, and waking it takes 10-20 seconds. Creating a tiny "warm-" room makes LiveKit
+// start the agent while the visitor is still reading, so Start call is quick. The agent leaves
+// that room within a second. At most one ping every 30 s per server, 3 per visitor per 10 min.
+let lastWarm = 0;
+const warmHits = new Map();
+async function warm(res, ip) {
+  const now = Date.now();
+  const mine = (warmHits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (now - lastWarm < 30 * 1000 || mine.length >= 3) return res.status(200).json({ warm: 'skipped' });
+  lastWarm = now; mine.push(now); warmHits.set(ip, mine);
+  if (warmHits.size > 5000) warmHits.clear();
+  const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL } = process.env;
+  try {
+    const svc = new RoomServiceClient(LIVEKIT_URL.replace(/^ws/, 'http'), LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+    await svc.createRoom({ name: 'warm-' + Math.random().toString(36).slice(2, 10), emptyTimeout: 20, departureTimeout: 5 });
+    return res.status(200).json({ warm: 'sent' });
+  } catch (e) {
+    return res.status(200).json({ warm: 'failed' });
+  }
 }
