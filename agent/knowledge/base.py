@@ -79,7 +79,7 @@ _STOP = set(
 # Tiny synonym map so common phrasings still match (query arrives in English).
 _LINEUP_Q = re.compile(r"\b(cars?|models?|options?|range|line-?up)\b", re.I)
 _SYN = {
-    "options": "available", "option": "available", "lineup": "available", "range": "available",
+    "options": "available", "offer": "available", "provide": "available", "option": "available", "lineup": "available", "range": "available",
     "suvs": "suv", "affordable": "budget", "under": "budget", "within": "budget", "cheap": "budget", "cheapest": "budget", "cheaper": "budget",
     "rough": "bad", "seven": "7", "seater": "seat", "seats": "seat", "family": "family", "potholes": "bad", "village": "bad", "offroad": "off-roader", "off-road": "off-roader",
     "guarantee": "warranty", "cost": "price", "charges": "price", "charge": "price",
@@ -121,7 +121,9 @@ class KeywordKB:
         # Price questions: only the official starting ex-showroom price of the named model, always
         # paired with the "dealer confirms on-road price and offers" entry. Offers, discounts and
         # EMIs only ever get the dealer entry (they change by city, dealer and date).
-        if q & {"price", "on-road", "onroad", "ex-showroom", "discount", "offer", "emi", "cost", "lakh"} and not (
+        # "offers" (deals) is a price topic; "does Maruti offer..." (the verb) is not
+        deals = bool(re.search(r"\b(offers|discounts?|emis?|cashback|deals?)\b", query, re.I))
+        if (deals or q & {"price", "on-road", "onroad", "ex-showroom", "cost", "lakh"}) and not (
             q & {"service", "warranty", "plan", "maintenance"}
         ):
             dealer = [e for e in self.entries if e.question.startswith("Will the dealer confirm")][:1]
@@ -129,7 +131,7 @@ class KeywordKB:
             priced = [e for e in self.entries if e.meta.get("category") == "price"
                       and re.sub(r"[^a-z0-9]", "", e.meta.get("models", "").lower()) in flat]
             priced.sort(key=lambda e: -len(e.meta.get("models", "")))  # "Grand Vitara" before "Vitara"
-            only_offers = q & {"discount", "offer", "emi"} and not q & {"price", "ex-showroom", "lakh"}
+            only_offers = deals and not q & {"price", "ex-showroom", "lakh"}
             if only_offers:
                 return dealer
             if not priced:  # "what is ex-showroom", "which car fits my budget"
@@ -150,6 +152,9 @@ class KeywordKB:
                 rest = [e for e in self._scored(q, k) if e not in fe + model
                         and e.meta.get("category") in ("glossary", "lineup")]
                 return (fe + model + rest)[: k + 1]
+        lineup = [e for e in self.entries if e.meta.get("category") == "lineup"][:1]
+        if q <= {"available", "sell", "all", "current", "list", "tell", "about", "show", "name"} and _LINEUP_Q.search(query):
+            return lineup  # "what models do you offer / have / sell"
         hits = self._scored(q, k)
         if not hits and _LINEUP_Q.search(query):  # "what cars do you have" has no keywords left
             hits = [e for e in self.entries if e.meta.get("category") == "lineup"][:1]

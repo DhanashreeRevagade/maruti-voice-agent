@@ -193,3 +193,9 @@ def test_failures_from_the_gate_run_stay_fixed():
     assert check("6 लाख के अंदर S-Presso और Alto K10 मिलती हैं।", budget) is None
     assert check("S-Presso लगभग 3.5 लाख से शुरू होती है।", budget) is None
     assert check("Swift 5 लाख से शुरू होती है।", budget)
+
+
+def test_offer_as_a_verb_is_not_a_discount_question():
+    qs = lambda q: " | ".join(e.question for e in KB.search(q))  # noqa: E731
+    assert "What cars does Maruti Suzuki sell" in qs("What car models does Maruti Suzuki offer?")
+    assert qs("Any offers or discount on the Swift?").startswith("Will the dealer confirm")
