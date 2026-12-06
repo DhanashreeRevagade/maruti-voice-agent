@@ -91,7 +91,7 @@ def test_unknown_is_not_no(tmp_path):
     out = call(model_info.get_model_details, c, "Eeco")
     assert "Not stated on Maruti's official page" in out and "touchscreen" in out.lower()
     out = call(model_info.get_model_details, c, "Swift")
-    assert "sunroof: not in the official brochure's feature list" in out.lower()
+    assert "sunroof" in out.lower() and "dealer" in out.lower()
     assert "no sunroof" not in out.lower()
 
 

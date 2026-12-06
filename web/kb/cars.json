@@ -95,11 +95,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -128,7 +128,9 @@
    ],
    "missing": [
     "Ground clearance",
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "starting price (page text Rs 3.49 lakh, page metadata Rs 4.27 lakh); boot 239 vs 240 litres"
@@ -268,11 +270,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -301,7 +303,9 @@
    ],
    "missing": [
     "Ground clearance",
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "power (50.4 kW vs 65.7 bhp)"
@@ -441,11 +445,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -474,7 +478,9 @@
    ],
    "missing": [
     "Ground clearance",
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "power (68.5 PS vs 66 bhp)"
@@ -640,11 +646,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -674,7 +680,9 @@
    "missing": [
     "Boot space",
     "Crash test rating",
-    "Airbags"
+    "Airbags",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "boot space (the page gives 355 and 341 litres, the brochure 336 litres petrol)",
@@ -855,11 +863,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -890,7 +898,9 @@
     "Boot space",
     "Ground clearance",
     "Crash test rating",
-    "Touchscreen"
+    "Touchscreen",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "starting price (page text vs metadata)"
@@ -1016,11 +1026,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -1048,7 +1058,9 @@
     ]
    ],
    "missing": [
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "starting price in page metadata"
@@ -1273,7 +1285,7 @@
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -1302,6 +1314,7 @@
    ],
    "missing": [
     "Colours",
+    "ADAS",
     "Colour names"
    ],
    "conflicts": [
@@ -2159,7 +2172,7 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
@@ -2192,7 +2205,8 @@
    ],
    "missing": [
     "Ground clearance",
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof"
    ],
    "conflicts": [],
    "variants": [
@@ -2397,11 +2411,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -2429,7 +2443,9 @@
     ]
    ],
    "missing": [
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [
     "variant count (13 vs 14)"
@@ -2632,7 +2648,7 @@
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -2660,7 +2676,8 @@
     ]
    ],
    "missing": [
-    "Crash test rating"
+    "Crash test rating",
+    "ADAS"
    ],
    "conflicts": [],
    "variants": [
@@ -2944,11 +2961,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -2976,7 +2993,9 @@
     ]
    ],
    "missing": [
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [],
    "variants": [
@@ -3128,11 +3147,11 @@
     ],
     [
      "Sunroof",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "ADAS",
-     "not in the official brochure's feature list"
+     ""
     ],
     [
      "Price range",
@@ -3160,7 +3179,9 @@
     ]
    ],
    "missing": [
-    "Crash test rating"
+    "Crash test rating",
+    "Sunroof",
+    "ADAS"
    ],
    "conflicts": [],
    "variants": [
