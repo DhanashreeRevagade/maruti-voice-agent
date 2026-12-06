@@ -28,6 +28,7 @@ jobs:
             echo "LINKS: $links"
             i=0
             for l in $links; do
+              l=${l#*pdf-viewer?pdf=}
               case "$l" in http*) url="$l";; //*) url="https:$l";; *) url="$host$l";; esac
               i=$((i+1)); f="b_${slug}_$i.pdf"
               curl -sSL -A "$UA" "$url" -o "$f" || continue
