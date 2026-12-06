@@ -1,0 +1,58 @@
+[
+ {
+  "id": "hi-current-v3-priya",
+  "note": "Hindi: current voice (Bulbul v3, priya)",
+  "model": "bulbul:v3",
+  "speaker": "priya",
+  "file": "hi-current-v3-priya.mp3",
+  "first_audio_s": 1.72,
+  "clarity": 82,
+  "heard": [
+   "नमस्ते, मैं रिया, Maruti Suzuki से, बताइए कैसे मदद करूँ?",
+   "आपकी Swift की service booking सोमवार सुबह 9:30 बजे कोथरूड workshop में confirm हो गई है।",
+   "क्या मैं आपकी और कोई मदद कर सकती हूँ?"
+  ]
+ },
+ {
+  "id": "hi-v4-simran-enhi-customer",
+  "note": "Hindi: Simran, customer care (Hindi-English)",
+  "model": "bulbul:v4-flash",
+  "speaker": "simran_enhi_customer",
+  "file": "hi-v4-simran-enhi-customer.mp3",
+  "first_audio_s": 0.74,
+  "clarity": 82,
+  "heard": [
+   "नमस्ते, मैं रिया, Maruti Suzuki से। बताइए, कैसे मदद करूँ?",
+   "आपकी Swift की service booking सोमवार सुबह 9:30 बजे कोथरूड workshop में confirm हो गई है।",
+   "क्या मैं आपकी और कोई मदद कर सकती हूँ?"
+  ]
+ },
+ {
+  "id": "hi-v4-simran-hi-conversation",
+  "note": "Hindi: Simran, conversational",
+  "model": "bulbul:v4-flash",
+  "speaker": "simran_hi_conversation",
+  "file": "hi-v4-simran-hi-conversation.mp3",
+  "first_audio_s": 0.81,
+  "clarity": 82,
+  "heard": [
+   "नमस्ते, मैं रिया Maruti Suzuki से। बताइए, कैसे मदद करूँ?",
+   "आपकी SWIFT की service booking सोमवार सुबह 9:30 बजे कोथरूड workshop में confirm हो गई है।",
+   "क्या मैं आपकी और कोई मदद कर सकती हूँ?"
+  ]
+ },
+ {
+  "id": "hi-v4-ritu-hi-customer",
+  "note": "Hindi: Ritu, customer care",
+  "model": "bulbul:v4-flash",
+  "speaker": "ritu_hi_customer",
+  "file": "hi-v4-ritu-hi-customer.mp3",
+  "first_audio_s": 0.72,
+  "clarity": 93,
+  "heard": [
+   "नमस्ते, मैं Riya Maruti Suzuki से, बताइए कैसे मदद करूँ?",
+   "आपकी SWIFT की service booking सोमवार सुबह 9:30 बजे कोथरूड workshop में confirm हो गई है।",
+   "क्या मैं आपकी और कोई मदद कर सकती हूँ?"
+  ]
+ }
+]

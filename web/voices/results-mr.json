@@ -1,0 +1,58 @@
+[
+ {
+  "id": "mr-current-v3-priya",
+  "note": "Marathi: current voice (Bulbul v3, priya)",
+  "model": "bulbul:v3",
+  "speaker": "priya",
+  "file": "mr-current-v3-priya.mp3",
+  "first_audio_s": 1.79,
+  "clarity": 78,
+  "heard": [
+   "नमस्कार, मी रिया, मारुती सुझुकीमधून बोलते. मी तुमची कशी मदत करू?",
+   "तुमची Swift-ची service booking सोमवारी सकाळी 9:30 वाजता Kothrud workshop-मध्ये झाली आहे.",
+   "अजून काही मदत हवी आहे का?"
+  ]
+ },
+ {
+  "id": "mr-v4-simran-enhi-customer",
+  "note": "Marathi: Simran, customer care",
+  "model": "bulbul:v4-flash",
+  "speaker": "simran_enhi_customer",
+  "file": "mr-v4-simran-enhi-customer.mp3",
+  "first_audio_s": 0.73,
+  "clarity": 89,
+  "heard": [
+   "नमस्कार, मी रिया, Maruti Suzuki-मधून बोलते. मी तुमची कशी मदत करू?",
+   "तुमची Swift-ची service booking सोमवारी सकाळी 9:30 वाजता Kothrud workshop-मध्ये झाली आहे.",
+   "अजून काही मदत हवी आहे का?"
+  ]
+ },
+ {
+  "id": "mr-v4-ishita-mr-conversational",
+  "note": "Marathi: Ishita, conversational",
+  "model": "bulbul:v4-flash",
+  "speaker": "ishita_mr_conversational",
+  "file": "mr-v4-ishita-mr-conversational.mp3",
+  "first_audio_s": 0.73,
+  "clarity": 78,
+  "heard": [
+   "नमस्कार, मी रिया, मारुती सुझुकीमधून बोलते. मी तुमची कशी मदत करू?",
+   "तुमची Swift-ची service booking सोमवारी सकाळी 9:30 वाजता Kothrud workshop-मध्ये झाली आहे.",
+   "अजून काही मदत हवी आहे का?"
+  ]
+ },
+ {
+  "id": "mr-v4-ritu-mr-insurance",
+  "note": "Marathi: Ritu",
+  "model": "bulbul:v4-flash",
+  "speaker": "ritu_mr_insurance",
+  "file": "mr-v4-ritu-mr-insurance.mp3",
+  "first_audio_s": 0.78,
+  "clarity": 78,
+  "heard": [
+   "नमस्कार, मी रिया, मारुती सुझुकीमधून बोलते. मी तुमची कशी मदत करू?",
+   "तुमची Swift-ची service booking सोमवारी सकाळी 9:30 वाजता Kothrud workshop-मध्ये झाली आहे.",
+   "अजून काही मदत हवी आहे का?"
+  ]
+ }
+]
