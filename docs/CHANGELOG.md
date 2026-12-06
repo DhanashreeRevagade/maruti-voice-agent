@@ -4,6 +4,35 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, 11:55 PM IST - fixes from live-call feedback
+
+Deployed after the gate passed 85/85 (an earlier attempt failed on model slips that were fixed or re-run).
+- **Safety triage.** `safety_level` is emergency, warning, question or none. Crash-rating, NCAP,
+  insurance and past-accident questions are not emergencies. A warning (spongy brakes, a warning
+  light) gets an answer plus an offer of an inspection booking or callback, with no instant human.
+  An emergency gets safe steps and the roadside number, asks for a mobile, and does not ask "anything else".
+- **Hand-off needs a number.** `transfer_to_human` answers NEED_PHONE without one, unless the caller
+  declined; code forces the hand-off once they give it.
+- **Centre never chosen for the caller.** A centre the caller said is used (even when the model leaves
+  the field blank); otherwise Riya asks (NEED_CENTRE).
+- **Phone validation.** An invalid run of digits blocks the booking until a valid number is given.
+- **No stale pending booking.** Switching between service and test drive drops the old one, and the
+  confirmation names what was booked. Root cause of a wrong "service confirmed": the model never called
+  the service tool and a "yes" confirmed an old test drive.
+- **Pickup and drop** is booked by Riya as part of a service visit. **Friend or family booking stays
+  refused** (decision 6 Dec: too risky to build).
+- **Pronunciation** (`agent/speech.py`): hyphenated words, Fronx, digits with "and".
+- **Knowledge:** the standard warranty entry now wins for "Swift ka warranty"; new entries for privacy
+  (honest: transcripts and bookings are saved), True Value, Alto 800 and Super Carry; pickup is now official.
+- **Page:** a message typed during the greeting is held until it ends; the type box is always visible
+  (a fixed bar on phones); clearer microphone-blocked wording.
+- **Next step forced:** after a free slot the caller asked for and a known number, the next call is the
+  prepare tool.
+- Lesson: a new strict tool rule makes the weak model flaky; always re-run the evals that omit the
+  now-required field.
+- Still open: language stickiness on mixed Hindi and Marathi, multi-part questions, some model facts that
+  need an official-page scrape, Pune centre data, Dzire pronunciation.
+
 ## 6 Dec 2026, late night - dashboard Tests tab, Indian times, UI polish
 
 - **/admin has a second tab, "Tests and evidence".** It lists the questions a deployment review is
