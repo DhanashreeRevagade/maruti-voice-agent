@@ -4,6 +4,16 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026 - microphone on phones
+
+- Start now asks for the microphone first, directly from the tap, so phones show the permission
+  popup (before, the request came after connecting, and some phones never showed it).
+- If the microphone is blocked, the page shows steps for that exact browser (Android Chrome,
+  Samsung Internet, iPhone Safari, Chrome on iPhone, Firefox, desktop) with Try again / Reload.
+- Inside WhatsApp, Instagram or Facebook (which block the microphone) the page says so on load
+  and shows how to open it in Chrome or Safari, with a Copy link button.
+- If the phone blocks sound until a tap, a "Tap here to hear Riya" button appears.
+
 ## 5 Dec 2026, late night - change or cancel bookings, graceful ending, smoother English voice
 
 - **Change or cancel a booking.** Callers can move a booking to another day, time or centre, change

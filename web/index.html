@@ -60,6 +60,13 @@
   #b-fallback, #b-time { background:var(--warnbg); color:var(--warn); border:1px solid #fedf89; }
   #b-handoff { background:var(--okbg); color:var(--ok); border:1px solid #abefc6; }
   #b-err { background:var(--badbg); color:var(--bad); border:1px solid #fecdca; }
+  #mic-help { display:none; border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.5; margin-top:12px; text-align:left;
+              background:#fff8f0; color:#7a2e0e; border:1px solid #f9dbaf; }
+  #mic-help b { color:#7a2e0e; } #mic-help ol { margin:6px 0 8px 18px; padding:0; } #mic-help li { margin:3px 0; }
+  #mic-help .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  #mic-help button { padding:8px 14px; border-radius:999px; font-size:13.5px; font-weight:600; background:#7a2e0e; color:#fff; border:0; cursor:pointer; }
+  #mic-help button.alt { background:#fff; color:#7a2e0e; border:1px solid #f9dbaf; }
+  #b-audio { display:none; margin-top:12px; padding:10px 18px; border-radius:999px; font-weight:650; background:var(--ok); color:#fff; border:0; }
   .meta { display:none; justify-content:center; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
   .meta b { color:var(--ink); font-weight:600; }
 
@@ -173,6 +180,8 @@
       <div class="banner" id="b-time" role="status"></div>
       <div class="banner" id="b-handoff" role="status"></div>
       <div class="banner" id="b-err" role="alert"></div>
+      <div id="mic-help" role="alert"></div>
+      <button id="b-audio">Tap here to hear Riya</button>
       <div class="meta" id="meta"><span>Ear <b id="m-stt">-</b></span><span>Brain <b id="m-llm">-</b></span><span>Voice <b id="m-tts">-</b></span><span id="lat"></span></div>
     </section>
 
@@ -372,9 +381,102 @@ function startTimer() {
   tick = setInterval(() => { $('timer').textContent = fmt(Math.min(LIMIT, Math.floor((Date.now() - t0) / 1000))) + ' / 15:00'; }, 500);
 }
 
+/* ---------- microphone on phones ----------
+   Phones only show the permission popup when the page asks for the mic straight from a tap, in a
+   real browser (not inside WhatsApp / Instagram / Facebook), over https. So Start asks for the mic
+   FIRST, before anything else, and the same microphone track is then used for the call. If the
+   browser refuses, we show steps for that exact browser instead of a generic message. */
+const UA = navigator.userAgent || '';
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_ANDROID = /Android/.test(UA);
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|LinkedInApp|Twitter|MicroMessenger|; wv\)/i.test(UA);
+function browserName() {
+  if (IN_APP) return 'inapp';
+  if (IS_IOS) return /CriOS/.test(UA) ? 'ios-chrome' : /FxiOS/.test(UA) ? 'ios-firefox' : 'ios-safari';
+  if (IS_ANDROID) return /SamsungBrowser/.test(UA) ? 'samsung' : /Firefox/.test(UA) ? 'android-firefox' : 'android-chrome';
+  return 'desktop';
+}
+const STEPS = {
+  'android-chrome': ['Tap the icon at the left of the address bar (a lock or two sliders).', 'Tap <b>Permissions</b> (or <b>Site settings</b>), then <b>Microphone</b>, and choose <b>Allow</b>.',
+                     'Still blocked? Open phone <b>Settings &gt; Apps &gt; Chrome &gt; Permissions &gt; Microphone</b> and choose <b>Allow only while using the app</b>.', 'Come back and tap <b>Try again</b>.'],
+  'samsung': ['Tap the menu (three lines) at the bottom right, then <b>Settings</b>.', 'Tap <b>Sites and downloads &gt; Site permissions &gt; Microphone</b> and allow this site.',
+              'Also check phone <b>Settings &gt; Apps &gt; Samsung Internet &gt; Permissions &gt; Microphone</b>.', 'Come back and tap <b>Try again</b>.'],
+  'android-firefox': ['Tap the lock icon in the address bar.', 'Turn on <b>Microphone</b> (or clear the block).', 'Tap <b>Try again</b>.'],
+  'ios-safari': ['Tap <b>aA</b> (or the page icon) at the left of the address bar.', 'Tap <b>Website Settings</b>, then set <b>Microphone</b> to <b>Allow</b> (or Ask).',
+                 'If there is no such option: open iPhone <b>Settings &gt; Apps &gt; Safari &gt; Microphone</b> and choose <b>Ask</b> or <b>Allow</b>.', 'Tap <b>Reload page</b> below.'],
+  'ios-chrome': ['Open iPhone <b>Settings</b>, scroll to <b>Chrome</b> (under Apps).', 'Turn on <b>Microphone</b>.', 'Come back and tap <b>Reload page</b> below.'],
+  'ios-firefox': ['Open iPhone <b>Settings</b>, scroll to <b>Firefox</b>.', 'Turn on <b>Microphone</b>.', 'Come back and tap <b>Reload page</b> below.'],
+  'desktop': ['Click the lock (or sliders) icon at the left of the address bar.', 'Set <b>Microphone</b> to <b>Allow</b>.', 'Click <b>Try again</b>.'],
+};
+function micHelp(kind) {
+  const box = $('mic-help');
+  if (IN_APP && (kind === 'blocked' || kind === 'unsupported')) kind = 'inapp';  // the app's viewer is the real cause
+  if (!kind) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const b = browserName();
+  let html = '';
+  if (kind === 'inapp') {
+    html = '<b>Open this page in your browser to talk to Riya.</b> Apps like WhatsApp, Instagram and Facebook open links in their own viewer, which does not allow the microphone.'
+      + '<ol>' + (IS_IOS ? '<li>Tap the <b>...</b> or share icon in this viewer.</li><li>Choose <b>Open in Safari</b> (or Open in browser).</li>'
+                         : '<li>Tap the <b>three dots</b> at the top right of this viewer.</li><li>Choose <b>Open in Chrome</b> (or Open in browser).</li>')
+      + '</ol>Or copy the link and paste it into Chrome or Safari. You can still type to Riya here.'
+      + '<div class="row"><button id="mh-copy">Copy link</button></div>';
+  } else if (kind === 'unsupported') {
+    html = '<b>This browser cannot use the microphone here.</b> Please open the page in Chrome (Android) or Safari (iPhone). You can still type to Riya.'
+      + '<div class="row"><button id="mh-copy">Copy link</button></div>';
+  } else if (kind === 'busy') {
+    html = '<b>Your microphone is being used by another app</b> (for example a phone or video call). Close that app or end the call, then tap Try again.'
+      + '<div class="row"><button id="mh-retry">Try again</button></div>';
+  } else if (kind === 'nomic') {
+    html = '<b>No microphone was found on this device.</b> Connect one, or type to Riya instead.';
+  } else {
+    html = '<b>The microphone is blocked, so your browser did not ask.</b> To allow it:<ol>'
+      + (STEPS[b] || STEPS.desktop).map((x) => '<li>' + x + '</li>').join('') + '</ol>You can type to Riya meanwhile.'
+      + '<div class="row">' + (IS_IOS ? '<button id="mh-reload">Reload page</button><button id="mh-retry" class="alt">Try again</button>'
+                                      : '<button id="mh-retry">Try again</button>') + '</div>';
+  }
+  box.innerHTML = html; box.style.display = 'block';
+  const c = $('mh-copy'); if (c) c.onclick = async () => {
+    try { await navigator.clipboard.writeText(location.href); c.textContent = 'Link copied'; }
+    catch { prompt('Copy this link:', location.href); }
+  };
+  const r = $('mh-reload'); if (r) r.onclick = () => location.reload();
+  const t = $('mh-retry'); if (t) t.onclick = retryMic;
+}
+function micErrorKind(e) {
+  const n = e && e.name;
+  if (n === 'NotFoundError' || n === 'OverconstrainedError') return 'nomic';
+  if (n === 'NotReadableError' || n === 'AbortError') return 'busy';
+  return 'blocked';
+}
+// Ask for the microphone. Must run directly inside the tap handler, before any await.
+function askMic() {
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return Promise.reject(Object.assign(new Error('unsupported'), { name: IN_APP ? 'InApp' : 'Unsupported' }));
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+}
+async function useMic(stream) {
+  const track = stream.getAudioTracks()[0];
+  await room.localParticipant.publishTrack(track, { source: LK.Track.Source.Microphone });
+  muted = false; $('mute').textContent = 'Mute'; $('mute').classList.remove('on');
+  micHelp(null); banner('b-err', '');
+}
+function micFailed(e) {
+  muted = true; $('mute').textContent = 'Unmute'; $('mute').classList.add('on');
+  micHelp(e && e.name === 'InApp' ? 'inapp' : e && e.name === 'Unsupported' ? 'unsupported' : micErrorKind(e));
+}
+async function retryMic() {
+  try {
+    const st = await askMic();
+    if (room) await useMic(st); else { st.getTracks().forEach((t) => t.stop()); micHelp(null); }
+  } catch (e) { micFailed(e); }
+}
+
 async function start() {
+  // Ask for the microphone first, straight from the tap, so phones show the permission popup.
+  const micAsk = askMic().then((st) => ({ st }), (err) => ({ err }));
   $('start').disabled = true; endReason = ''; userEnded = false;
-  ['b-err', 'b-fallback', 'b-handoff', 'b-time'].forEach((b) => banner(b, ''));
+  ['b-err', 'b-fallback', 'b-handoff', 'b-time'].forEach((b) => banner(b, '')); micHelp(null);
   $('cards').innerHTML = ''; idleCheck();
   setState('connecting');
   try {
@@ -395,6 +497,8 @@ async function start() {
     });
     room.on(LK.RoomEvent.Reconnecting, () => setState(null, ['Reconnecting...', 'thinking', 'The connection dropped for a moment.']));
     room.on(LK.RoomEvent.Disconnected, () => endUI(false));
+    // Phones may block sound until the page is tapped: show a button if so
+    room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => { $('b-audio').style.display = room && !room.canPlaybackAudio ? 'inline-block' : 'none'; });
 
     room.registerTextStreamHandler('lk.transcription', async (reader, info) => {
       const seg = (reader.info.attributes && reader.info.attributes['lk.segment_id']) || reader.info.id;
@@ -434,19 +538,19 @@ async function start() {
     });
 
     await room.connect(data.url, data.token);
+    room.startAudio().catch(() => {});
     setState('joining'); startTimer();
     $('start').style.display = 'none'; $('stop').style.display = 'inline-block'; $('mute').style.display = 'inline-block';
     $('typebox').style.display = 'flex'; $('consent').style.display = 'none'; $('caps').classList.add('live');
-    try { await room.localParticipant.setMicrophoneEnabled(true); }
-    catch (e) {
-      muted = true; $('mute').textContent = 'Unmute'; $('mute').classList.add('on');
-      banner('b-err', 'Microphone access is blocked, so Riya cannot hear you. Allow the microphone for this site (the lock icon in the address bar), then press Unmute. Meanwhile you can type below.');
-    }
+    const mic = await micAsk;
+    if (mic.st) { try { await useMic(mic.st); } catch (e) { micFailed(e); } }
+    else micFailed(mic.err);
   } catch (e) {
     console.error(e);
     const msg = String(e && e.message);
     banner('b-err', msg === 'rate_limited' ? 'Too many calls from this device in a short time. Please wait a few minutes and try again.'
                                          : 'Could not connect right now. Please check your internet and try again in a moment.');
+    micAsk.then((m) => m.st && m.st.getTracks().forEach((t) => t.stop()));
     if (room) { try { await room.disconnect(); } catch {} }
     endUI(true);
   }
@@ -460,7 +564,7 @@ function endUI(failed) {
   if (failed) setState(null, ['Not connected', 'error', 'Press Try again when ready.']);
   else if (lost) setState(null, ['Connection lost', 'error', 'Your internet or the server dropped the call. Press Reconnect to start a fresh call.']);
   else setState(null, ['Call ended', 'idle', endReason || 'Press Start call to talk to Riya again.']);
-  banner('b-time', '');
+  banner('b-time', ''); $('b-audio').style.display = 'none';
   $('mute').textContent = 'Mute'; $('mute').classList.remove('on');
   $('start').disabled = false; $('start').style.display = 'inline-block';
   $('start').textContent = failed ? 'Try again' : lost ? 'Reconnect' : 'Start call';
@@ -478,7 +582,7 @@ async function micHint() {
     const show = () => {
       if (room) return;
       if (p.state === 'granted') $('hint').textContent = 'Microphone already allowed on this browser. Press Start and wait for Riya to say hello.';
-      else if (p.state === 'denied') $('hint').textContent = 'Microphone is blocked for this site. Click the lock icon in the address bar, allow the microphone, then press Start.';
+      else if (p.state === 'denied') { $('hint').textContent = 'Microphone is blocked for this site. Follow the steps below, then press Start.'; micHelp('blocked'); }
       else $('hint').textContent = 'Press Start. Your browser will ask for the microphone once: choose "Allow while visiting the site" (not "Allow this time") so it does not ask again.';
     };
     show(); p.onchange = show;
@@ -486,9 +590,12 @@ async function micHint() {
 }
 micHint();
 $('start').onclick = start;
+$('b-audio').onclick = async () => { try { await room.startAudio(); } catch {} $('b-audio').style.display = 'none'; };
+if (IN_APP) micHelp('inapp');
 $('stop').onclick = async () => { userEnded = true; if (room) await room.disconnect(); };
 $('mute').onclick = async () => {
   if (!room) return;
+  if (muted && !room.localParticipant.getTrackPublication(LK.Track.Source.Microphone)) { await retryMic(); return; }
   try {
     await room.localParticipant.setMicrophoneEnabled(muted);
     muted = !muted; if (!muted) banner('b-err', '');
