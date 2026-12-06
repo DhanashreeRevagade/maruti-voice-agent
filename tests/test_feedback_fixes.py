@@ -170,3 +170,13 @@ def test_new_topic_entries_exist():
     for q, word in (("True Value used car", "True Value"), ("Is the Alto 800 still sold", "Alto K10"),
                     ("Super Carry commercial vehicle", "Super Carry"), ("pickup and drop for service", "pickup")):
         assert any(word.lower() in e.answer.lower() for e in KB.search(q)), q
+
+
+def test_a_centre_the_caller_named_is_used_even_if_the_model_left_it_blank(tmp_path):
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    _say(c.userdata, "Service for my Dzire in Mumbai at Andheri tomorrow 2 pm")
+    ok = call(test_drive.prepare_test_drive, c, "Swift", "Mumbai", d, "14:00", "Rohit", "9876501234", "")
+    assert ok.startswith("READ_BACK") and "Andheri" in ok
+    _say(c.userdata, "no, Thane please")
+    assert booking_flow.centre_named_by_caller(c.userdata, "Mumbai") == "Thane"

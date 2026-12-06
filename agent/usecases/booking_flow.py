@@ -72,6 +72,16 @@ def centre_said(state: CallState, ctr: str) -> bool:
     return ctr.lower() in heard or bool(re.search(r"[\u0900-\u097F]", heard))
 
 
+def centre_named_by_caller(state: CallState, city: str) -> str | None:
+    """The centre of this city the caller named most recently, if exactly one in that message."""
+    for text in reversed(state.said):
+        low = text.lower()
+        hits = [c for c in slots.CENTRES[city] if c.lower() in low]
+        if hits:
+            return hits[0] if len(hits) == 1 else None
+    return None
+
+
 async def centre_gate(state: CallState, city: str, centre: str, noun: str = "centre") -> tuple[str | None, str | None]:
     """(centre, None) when the caller chose a valid centre; else (None, result text).
     Riya never picks a centre for the caller: she offers the list and the caller chooses."""
@@ -79,6 +89,9 @@ async def centre_gate(state: CallState, city: str, centre: str, noun: str = "cen
     ctr = slots.norm_centre(city, slots.clean(centre))
     if ctr and centre_said(state, ctr):
         return ctr, None
+    named = centre_named_by_caller(state, city)  # the model left it blank, but the caller said it
+    if named:
+        return named, None
     await R.emit(state, {"card": "centres", "status": R.SUCCESS, "source": R.SRC_CENTRES,
                          "title": f"Centres in {city}", "items": list(options)})
     return None, R.text("NEED_CENTRE", R.VALIDATION_FAILURE,
