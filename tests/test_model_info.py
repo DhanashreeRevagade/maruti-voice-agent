@@ -117,3 +117,110 @@ def test_swift_is_an_arena_car_in_the_read_back(tmp_path):
 def test_warm_up_rooms_are_recognised_from_the_job_not_the_unjoined_room():
     from agent.main import is_warm_room
     assert is_warm_room("warm-ab12cd34") and not is_warm_room("call-ab12cd34") and not is_warm_room("")
+
+
+# ---- brief, menu, feature groups, variants, and "retrieved info is always spoken" ----
+import asyncio  # noqa: E402
+
+from agent.knowledge import model_details as D  # noqa: E402
+
+
+def test_every_model_has_detail_facts_and_no_opinion_words():
+    assert set(D.DETAILS) == set(F.MODELS)
+    for name, d in D.DETAILS.items():
+        assert d["highlights"] and d["engine"] and d["price_range"], name
+        text = " ".join(d["highlights"] + d["interior"] + d["safety"] + [d["engine"]])
+        assert not OPINION.search(text), (name, OPINION.search(text))
+
+
+def test_overview_is_a_short_brief_then_a_menu_and_full_facts_on_screen(tmp_path):
+    c = ctx(tmp_path)
+    out = call(model_info.get_model_details, c, "Invicto")
+    assert out.startswith("MODEL_FACTS") and "SAY NOW" in out
+    b = c.userdata.brief
+    assert "premium mpv" in b.lower() and "NEXA" in b and "Rs 25.27 lakh" in b and "Highlight features" in b
+    assert len(b) < 600  # short enough to say aloud
+    assert "colours" in out and "dealer" in out and "waiting period" in out
+    assert c.userdata.cards_turn == c.userdata.user_turns  # the card was shown this turn
+
+
+def test_topics_give_the_group_and_unknown_stays_unknown(tmp_path):
+    c = ctx(tmp_path)
+    assert "Clarion" in call(model_info.get_model_details, c, "Grand Vitara", "interior")
+    assert "Hill Descent" in call(model_info.get_model_details, c, "Grand Vitara", "safety")
+    colours = call(model_info.get_model_details, c, "Invicto", "colours")
+    assert "Stellar Bronze" in colours
+    dz = call(model_info.get_model_details, c, "Dzire", "colours")  # page lists no colour names
+    assert "does not state" in dz and "dealer" in dz
+
+
+def test_comparison_includes_price_range_engine_and_highlights():
+    labels = [r[0] for r in F.comparison("Swift", "Grand Vitara")]
+    assert {"Price range", "Engine", "Highlight features"} <= set(labels)
+
+
+def test_variant_comparison_uses_only_verified_rows_and_falls_back_to_the_dealer(tmp_path):
+    c = ctx(tmp_path)
+    ok = call(model_info.compare_variants, c, "Swift", "LXi", "ZXi")
+    assert ok.startswith("VARIANT_COMPARISON") and "Manual" in ok and "Automatic" in ok and "Do NOT rank" in ok
+    top = call(model_info.compare_variants, c, "Swift", "base", "top")
+    assert top.startswith("VARIANT_COMPARISON")
+    miss = call(model_info.compare_variants, c, "Brezza", "base", "top")
+    assert miss.startswith("VARIANT_DATA_MISSING") and "dealer" in miss
+    assert call(model_info.compare_variants, c, "Swift", "Platinum", "ZXi").startswith("VARIANT_DATA_MISSING")
+    assert call(model_info.compare_variants, c, "Tata Nexon", "a", "b").startswith("UNKNOWN_MODEL")
+
+
+def test_spare_parts_and_demo_rule_entries_are_safe():
+    sp = KB.search("Are genuine spare parts available?")[0]
+    assert "service centre" in sp.answer and "stock" in sp.answer and sp.meta["type"] == "official"
+    assert "stock of a particular part" in sp.answer  # no stock claim
+    demo = next(e for e in KB.entries if e.question.startswith("Is the car I want available for a test drive"))
+    assert demo.meta["type"] == "demo" and "dealer confirms" in demo.answer
+
+
+class _Item(types.SimpleNamespace):
+    pass
+
+
+async def _run(chunks, st, tool_out="MODEL_FACTS (status: success). x"):
+    from agent.main import MarutiAgent
+
+    async def stream():
+        for ch in chunks:
+            yield ch
+
+    items = [_Item(type="message", role="user", text_content="tell me about the Invicto"),
+             _Item(type="function_call_output", output=tool_out)]
+    me = types.SimpleNamespace(instructions="")
+    out = []
+    async for x in MarutiAgent._checked(me, stream(), types.SimpleNamespace(items=items), st):
+        out.append(x)
+    return "".join(out)
+
+
+def _state(tmp_path):
+    s = ctx(tmp_path).userdata
+    s.user_turns, s.cards_turn, s.on_guard = 1, 1, None
+    s.reply_lang = "en"
+    s.brief = "The Invicto is a premium MPV sold through NEXA. Highlight features: ventilated seats."
+    return s
+
+
+def test_retrieved_info_is_never_left_unspoken(tmp_path):
+    st = _state(tmp_path)
+    st.reply_lang = "en"
+    spoken = asyncio.run(_run([], st))  # model said nothing after the tool result
+    assert "premium MPV" in spoken and "NEXA" in spoken
+    st.reply_lang = "hi"
+    assert "स्क्रीन" in asyncio.run(_run([], st))
+    st.reply_lang = "mr"
+    assert "स्क्रीन" in asyncio.run(_run([], st))
+
+
+def test_blocked_sentence_after_retrieval_points_to_the_screen_not_to_no_info(tmp_path):
+    st = _state(tmp_path)
+    spoken = asyncio.run(_run(["The Invicto is the best family car in India. "], st))
+    assert "on your screen" in spoken and "don't have verified" not in spoken
+    st.cards_turn = -1  # no card this turn: the plain fallback applies
+    assert "don't have verified" in asyncio.run(_run(["The Invicto is the best family car in India. "], st))

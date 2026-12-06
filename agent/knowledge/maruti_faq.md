@@ -485,3 +485,13 @@ Meta: category=glossary; models=none; type=general; verified=2026-12-06; status=
 Maruti's pages list these people carriers: the Ertiga (7-seater MPV, Arena), the XL6 (6-seater MPV with second-row captain seats, NEXA), the Invicto (premium MPV, 7 or 8 seats, NEXA) and the Eeco van (5 or 6 seats, Arena). The other models are smaller cars and SUVs; the dealer can confirm the exact seating for any model.
 Source: model pages for Ertiga, XL6, Invicto and Eeco on marutisuzuki.com and nexaexperience.com (fetched 5-6 Dec 2026)
 Meta: category=lineup; models=Ertiga, XL6, Invicto, Eeco; type=official; verified=2026-12-06; status=approved
+
+## Are spare parts available? Are genuine parts available? Where can I buy genuine parts?
+Maruti Suzuki Genuine Parts are sold and fitted through authorised Maruti service centres and dealers. I cannot check the stock of a particular part from here, so please ask your nearest authorised service centre or dealer, who can confirm whether the part is available and arrange it. Which parts a service needs is also decided by the service centre when the car is inspected.
+Source: Maruti Suzuki Genuine Parts, https://www.marutisuzuki.com/genuine-parts
+Meta: category=service; models=none; type=official; verified=2026-12-06; status=approved
+
+## Is the car I want available for a test drive at every centre?
+In this demonstration every test drive centre offers every current Maruti model, and the dealer confirms the demo car on the day. The Arena or NEXA showroom that sells the model is told to the caller, and a real dealer may not have every model as a demo car.
+Source: Demo rule of this assistant, not Maruti policy
+Meta: category=test_drive; models=none; type=demo; verified=2026-12-06; status=approved

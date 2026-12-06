@@ -9,6 +9,7 @@ lists facts side by side without ranking the cars.
 
 from livekit.agents import RunContext, function_tool
 
+from ..knowledge import model_details as D
 from ..knowledge import model_facts as F
 from . import results as R
 from . import slots
@@ -16,15 +17,18 @@ from .base import CallState
 
 NAME = "model_info"
 INSTRUCTIONS = """
-Model facts: when the caller asks what a model is like (seats, fuel, price, boot space, colours,
-safety rating, screen, sunroof, ADAS, size) or asks to compare two models, call get_model_details
-or compare_models and answer only from the result. Pick the two or three facts that matter for
-what they asked, in one or two short sentences, then offer more. A field marked "not stated on
-Maruti's official page" is unknown, not "no": say the dealer will confirm it. Say which showroom
-network sells the car (Arena or NEXA). In a comparison, name the differences that matter for
-their priorities, never rank the cars or pick one for them, and ask what matters most to them.
-While booking a test drive, if the caller is unsure about the model, give these facts for the
-models they name, then go back to the booking.
+Model facts: when the caller asks about a car, its specifications, features, colours, engine, interior
+or safety, ALWAYS call get_model_details (topic overview first; then interior, safety, engine, colours,
+highlights or all when they ask for that part). Speak the short brief from the result at once, with the
+highlight features first, then offer what else they can ask, and say the full details are on the screen.
+Never stay silent after the result and never say you have no information when the result has facts.
+To compare two models call compare_models; to compare two variants of one model (base and top, or
+named variants) call compare_variants. Say only the two or three differences that matter, never rank or
+pick a car, and never invent a variant difference: if the result says the data is missing, say that
+Maruti's page does not state it and offer the dealer or the Maruti website comparison. A field marked
+"not stated on Maruti's official page" is unknown, not "no". Say which showroom network sells the car
+(Arena or NEXA). Availability, waiting period and discounts always go to the dealer. While booking a
+test drive, give these facts for the models the caller names, then go back to the booking.
 """
 
 
@@ -32,14 +36,36 @@ def _norm(name: str) -> str | None:
     return slots.norm_model(name)
 
 
+MENU = ("interior and comfort, safety and driving aids, engine and fuel options, colours, variants, comparing with "
+        "another model, test drive, and availability, waiting period or discounts, which the nearest dealer confirms")
+
+TOPICS = {"overview": None, "highlights": ["Highlights"], "interior": ["Interior and comfort"],
+          "safety": ["Safety and driving aids"], "engine": ["Engine"], "colours": ["Colours"],
+          "all": ["Highlights", "Interior and comfort", "Safety and driving aids", "Engine", "Colours"]}
+
+
+def brief(m: str) -> str:
+    """The short spoken overview of one model, built only from verified facts."""
+    f, d = F.MODELS[m], F.DETAILS[m]
+    seats = f.get("seats")
+    bits = [f"The {m} is a {(f.get('body') or 'car').lower()} sold through {f['network']}"
+            + (f", with {seats} seating" if seats else "") + "."]
+    bits.append(f"Price: {d['price_range']}." if d.get("price_range") else "")
+    bits.append(f"Fuel options: {f['fuels']}." if f.get("fuels") else "")
+    cc = d.get("colour_count")
+    bits.append(f"It comes in {cc} colours." if cc else "")
+    bits.append("Highlight features: " + ", ".join(d["highlights"][:4]) + ".")
+    return " ".join(b for b in bits if b)
+
+
 @function_tool
-async def get_model_details(context: RunContext[CallState], car_model: str) -> str:
-    """Verified facts sheet for one Maruti model: showroom network, body type, seats, fuel,
-    transmission, starting price, mileage, boot, clearance, colours, safety rating, airbags,
-    touchscreen, sunroof and ADAS, from Maruti's official page.
+async def get_model_details(context: RunContext[CallState], car_model: str, topic: str = "overview") -> str:
+    """Verified facts for one Maruti model from Maruti's official page. Call it whenever the caller
+    asks about a car, its specifications or features. The result has a short brief to SAY first.
 
     Args:
         car_model: e.g. Swift, Brezza, Grand Vitara, e VITARA
+        topic: overview (default), highlights, interior, safety, engine, colours or all
     """
     s = context.userdata
     m = _norm(car_model)
@@ -47,14 +73,84 @@ async def get_model_details(context: RunContext[CallState], car_model: str) -> s
         return R.text("UNKNOWN_MODEL", R.VALIDATION_FAILURE,
                       f"Not a current Maruti model. Current models: {', '.join(slots.TEST_DRIVE_MODELS)}.")
     facts = F.MODELS[m]
-    fields = [[label, facts[k]] for k, label in F.FIELDS if facts.get(k)]
+    topic = (topic or "overview").lower().strip()
+    topic = topic if topic in TOPICS else "overview"
+    allg = D.groups(m)
+    want = TOPICS[topic] or []
+    shown = {g: allg[g] for g in (want or ["Highlights"]) if g in allg}
+    fields = [[label, facts[k]] for k, label in F.FIELDS if facts.get(k)] if topic in ("overview", "all") else []
     await R.emit(s, {"card": "modelinfo", "status": R.SUCCESS, "source": facts["url"],
                      "title": f"{m} - verified facts", "fields": fields,
+                     "groups": allg if topic in ("overview", "all") else shown,
                      "missing": [label for label in F.missing(m)]})
-    return R.text(
-        "MODEL_FACTS", R.SUCCESS,
-        F.entry_answer(m) + " Starting price is ex-showroom only; the on-road price depends on the city, variant, "
-        "taxes and insurance, so the nearest dealer confirms it.")
+    note = (" Starting price is ex-showroom only; the on-road price depends on the city, variant, taxes and insurance, "
+            "so the nearest dealer confirms it.")
+    if topic == "overview":
+        s.brief = brief(m)
+        body = (f"SAY NOW, in the caller's language, in 2 or 3 short sentences: {s.brief} Then say the full details are on "
+                f"the screen and offer what else they can ask: {MENU}. Never invent a discount or waiting period.{note}\n"
+                f"All verified facts (use only if the caller asks, do not read them all out): {F.entry_answer(m)}\n"
+                + "\n".join(f"{g}: " + "; ".join(v) for g, v in allg.items()))
+    else:
+        if want and len(want) == 1 and not shown:
+            body = (f"The official page does not state {topic} details for the {m}. Say that and offer the dealer; "
+                    "the page may still be shown on screen.")
+        else:
+            lines = [f"{g}: " + "; ".join(v) for g, v in shown.items()]
+            s.brief = " ".join(lines[:1])[:300]
+            body = ("SAY NOW, in the caller's language, the 3 or 4 most useful items in one or two short sentences, then say "
+                    "the full list is on the screen and ask what else they want to know. Only these facts:\n" + "\n".join(lines))
+    return R.text("MODEL_FACTS", R.SUCCESS, body)
+
+
+@function_tool
+async def compare_variants(context: RunContext[CallState], car_model: str, variant_a: str, variant_b: str) -> str:
+    """Compare two variants of one model (for example the base and top variant) from verified
+    variant data only. If Maruti's page or brochure does not state the difference, say so.
+
+    Args:
+        car_model: e.g. Swift
+        variant_a: variant name, or "base" / "top"
+        variant_b: variant name, or "base" / "top"
+    """
+    s = context.userdata
+    m = _norm(car_model)
+    if not m or m not in F.MODELS:
+        return R.text("UNKNOWN_MODEL", R.VALIDATION_FAILURE, f"Current models: {', '.join(slots.TEST_DRIVE_MODELS)}.")
+    v = D.VARIANTS.get(m)
+
+    def pick(x: str) -> str | None:
+        if not v:
+            return None
+        x = (x or "").lower().replace(" ", "")
+        if x in ("base", "lowest", "entry", "low", "lowend"):
+            return v["order"][0]
+        if x in ("top", "highest", "high", "highend"):
+            return v["order"][-1]
+        for name in v["order"]:
+            if name.lower().replace(" ", "") == x:
+                return name
+        return None
+
+    a, b = pick(variant_a), pick(variant_b)
+    rows = [[label, vals.get(a, F.NOT_STATED), vals.get(b, F.NOT_STATED)] for label, vals in (v["rows"].items() if v else [])
+            if a in vals or b in vals] if a and b and a != b else []
+    if not rows:
+        await R.emit(s, {"card": "compare", "status": R.NO_RESULTS, "source": F.MODELS[m]["url"],
+                         "title": f"{m} variants", "columns": [variant_a, variant_b],
+                         "rows": [["Variant details", F.NOT_STATED, F.NOT_STATED]]})
+        known = f" Variants with verified details: {', '.join(v['order'])}." if v else ""
+        return R.text("VARIANT_DATA_MISSING", R.NO_RESULTS,
+                      f"Maruti's official page does not state a verified comparison of those {m} variants.{known} Say that "
+                      "plainly, give no variant details of your own, and offer the dealer or the Maruti website variant "
+                      "comparison. You may offer the model facts or a comparison with another model.")
+    await R.emit(s, {"card": "compare", "status": R.SUCCESS, "source": v["source"], "title": f"{m}: {a} and {b}",
+                     "columns": [a, b], "rows": rows})
+    body = "\n".join(f"{r[0]}: {a}: {r[1]} | {b}: {r[2]}" for r in rows)
+    return R.text("VARIANT_COMPARISON", R.SUCCESS,
+                  f"From {v['source']}. Say the differences in one or two short sentences. Do NOT rank them or choose for the "
+                  f"caller. 'Not stated on Maruti's official page' means unknown: the dealer will confirm. Anything not listed "
+                  f"here is not verified.\n{body}")
 
 
 @function_tool
@@ -83,4 +179,4 @@ async def compare_models(context: RunContext[CallState], car_model_a: str, car_m
         f"official page' means unknown, not 'no': the dealer will confirm. Prices are ex-showroom starting prices.\n{body}")
 
 
-TOOLS = [get_model_details, compare_models]
+TOOLS = [get_model_details, compare_models, compare_variants]

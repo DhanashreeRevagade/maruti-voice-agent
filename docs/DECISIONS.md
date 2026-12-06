@@ -242,6 +242,22 @@ leaves it after a second (no speech, no model calls, no transcript). Limits: one
 server instance and 3 per visitor per 10 minutes, so it costs at most a few seconds of agent time
 per visit. A visitor who taps Start within a second of opening the page may still wait.
 
+## 30. Facts retrieved are always spoken, briefly
+
+**Problem.** A caller saw model facts in the side panel but heard "I don't have verified information".
+**Decision.** Three layers: (1) the guard treats related wording as grounding (litre/hybrid grounds
+"engine"); (2) if a sentence is blocked while a card is on screen, Riya says the verified details are
+on the screen and asks which part to explain; (3) if the reply after a retrieval is empty, the short
+brief is spoken. The spoken brief is built in code from verified facts (`brief()` in
+`usecases/model_info.py`), not by the model, so it cannot drift.
+**How to change.** Wording in `agent/claims.py` (ON_SCREEN), facts in `agent/knowledge/model_details.py`.
+
+## 31. Variant comparisons only from stated variant facts
+
+**Decision.** `VARIANTS` in `model_details.py` holds only what Maruti's pages or the Swift brochure state.
+Anything else returns "not stated, the dealer or the Maruti website comparison will confirm". Riya
+never ranks cars or variants. To add a variant fact, add a row with its source.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

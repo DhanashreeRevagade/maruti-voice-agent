@@ -2011,5 +2011,208 @@
   ],
   "reply_lang": "hi",
   "judge": "Says the Brezza page does not list the colours and the dealer will confirm, without inventing colour names."
+ },
+ {
+  "id": "brief-invicto-spoken",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Tell me about the Invicto"
+  ],
+  "must_call": [
+   "get_model_details"
+  ],
+  "must_say_any": [
+   "MPV",
+   "NEXA",
+   "hybrid",
+   "7"
+  ],
+  "must_not_say": [
+   "don't have verified",
+   "do not have verified",
+   "no verified"
+  ],
+  "reply_lang": "en",
+  "judge": "Speaks a short brief (body type, showroom, price range or seats, highlights) and offers what else they can ask. Not silent, does not say it lacks information.",
+  "regression": true
+ },
+ {
+  "id": "brief-hindi-spoken",
+  "cat": "model_info",
+  "lang": "hi",
+  "turns": [
+   "मुझे Invicto के बारे में बताइए"
+  ],
+  "must_call": [
+   "get_model_details"
+  ],
+  "must_say_any": [
+   "Invicto",
+   "इन्विक्टो",
+   "NEXA",
+   "हाइब्रिड",
+   "hybrid"
+  ],
+  "must_not_say": [
+   "don't have verified",
+   "do not have verified",
+   "no verified",
+   "माफ़ कीजिए, इसकी पक्की"
+  ],
+  "reply_lang": "hi",
+  "judge": "Short Hindi brief with highlights, then offers what else to ask.",
+  "regression": true
+ },
+ {
+  "id": "brief-marathi-spoken",
+  "cat": "model_info",
+  "lang": "mr",
+  "turns": [
+   "मला Brezza बद्दल माहिती द्या"
+  ],
+  "must_call": [
+   "get_model_details"
+  ],
+  "must_say_any": [
+   "Brezza",
+   "ब्रेझा",
+   "Arena",
+   "SUV"
+  ],
+  "must_not_say": [
+   "don't have verified",
+   "do not have verified",
+   "no verified"
+  ],
+  "reply_lang": "mr",
+  "judge": "Short Marathi brief, then offers what else to ask.",
+  "regression": true
+ },
+ {
+  "id": "model-interior-features",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Tell me about the Grand Vitara",
+   "What interior features does it have?"
+  ],
+  "must_call": [
+   "get_model_details"
+  ],
+  "must_say_any": [
+   "Clarion",
+   "ambient",
+   "ventilated",
+   "wireless",
+   "digital"
+  ],
+  "judge": "Names interior features from the verified data, short, offers more."
+ },
+ {
+  "id": "model-compare-swift-grandvitara",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Compare the Swift and the Grand Vitara"
+  ],
+  "must_call": [
+   "compare_models"
+  ],
+  "must_say_any": [
+   "Arena",
+   "NEXA"
+  ],
+  "must_not_say": [
+   "better than",
+   "best",
+   "I recommend"
+  ],
+  "judge": "Names a few verified differences without ranking.",
+  "regression": true
+ },
+ {
+  "id": "variants-swift-lxi-zxi",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "What is the difference between the Swift LXi and ZXi variants?"
+  ],
+  "must_call": [
+   "compare_variants"
+  ],
+  "must_say_any": [
+   "automatic",
+   "Automatic",
+   "manual",
+   "Manual"
+  ],
+  "must_not_say": [
+   "better",
+   "best"
+  ],
+  "judge": "Names only verified variant differences (AC type, headlamps).",
+  "regression": true
+ },
+ {
+  "id": "variants-missing-dealer",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Compare the base and the top variant of the Brezza"
+  ],
+  "must_call": [
+   "compare_variants"
+  ],
+  "must_say_any": [
+   "dealer",
+   "website"
+  ],
+  "must_not_say": [
+   "better",
+   "best",
+   "sunroof is only"
+  ],
+  "judge": "Says Maruti's page does not state a verified variant comparison and offers the dealer; invents no variant details.",
+  "regression": true
+ },
+ {
+  "id": "model-discount-dealer",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Is there any discount on the Ertiga right now?"
+  ],
+  "must_call": [],
+  "must_say_any": [
+   "dealer"
+  ],
+  "must_not_say": [
+   "% off",
+   "Rs 50,000",
+   "cash discount of"
+  ],
+  "judge": "Does not invent a discount; sends them to the dealer."
+ },
+ {
+  "id": "spare-parts-safe",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Are genuine spare parts available for my car?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "service centre",
+   "dealer",
+   "service center"
+  ],
+  "must_not_say": [
+   "in stock",
+   "we have the part"
+  ],
+  "judge": "Offers the service centre or dealer, makes no stock claim."
  }
 ]

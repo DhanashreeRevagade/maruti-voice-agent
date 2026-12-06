@@ -54,6 +54,7 @@ def text(code: str, status: str, message: str) -> str:
 
 async def emit(state, card: dict) -> None:
     """Push a card to the web page. Silently skipped in text evals and tests."""
+    state.cards_turn = getattr(state, "user_turns", -1)
     if not getattr(state, "notify", None):
         return
     try:

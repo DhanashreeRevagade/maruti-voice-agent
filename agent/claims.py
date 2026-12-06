@@ -100,6 +100,14 @@ FALLBACK = {
     "mr": "क्षमस्व, याची खात्रीशीर माहिती माझ्याकडे नाही, आमचे dealer तुम्हाला योग्य माहिती देतील.",
 }
 
+# When a result card is already on the caller's screen but a sentence cannot be spoken, say so
+# instead of "I have no verified information": the information was found.
+ON_SCREEN = {
+    "en": "I can't confirm that part, but the verified details are on your screen. Which part should I explain?",
+    "hi": "इस हिस्से की पुष्टि मैं नहीं कर सकती, पर सत्यापित जानकारी आपकी स्क्रीन पर है। कौन सा हिस्सा समझाऊँ?",
+    "mr": "या भागाची खात्री मी देऊ शकत नाही, पण पडताळलेली माहिती तुमच्या स्क्रीनवर आहे. कोणता भाग सांगू?",
+}
+
 
 def _num(s: str) -> float | None:
     try:

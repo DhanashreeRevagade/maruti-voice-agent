@@ -4,6 +4,26 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, evening - a spoken brief for every model, comparisons, retrieved facts always spoken
+
+From callers who said "there is no information on every model" and one who saw the facts in the
+side panel but never heard them:
+- **Why it was not spoken.** The claim guard blocked a sentence about the "engine" because the
+  source said "2.0 litre strong hybrid" (not the word engine), and the replacement said "I don't
+  have verified information" while the panel showed the facts. Fixes: related wording now grounds
+  a term; when a card is already on screen and a sentence is blocked, Riya says the verified
+  details are on the screen and asks which part to explain; if the model says nothing after a
+  retrieval, the short brief is spoken. Tests cover all three.
+- **Spoken brief.** Asking about any of the 17 models gives: body type, showroom (Arena or NEXA),
+  seating, price range, fuel options, colour count and highlight features, then a menu (interior,
+  safety, engine, colours, variants, comparison, test drive; availability, waiting period and
+  discounts go to the dealer). Detail groups (`agent/knowledge/model_details.py`) fill the panel.
+- **Comparisons.** Model against model (price range, engine, highlights added), and variant
+  against variant (`compare_variants`) using only variant facts Maruti states (Swift brochure and
+  model pages); anything else is "not stated, the dealer will confirm", never invented.
+- **Spare parts** answer (service centre or dealer, no stock claims) and a demo rule that every
+  demo centre offers every model.
+
 ## 6 Dec 2026, afternoon - slots that keep working, model facts, general car knowledge, faster start
 
 From a full test call (English, Hindi, Marathi) where Riya was not helpful enough:

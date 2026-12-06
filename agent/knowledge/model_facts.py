@@ -17,6 +17,8 @@ comparison never contains an opinion word.
 
 from __future__ import annotations
 
+from .model_details import DETAILS
+
 VERIFIED = "2026-12-06"
 
 # Order and wording of the fields in answers and comparisons.
@@ -230,6 +232,13 @@ def missing(model: str) -> list[str]:
 def entry_answer(model: str) -> str:
     m = MODELS[model]
     parts = []
+    d = DETAILS.get(model, {})
+    if d.get("price_range"):
+        parts.append(f"Price: {d['price_range']}.")
+    if d.get("engine"):
+        parts.append(f"Engine: {d['engine']}.")
+    if d.get("highlights"):
+        parts.append("Highlight features: " + ", ".join(d["highlights"]) + ".")
     for key, label in FIELDS:
         if m.get(key):
             parts.append(f"{label}: {m[key]}.")
@@ -258,4 +267,10 @@ def kb_entries() -> list[tuple[str, str, str, dict]]:
 def comparison(a: str, b: str) -> list[tuple[str, str, str]]:
     """Rows of (label, value for a, value for b) from verified facts only."""
     labels = dict(FIELDS)
-    return [(labels[k], value(a, k), value(b, k)) for k in COMPARE_FIELDS]
+    rows = [(labels[k], value(a, k), value(b, k)) for k in COMPARE_FIELDS]
+    extra = []
+    for label, key in (("Price range", "price_range"), ("Engine", "engine")):
+        extra.append((label, DETAILS[a].get(key) or NOT_STATED, DETAILS[b].get(key) or NOT_STATED))
+    hl = lambda m: ", ".join(DETAILS[m]["highlights"][:4]) or NOT_STATED  # noqa: E731
+    extra.append(("Highlight features", hl(a), hl(b)))
+    return rows[:6] + extra[:2] + rows[6:] + extra[2:]

@@ -251,7 +251,7 @@ class MarutiAgent(Agent):
         verified information, the dealer can confirm" and logged in the transcript."""
         from livekit.agents import llm as L
 
-        from .claims import FALLBACK, Grounding, check, split_ready
+        from .claims import FALLBACK, ON_SCREEN, Grounding, check, split_ready
 
         tool_text, user_text = [], []
         for it in chat_ctx.items:
@@ -262,7 +262,8 @@ class MarutiAgent(Agent):
                 user_text.append(it.text_content or "")
         g = Grounding("\n".join(tool_text), self.instructions or "", "\n".join(user_text),
                       last_user=user_text[-1] if user_text else "")
-        buf, replaced = "", False
+        buf, replaced, spoke, called = "", False, False, False
+        after_tool = bool(chat_ctx.items) and getattr(chat_ctx.items[-1], "type", "") == "function_call_output"
 
         def vet(sentence: str) -> str:
             nonlocal replaced
@@ -275,7 +276,8 @@ class MarutiAgent(Agent):
             if replaced:
                 return ""
             replaced = True
-            return FALLBACK.get(st.reply_lang, FALLBACK["en"]) + " "
+            table = ON_SCREEN if st.cards_turn == st.user_turns else FALLBACK
+            return table.get(st.reply_lang, table["en"]) + " "
 
         async for chunk in stream:
             text = None
@@ -284,6 +286,7 @@ class MarutiAgent(Agent):
             elif isinstance(chunk, L.ChatChunk) and chunk.delta is not None:
                 text = chunk.delta.content
                 if chunk.delta.tool_calls:
+                    called = True
                     yield chunk.model_copy(update={"delta": chunk.delta.model_copy(update={"content": None})})
             else:
                 yield chunk
@@ -295,11 +298,20 @@ class MarutiAgent(Agent):
             for sentence in ready:
                 out = vet(sentence)
                 if out:
+                    spoke = True
                     yield out
         if buf.strip():
             out = vet(buf)
             if out:
+                spoke = True
                 yield out
+        if after_tool and not spoke and not called and st.cards_turn == st.user_turns:
+            # Facts were retrieved and shown, but the model said nothing (or everything was blocked).
+            # Never leave the caller in silence: speak the short verified brief, or point to the screen.
+            log.warning("retrieved info was not spoken; speaking the summary")
+            if st.on_guard:
+                st.on_guard({"role": "guard", "text": "(no spoken reply after retrieval)", "note": "spoke summary"})
+            yield (st.brief if st.reply_lang == "en" and st.brief else ON_SCREEN.get(st.reply_lang, ON_SCREEN["en"])) + " "
 
 
 def create_agent() -> Agent:
