@@ -48,6 +48,7 @@ PRODUCT_Q = re.compile(
     r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
     r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
     r"\badas\b|\babs\b|\besp\b|bncap|clearance|seater|\bsuvs?\b|budget|\bmodels\b|मॉडल्स|मॉडेल्स|"
+    r"colou?rs?|\bboot\b|seating|touchscreen|infotainment|\bscreen\b|dimension|रंग|कलर|बूट|"
     r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन",
     re.I,
 )

@@ -54,7 +54,7 @@ POS_SAFETY = re.compile(r"\bsafe\b|\bsafer\b|safest|सुरक्षित|saf
 # mention brake pads or theft.
 NEG_SAFETY_GROUND = re.compile(r"unsafe|not safe|danger|stop driving|do not drive|don't drive|hazard|"
                                r"safety issue|safety problem|^SAFETY \(status", re.I | re.M)
-POS_SAFETY_GROUND = re.compile(r"\bsafe|ncap|airbag|star rating|bncap|esp\b", re.I)
+POS_SAFETY_GROUND = re.compile(r"safety rating|ncap|airbag|star rating|bncap|\besp\b", re.I)
 OPINION = re.compile(
     r"\bbest\b|\bbetter\b|\bworst\b|most popular|number one|\bno\. ?1\b|superior|recommend|"
     r"good (option|choice|car|pick)|great (option|choice|car)|\bideal\b|\bsuitable\b|perfect (for|choice)|"

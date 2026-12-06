@@ -172,12 +172,12 @@ Source: https://www.nexaexperience.com/fronx (fetched 5 Dec 2026)
 Meta: category=model; models=Fronx; type=official; verified=2026-12-05; status=approved
 
 ## Tell me about the Grand Vitara
-The Grand Vitara comes as a Strong Hybrid (Delta+ to Alpha+ (O)) and a petrol with Smart Hybrid technology (Sigma to Alpha (O)), with an ALLGRIP SELECT 4x4 option in Alpha and Alpha (O). It has 6 airbags as standard, Hill Hold and Hill Descent Control, tyre pressure monitoring, a 360 degree camera and an electronic parking brake. The page does not list mileage, boot space, ground clearance or colours, so the dealer will confirm them.
-Source: https://www.nexaexperience.com/grand-vitara (fetched 5 Dec 2026)
-Meta: category=model; models=Grand Vitara; type=official; verified=2026-12-05; status=approved
+The Grand Vitara comes as a Strong Hybrid (Delta+ to Alpha+ (O)) and a petrol with Smart Hybrid technology (Sigma to Alpha (O)), with an ALLGRIP SELECT 4x4 option in Alpha and Alpha (O). It also comes with factory S-CNG in Delta and Zeta. It has 6 airbags as standard, Hill Hold and Hill Descent Control, tyre pressure monitoring, a 360 degree camera and an electronic parking brake. The page states a ground clearance of 210 mm, a boot space of 265 to 373 litres, 10 colours, and claimed mileage of up to 27.97 km per litre for the Strong Hybrid, 19.38 to 21.11 for the Smart Hybrid and 26.6 km per kg for CNG. It does not state the fuel tank size.
+Source: https://www.nexaexperience.com/grand-vitara (fetched 6 Dec 2026)
+Meta: category=model; models=Grand Vitara; type=official; verified=2026-12-06; status=approved
 
 ## Which Maruti cars have CNG?
-Maruti lists factory-fitted S-CNG on the S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga, Victoris, Baleno, Fronx and XL6. The Grand Vitara, Jimny and Invicto pages do not list CNG, and the e VITARA is electric. The exact CNG variants differ by model, so the dealer will confirm.
+Maruti lists factory-fitted S-CNG on the S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga, Victoris, Baleno, Fronx, XL6 and the Grand Vitara (Delta and Zeta, claimed 26.6 km per kg). The Jimny and Invicto pages do not list CNG, and the e VITARA is electric. The exact CNG variants differ by model, so the dealer will confirm.
 Source: model pages on marutisuzuki.com and nexaexperience.com (fetched 5 Dec 2026)
 Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved
 
@@ -227,9 +227,9 @@ Source: https://www.nexaexperience.com/grand-vitara (fetched 5 Dec 2026)
 Meta: category=price; models=Grand Vitara; type=official; verified=2026-12-05; status=approved
 
 ## What is the starting price of the Baleno?
-Maruti's official Baleno page does not list a price, so the assistant cannot give one. The nearest NEXA dealer will share the current price.
-Source: https://www.nexaexperience.com/baleno (fetched 5 Dec 2026, no price listed)
-Meta: category=price; models=Baleno; type=official; verified=2026-12-05; status=approved
+The Baleno starts from about Rs 5.99 lakh ex-showroom, as listed on Maruti's official NEXA website on 6 Dec 2026 (the page shows a range of about Rs 5.99 lakh to Rs 9.99 lakh). This is the ex-showroom price; the on-road price depends on the city, variant, taxes and insurance, and the nearest NEXA dealer confirms it.
+Source: https://www.nexaexperience.com/baleno (fetched 6 Dec 2026)
+Meta: category=price; models=Baleno; type=official; verified=2026-12-06; status=approved
 
 ## Tell me about the S-Presso
 The S-Presso has a 998 cc K10C petrol engine with 5-speed manual or Auto Gear Shift, and S-CNG variants. Claimed mileage is about 25.30 km per litre petrol and 32.73 km per kg CNG. Fuel tank is 27 litres and boot space about 239 litres. The page lists dual airbags, ABS with EBD, ESP, Hill Hold Assist and reverse parking sensors; it does not say 6 airbags.
@@ -322,7 +322,7 @@ Source: all 17 model pages on marutisuzuki.com and nexaexperience.com, each chec
 Meta: category=fuel; models=all; type=official; verified=2026-12-06; status=approved
 
 ## Which fuel types are available in Maruti cars?
-Petrol on every model except the e VITARA. Factory S-CNG on the S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga, Victoris, Baleno, Fronx and XL6. Smart Hybrid petrol on the Ertiga, XL6 and Grand Vitara, and Fronx uses Smart Hybrid technology. Strong Hybrid on the Grand Vitara, Victoris and Invicto. Electric: the e VITARA. No current model lists a diesel engine.
+Petrol on every model except the e VITARA. Factory S-CNG on the S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga, Victoris, Baleno, Fronx, XL6 and Grand Vitara. Smart Hybrid petrol on the Ertiga, XL6 and Grand Vitara, and Fronx uses Smart Hybrid technology. Strong Hybrid on the Grand Vitara, Victoris and Invicto. Electric: the e VITARA. No current model lists a diesel engine.
 Source: model pages on marutisuzuki.com and nexaexperience.com (fetched 5-6 Dec 2026)
 Meta: category=fuel; models=all; type=official; verified=2026-12-06; status=approved
 
@@ -412,17 +412,17 @@ Source: https://www.nexaexperience.com/e-vitara (fetched 6 Dec 2026)
 Meta: category=variants; models=e VITARA; type=official; verified=2026-12-06; status=approved
 
 ## What cars does Maruti Suzuki sell? Which models are available?
-Maruti Suzuki currently lists 17 passenger models. Arena: hatchbacks S-Presso, Alto K10, Celerio, Wagon R and Swift; the Dzire sedan; SUVs Brezza and Victoris; the Ertiga MPV; and the Eeco van. NEXA: the Baleno premium hatchback, the Fronx crossover, the Grand Vitara SUV, the Jimny off-roader, the e VITARA electric SUV, and the XL6 and Invicto MPVs. Ask which matters most (budget, seats, fuel, road conditions) and Riya can share the official facts for those models.
+Maruti Suzuki currently lists 17 passenger models. Arena: hatchbacks S-Presso, Alto K10, Celerio, Wagon R and Swift; the Dzire sedan; SUVs Brezza and Victoris; the Ertiga MPV; and the Eeco van. NEXA: the Baleno premium hatchback, the Fronx SUV, the Grand Vitara SUV, the Jimny off-roader, the e VITARA electric SUV, and the XL6 and Invicto MPVs. Ask which matters most (budget, seats, fuel, road conditions) and Riya can share the official facts for those models.
 Source: https://www.marutisuzuki.com/arena/suv-cars, /arena/hatchback-cars, /arena/mpv-cars and the 17 model pages (fetched 5-6 Dec 2026)
 Meta: category=lineup; models=all; type=official; verified=2026-12-06; status=approved
 
 ## Which Maruti SUVs are available? Which SUV options are there?
-SUVs listed by Maruti: Brezza and Victoris at Arena; Fronx (crossover), Grand Vitara, Jimny (off-roader) and e VITARA (electric SUV) at NEXA. The only electric model is the e VITARA. The Grand Vitara, Victoris and Jimny offer 4x4 (ALLGRIP) on some versions.
+SUVs listed by Maruti: Brezza and Victoris at Arena; Fronx, Grand Vitara, Jimny (off-roader) and e VITARA (electric SUV) at NEXA. The only electric model is the e VITARA. The Grand Vitara, Victoris and Jimny offer 4x4 (ALLGRIP) on some versions.
 Source: https://www.marutisuzuki.com/arena/suv-cars and model pages on marutisuzuki.com and nexaexperience.com (fetched 5-6 Dec 2026)
 Meta: category=lineup; models=all; type=official; verified=2026-12-06; status=approved
 
 ## Which Maruti cars fit my budget? What are the cheapest and most affordable models?
-Official starting ex-showroom prices (5 Dec 2026), lowest first: S-Presso Rs 3,49,900; Alto K10 Rs 3,69,900; Celerio Rs 4,69,900; Wagon R Rs 4,98,900; Eeco Rs 5,30,900; Swift Rs 5,83,900; Dzire Rs 6,33,600; Fronx Rs 6,94,900; Brezza Rs 7,54,900; Ertiga Rs 8,95,000; Victoris Rs 10,59,900; Grand Vitara Rs 10,76,500; XL6 Rs 11,67,300; Jimny Rs 12,69,000; e VITARA about Rs 16.19 lakh; Invicto Rs 25,27,400. The Baleno page lists no price. On-road prices and offers are confirmed by the dealer.
+Official starting ex-showroom prices (5 Dec 2026), lowest first: S-Presso Rs 3,49,900; Alto K10 Rs 3,69,900; Celerio Rs 4,69,900; Wagon R Rs 4,98,900; Eeco Rs 5,30,900; Swift Rs 5,83,900; Baleno about Rs 5.99 lakh; Dzire Rs 6,33,600; Fronx Rs 6,94,900; Brezza Rs 7,54,900; Ertiga Rs 8,95,000; Victoris Rs 10,59,900; Grand Vitara Rs 10,76,500; XL6 Rs 11,67,300; Jimny Rs 12,69,000; e VITARA about Rs 16.19 lakh; Invicto Rs 25,27,400. On-road prices and offers are confirmed by the dealer.
 Source: model and price pages on marutisuzuki.com and nexaexperience.com (fetched 5 Dec 2026)
 Meta: category=lineup; models=all; type=official; verified=2026-12-06; status=approved
 

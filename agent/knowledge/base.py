@@ -105,10 +105,14 @@ def _tokens(text: str) -> list[str]:
 
 class KeywordKB:
     def __init__(self, path: Path):
-        self.load(path.read_text(encoding="utf-8"))
+        self.load(path.read_text(encoding="utf-8"), with_model_facts=True)
 
-    def load(self, text: str) -> None:
+    def load(self, text: str, with_model_facts: bool = False) -> None:
         all_entries = parse_entries(text)
+        if with_model_facts:
+            # One "specifications and features" entry per model, built from knowledge/model_facts.py
+            from .model_facts import kb_entries
+            all_entries += [Entry(q, a, src, meta) for q, a, src, meta in kb_entries()]
         self.entries = [e for e in all_entries if e.usable]
         if len(self.entries) < len(all_entries):
             log.warning("%d knowledge entries skipped (expired, not approved or unsafe)",
@@ -152,6 +156,19 @@ class KeywordKB:
                 rest = [e for e in self._scored(q, k) if e not in fe + model
                         and e.meta.get("category") in ("glossary", "lineup")]
                 return (fe + model + rest)[: k + 1]
+        # Model-specific questions ("Swift boot space", "compare Swift and Baleno", "features of the
+        # Ertiga"): the named models' specification entries come first.
+        named = self.named_models(query)
+        if named and not deals:
+            specs = [e for e in self.entries if e.meta.get("category") == "specs" and e.meta.get("models") in named]
+            if q & {"variant", "variants"}:
+                specs = [e for e in self.entries if e.meta.get("category") == "variants"
+                         and e.meta.get("models") in named] + specs
+            if len(named) == 1:  # one car: facts sheet plus the "tell me about" summary (engines, mileage)
+                specs += [e for e in self.entries if e.meta.get("category") == "model"
+                          and e.meta.get("models") == named[0]]
+            if specs:
+                return specs[: max(k, len(named))]
         lineup = [e for e in self.entries if e.meta.get("category") == "lineup"][:1]
         if q <= {"available", "sell", "all", "current", "list", "tell", "about", "show", "name"} and _LINEUP_Q.search(query):
             return lineup  # "what models do you offer / have / sell"
@@ -159,6 +176,22 @@ class KeywordKB:
         if not hits and _LINEUP_Q.search(query):  # "what cars do you have" has no keywords left
             hits = [e for e in self.entries if e.meta.get("category") == "lineup"][:1]
         return hits
+
+    def named_models(self, query: str) -> list[str]:
+        """Models named in the query, in the order they were said ("Grand Vitara" before "Vitara")."""
+        from .model_facts import MODELS
+        flat = re.sub(r"[^a-z0-9]", "", query.lower())
+        flat = flat.replace("evitara", "@")  # e VITARA first, so "vitara" is not read as Grand Vitara
+        hits = []
+        for name in sorted(MODELS, key=lambda n: -len(n)):
+            key = "@" if name == "e VITARA" else re.sub(r"[^a-z0-9]", "", name.lower())
+            at = flat.find(key)
+            if at >= 0:
+                hits.append((at, name))
+                flat = flat.replace(key, "#" * len(key), 1)
+        if re.search(r"\bvitara\b", query, re.I) and not any(n in ("Grand Vitara", "e VITARA") for _, n in hits):
+            hits.append((0, "Grand Vitara"))
+        return [n for _, n in sorted(hits)]
 
     def _scored(self, q: set, k: int) -> list[Entry]:
         scored = []

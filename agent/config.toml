@@ -38,7 +38,7 @@ file = "maruti_faq.md"
 
 [usecases]
 # Turn a use case on or off by adding or removing it here.
-enabled = ["faq", "new_car", "test_drive", "service", "manage_booking", "troubleshooting", "handoff", "wrap_up"]
+enabled = ["faq", "model_info", "new_car", "test_drive", "service", "manage_booking", "troubleshooting", "handoff", "wrap_up"]
 
 [limits]
 max_tool_steps = 4                    # tool calls the brain may chain per turn

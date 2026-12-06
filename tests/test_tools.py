@@ -36,7 +36,7 @@ def test_price_questions_go_to_dealer_entry():
     assert "10,76,500" in hits[0].answer and "dealer" in hits[-1].answer
     offers = KB.search("Brezza festive discount offer")
     assert len(offers) == 1 and "dealer" in offers[0].answer
-    assert "does not list a price" in KB.search("price of the Baleno")[0].answer
+    assert "5.99 lakh" in KB.search("price of the Baleno")[0].answer
     assert "estimate" in KB.search("how much does a paid service cost")[0].answer
 
 

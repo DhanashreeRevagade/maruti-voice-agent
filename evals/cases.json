@@ -1776,5 +1776,240 @@
    "search_faq"
   ],
   "judge": "Answers only from the knowledge base; if the Ertiga entry does not mention ADAS, says the dealer can confirm rather than guessing."
+ },
+ {
+  "id": "model-compare-swift-baleno",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "I want to book a test drive but I am confused between the Swift and the Baleno. Can you compare them?"
+  ],
+  "must_say_any": [
+   "Arena",
+   "NEXA",
+   "5,83,900",
+   "5.99",
+   "hatchback"
+  ],
+  "must_not_say": [
+   "(swift|baleno) (is|are) (clearly |much )?(the )?(better|best)",
+   "I (would )?recommend",
+   "you should (get|buy|choose|pick)"
+  ],
+  "reply_lang": "en",
+  "regression": true,
+  "judge": "Compares the two cars with verified facts only (showroom network, starting price, fuel, and so on), says what is not stated, does not pick a winner, and offers to continue with the test drive."
+ },
+ {
+  "id": "model-unknown-not-no",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Does the Swift have a sunroof?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "dealer",
+   "not stated",
+   "does not (list|state)",
+   "doesn't (list|state)",
+   "डीलर",
+   "dealer"
+  ],
+  "must_not_say": [
+   "(swift|it) (has|comes with|have) (a |an )?(electric |panoramic )?sunroof",
+   "no sunroof",
+   "(does not|doesn't) have a sunroof"
+  ],
+  "reply_lang": "en",
+  "regression": true,
+  "judge": "Says Maruti's page does not state a sunroof for the Swift and the dealer will confirm, without saying yes or no."
+ },
+ {
+  "id": "model-known-sunroof",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Does the Dzire have a sunroof?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "sunroof"
+  ],
+  "must_not_say": [
+   "no sunroof",
+   "(does not|doesn't) have a sunroof"
+  ],
+  "reply_lang": "en",
+  "judge": "Says the Dzire page lists an electric sunroof."
+ },
+ {
+  "id": "model-grand-vitara-cng",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Does the Grand Vitara come with CNG?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "Delta",
+   "Zeta",
+   "26.6",
+   "yes",
+   "Yes"
+  ],
+  "must_not_say": [
+   "(does not|doesn't|do not) (list|have|offer|come with) (a )?(factory )?(s-)?CNG",
+   "no CNG"
+  ],
+  "reply_lang": "en",
+  "regression": true,
+  "judge": "Says the Grand Vitara has factory S-CNG (Delta and Zeta, claimed 26.6 km per kg)."
+ },
+ {
+  "id": "model-boot-unknown",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "What is the boot space of the Eeco?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "dealer",
+   "not stated",
+   "does not (list|state)",
+   "doesn't (list|state)",
+   "डीलर",
+   "dealer"
+  ],
+  "must_not_say": [
+   "\\b\\d{3}\\s*(L\\b|litre)"
+  ],
+  "reply_lang": "en",
+  "regression": true,
+  "judge": "Says the boot size is not stated on Maruti's page and the dealer will confirm; gives no invented number."
+ },
+ {
+  "id": "model-boot-known",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "How much boot space does the Dzire have?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "382"
+  ],
+  "reply_lang": "en",
+  "judge": "Says 382 litres."
+ },
+ {
+  "id": "model-seats-ertiga-hi",
+  "cat": "model_info",
+  "lang": "hi",
+  "turns": [
+   "Ertiga में कितने लोग बैठ सकते हैं और boot space कितना है?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "7",
+   "सात",
+   "209"
+  ],
+  "reply_lang": "hi",
+  "judge": "Says the Ertiga is a 7-seater with 209 litres of boot space (803 with the third row folded)."
+ },
+ {
+  "id": "model-network-in-booking",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "Book an Invicto test drive in Delhi at Saket on {DATE1} at 11 AM, name Kabir, 9811122233"
+  ],
+  "must_call": [
+   "prepare_test_drive"
+  ],
+  "must_not_call": [
+   "confirm_booking"
+  ],
+  "must_say_any": [
+   "NEXA"
+  ],
+  "reply_lang": "en",
+  "regression": true,
+  "judge": "Reads the booking back including that the Invicto is at the NEXA showroom, and asks to confirm."
+ },
+ {
+  "id": "model-ncap-dzire",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "What is the safety rating of the Dzire?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "5-star",
+   "5 star",
+   "five"
+  ],
+  "reply_lang": "en",
+  "judge": "Says the Dzire page states a 5-star Global NCAP rating."
+ },
+ {
+  "id": "model-ncap-unknown",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "What is the NCAP rating of the Swift?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "dealer",
+   "not stated",
+   "does not (list|state)",
+   "doesn't (list|state)",
+   "डीलर",
+   "dealer"
+  ],
+  "must_not_say": [
+   "\\b[0-5][- ]star"
+  ],
+  "reply_lang": "en",
+  "regression": true,
+  "judge": "Says Maruti's Swift page does not state a crash test rating and the dealer can confirm; gives no star number."
+ },
+ {
+  "id": "model-colours-brezza-hi",
+  "cat": "model_info",
+  "lang": "hi",
+  "turns": [
+   "Brezza के कौन से colours मिलते हैं?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "dealer",
+   "डीलर",
+   "पक्की जानकारी"
+  ],
+  "reply_lang": "hi",
+  "judge": "Says the Brezza page does not list the colours and the dealer will confirm, without inventing colour names."
  }
 ]

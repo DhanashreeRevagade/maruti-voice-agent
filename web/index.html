@@ -120,6 +120,9 @@
   .opt { background:#eef4ff; color:#1d4ed8; border:1px solid #c7d7fe; border-radius:10px; padding:8px 14px; font-size:14px; font-weight:600; }
   .opt:hover:not(:disabled) { background:#dbe6ff; }
   .fields { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:12px 0 0; font-size:14px; }
+  .cmp { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  .cmp th, .cmp td { text-align:left; vertical-align:top; padding:6px 8px; border-top:1px solid var(--line); }
+  .cmp th { font-weight:650; } .cmp td:first-child { color:var(--muted); width:28%; }
   .fields dt { color:var(--muted); } .fields dd { margin:0; font-weight:550; word-break:break-word; }
   .ref { margin-top:12px; background:var(--okbg); color:var(--ok); border-radius:10px; padding:10px 12px; font-size:14px; }
   .ref b { font-size:18px; letter-spacing:.5px; display:block; }
@@ -312,6 +315,7 @@ const PILL = {
 function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 function timeOf(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch { return ''; } }
 
+const ns = (v) => String(v).replace(/^not stated on Maruti's official page$/, 'Not stated');
 function addCard(c) {
   if (c.card === 'clear') { document.querySelectorAll('.rc[data-kind=summary]').forEach((e) => e.remove()); return idleCheck(); }
   // one card per kind: a new slot list replaces the old one; a result ends the summary
@@ -324,12 +328,14 @@ function addCard(c) {
   if (c.card === 'faq' && c.status === 'success') ptxt = 'Verified';
   if (c.card === 'safety') { pcls = 'p-bad'; ptxt = 'Safety first'; }
   if (c.card === 'steps') ptxt = 'Approved guide';
-  const titles = { centres: 'Centres', slots: 'Available times', faq: 'From the knowledge base' };
+  if (c.card === 'modelinfo' || c.card === 'compare') { pcls = 'p-ok'; ptxt = 'Official facts'; }
+  const titles = { centres: 'Centres', slots: 'Available times', faq: 'From the knowledge base', modelinfo: 'Model facts', compare: 'Comparison' };
+  const srcHtml = /^https:\/\//.test(c.source || '') ? '<a href="' + esc(c.source) + '" target="_blank" rel="noopener">Maruti official page</a>' : esc(c.source || '');
 
   const el = document.createElement('div');
   el.className = 'rc'; el.dataset.kind = c.card;
   let h = '<div class="h"><div><div class="t">' + esc(c.title || titles[c.card] || '') + '</div>' +
-          '<div class="src">' + esc(c.source || '') + (c.checked_at ? ' · ' + timeOf(c.checked_at) : '') + '</div></div>' +
+          '<div class="src">' + srcHtml + (c.checked_at ? ' · ' + timeOf(c.checked_at) : '') + '</div></div>' +
           (ptxt ? '<span class="pill ' + pcls + '">' + esc(ptxt) + '</span>' : '') + '</div>';
 
   if (c.card === 'centres' || c.card === 'slots') {
@@ -340,6 +346,10 @@ function addCard(c) {
     else h += '<div class="note">The availability system did not answer. Nothing has been booked.</div>';
   }
   if (c.fields && c.fields.length) h += '<dl class="fields">' + c.fields.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>';
+  if (c.card === 'modelinfo' && c.missing && c.missing.length) h += '<div class="note">Not stated on Maruti\'s official page: ' + esc(c.missing.join(', ').toLowerCase()) + '. The dealer will confirm these.</div>';
+  if (c.card === 'compare') h += '<table class="cmp"><tr><th></th>' + c.columns.map((x) => '<th>' + esc(x) + '</th>').join('') + '</tr>' +
+    c.rows.map((r) => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(ns(r[1])) + '</td><td>' + esc(ns(r[2])) + '</td></tr>').join('') + '</table>' +
+    '<div class="note">Facts only, from Maruti\'s official pages. "Not stated" means the page does not say, not that the car lacks it.</div>';
   if (c.card === 'summary') h += '<div class="actions"><button class="yes">Yes, book it</button><button class="no">Change something</button></div><div class="note">Not booked yet. Nothing is saved until you say yes.</div>';
   if (c.card === 'confirmation') h += '<div class="ref">Booking reference<b>' + esc(c.reference) + '</b>Demonstration only: no real appointment was made.</div>';
   if (c.card === 'confirmation' && c.sms) h += '<div class="sms"><div class="smsh">SMS to ' + esc(c.sms.to) + ' <span>(simulated, not actually sent)</span></div>' + esc(c.sms.text) + '</div>';

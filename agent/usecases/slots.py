@@ -43,6 +43,25 @@ TEST_DRIVE_MODELS = [
 ]
 MODEL_ALIASES = {"swiftdzire": "Dzire", "altok10": "Alto K10", "alto": "Alto K10", "evitara": "e VITARA",
                  "vitara": "Grand Vitara", "grandvitara": "Grand Vitara", "spresso": "S-Presso"}
+# Demo rule: every demo centre has a demo car of every model (Arena and NEXA models alike). Real
+# dealers differ, so Riya says the dealer confirms the demo car. To make a model unavailable at a
+# centre, list it here, e.g. {("Delhi", "Saket"): {"Invicto"}}; Riya then offers the other centres.
+UNAVAILABLE_AT: dict[tuple[str, str], set[str]] = {}
+
+
+def model_network(model: str) -> str:
+    from ..knowledge.model_facts import MODELS
+    return MODELS[model]["network"]
+
+
+def model_at_centre(model: str, city: str, centre: str) -> bool:
+    return model not in UNAVAILABLE_AT.get((city, centre), set())
+
+
+def centres_with_model(model: str, city: str) -> list[str]:
+    return [c for c in CENTRES.get(city, []) if model_at_centre(model, city, c)]
+
+
 SERVICE_TYPES = ["free service", "paid periodic service", "repair / inspection"]
 
 
