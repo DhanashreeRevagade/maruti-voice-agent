@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: 'space-separated slugs, e.g. arena/swift nexa/baleno'
+        description: 'space-separated slugs (arena/swift nexa/baleno) or pdf=<official Maruti or NEXA PDF URL>'
         default: 'arena/s-presso arena/alto-k10 arena/celerio arena/wagon-r arena/eeco arena/swift arena/dzire arena/brezza arena/ertiga arena/victoris nexa/baleno nexa/fronx nexa/grand-vitara nexa/xl6 nexa/jimny nexa/invicto nexa/e-vitara'
       ocr:
         description: 'force OCR at this dpi (0 = only when the PDF has no text)'
@@ -24,6 +24,15 @@ jobs:
         run: |
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
           for m in $MODELS; do
+            case "$m" in pdf=https://www.nexaexperience.com/*|pdf=https://www.marutisuzuki.com/*)
+              u=${m#pdf=}; echo "=================== PDF $u"; curl -sSL -A "$UA" "$u" -o d.pdf || continue
+              pdftotext -layout d.pdf out.txt 2>/dev/null || true
+              n=$(wc -w < out.txt 2>/dev/null || echo 0)
+              if [ "${n:-0}" -lt 200 ] || [ "${OCR:-0}" != "0" ]; then dpi=${OCR:-0}; [ "$dpi" = "0" ] && dpi=150
+                rm -f pg-*.png; pdftoppm -r $dpi -png d.pdf pg >/dev/null 2>&1 || true; : > out.txt
+                for p in pg-*.png; do tesseract "$p" - --psm 6 2>/dev/null >> out.txt; done; fi
+              grep -v '^\s*$' out.txt | tr -s ' ' | cut -c1-220; continue;;
+            esac
             net=${m%%/*}; slug=${m#*/}
             if [ "$net" = nexa ]; then page="https://www.nexaexperience.com/$slug"; host="https://www.nexaexperience.com"; else page="https://www.marutisuzuki.com/arena/$slug"; host="https://www.marutisuzuki.com"; fi
             echo "=================== MODEL $slug ($page)"
