@@ -1,0 +1,46 @@
+name: Read official brochures
+# Finds the brochure PDF linked from each official Maruti model page, extracts its text (OCR when the PDF
+# is only images) and prints it to the job log. Nothing is committed; facts are copied into
+# agent/knowledge/*.py by hand after checking. Read-only.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: 'space-separated slugs, e.g. arena/swift nexa/baleno'
+        default: 'arena/s-presso arena/alto-k10 arena/celerio arena/wagon-r arena/eeco arena/swift arena/dzire arena/brezza arena/ertiga arena/victoris nexa/baleno nexa/fronx nexa/grand-vitara nexa/xl6 nexa/jimny nexa/invicto nexa/e-vitara'
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr >/dev/null
+      - name: Brochures
+        env:
+          MODELS: ${{ inputs.models }}
+        run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+          for m in $MODELS; do
+            net=${m%%/*}; slug=${m#*/}
+            if [ "$net" = nexa ]; then page="https://www.nexaexperience.com/$slug"; host="https://www.nexaexperience.com"; else page="https://www.marutisuzuki.com/arena/$slug"; host="https://www.marutisuzuki.com"; fi
+            echo "=================== MODEL $slug ($page)"
+            curl -sSL -A "$UA" "$page" -o page.html || true
+            links=$(grep -oiE '[^"'"'"' ]*brochure[^"'"'"' ]*\.pdf' page.html | sed 's#\\/#/#g' | sort -u | head -3)
+            echo "LINKS: $links"
+            i=0
+            for l in $links; do
+              case "$l" in http*) url="$l";; //*) url="https:$l";; *) url="$host$l";; esac
+              i=$((i+1)); f="b_${slug}_$i.pdf"
+              curl -sSL -A "$UA" "$url" -o "$f" || continue
+              echo "----- PDF $url ($(stat -c %s "$f") bytes)"
+              pdftotext -layout "$f" out.txt 2>/dev/null || true
+              n=$(wc -w < out.txt 2>/dev/null || echo 0)
+              if [ "${n:-0}" -lt 200 ]; then
+                echo "(little text: running OCR)"
+                rm -f pg-*.png; pdftoppm -r 110 -png "$f" pg >/dev/null 2>&1 || true
+                : > out.txt
+                for p in pg-*.png; do tesseract "$p" - 2>/dev/null >> out.txt; done
+              fi
+              grep -v '^\s*$' out.txt | tr -s ' ' | cut -c1-220
+              break
+            done
+          done
