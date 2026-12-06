@@ -8,6 +8,9 @@ on:
       models:
         description: 'space-separated slugs, e.g. arena/swift nexa/baleno'
         default: 'arena/s-presso arena/alto-k10 arena/celerio arena/wagon-r arena/eeco arena/swift arena/dzire arena/brezza arena/ertiga arena/victoris nexa/baleno nexa/fronx nexa/grand-vitara nexa/xl6 nexa/jimny nexa/invicto nexa/e-vitara'
+      ocr:
+        description: 'force OCR at this dpi (0 = only when the PDF has no text)'
+        default: '0'
 jobs:
   read:
     runs-on: ubuntu-latest
@@ -17,6 +20,7 @@ jobs:
       - name: Brochures
         env:
           MODELS: ${{ inputs.models }}
+          OCR: ${{ inputs.ocr }}
         run: |
           UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
           for m in $MODELS; do
@@ -35,9 +39,10 @@ jobs:
               echo "----- PDF $url ($(stat -c %s "$f") bytes)"
               pdftotext -layout "$f" out.txt 2>/dev/null || true
               n=$(wc -w < out.txt 2>/dev/null || echo 0)
-              if [ "${n:-0}" -lt 200 ]; then
-                echo "(little text: running OCR)"
-                rm -f pg-*.png; pdftoppm -r 110 -png "$f" pg >/dev/null 2>&1 || true
+              if [ "${n:-0}" -lt 200 ] || [ "${OCR:-0}" != "0" ]; then
+                dpi=${OCR:-0}; [ "$dpi" = "0" ] && dpi=110
+                echo "(running OCR at $dpi dpi)"
+                rm -f pg-*.png; pdftoppm -r $dpi -png "$f" pg >/dev/null 2>&1 || true
                 : > out.txt
                 for p in pg-*.png; do tesseract "$p" - 2>/dev/null >> out.txt; done
               fi
