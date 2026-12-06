@@ -118,6 +118,9 @@ class KeywordKB:
             # entries had no prices, so they are replaced
             all_entries = [e for e in all_entries if e.meta.get("category") != "variants"]
             all_entries += [Entry(q, a, src, meta) for q, a, src, meta in variant_entries()]
+            # what each trim adds, from trusted review sites (labelled third-party; see trims.py)
+            from .trims import kb_entries as trim_entries
+            all_entries += [Entry(q, a, src, meta) for q, a, src, meta in trim_entries()]
         self.entries = [e for e in all_entries if e.usable]
         if len(self.entries) < len(all_entries):
             log.warning("%d knowledge entries skipped (expired, not approved or unsafe)",
@@ -139,7 +142,7 @@ class KeywordKB:
                 and not q & {"about", "features", "feature", "fuel", "types", "specifications"}:
             named = self.named_models(query)
             vs = [e for m in named for e in self.entries
-                  if e.meta.get("category") == "variants" and e.meta.get("models") == m]
+                  if e.meta.get("category") in ("variants", "variant-features") and e.meta.get("models") == m]
             if vs:
                 return vs[:max(k, len(vs))]
         # Price questions: only the official starting ex-showroom price of the named model, always

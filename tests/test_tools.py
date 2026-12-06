@@ -46,7 +46,12 @@ def test_every_current_model_has_facts_and_a_price_entry():
         assert f"Tell me about the {m}" in qs, m
         assert f"What is the starting price of the {m}?" in qs, m
         assert slots.norm_model(m) == m
-    assert all(e.meta.get("type") != "third-party" for e in KB.entries)
+    # Third-party facts are allowed only for trim-wise features (her rule, 6 Dec 2026), and every such
+    # entry names its site and says it is not Maruti's own list
+    for e in KB.entries:
+        if e.meta.get("type") == "third-party":
+            assert e.meta.get("category") == "variant-features", e.question
+            assert "as listed by" in e.answer and "not by Maruti" in e.answer and "dealer confirms" in e.answer
 
 
 def test_safety_detection():

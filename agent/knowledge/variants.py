@@ -192,13 +192,15 @@ V: dict[str, list[tuple]] = {
         ("Zeta Plus 7 seater", HY, "AT", 2527400, "2nd-row captain seats, roof AC vents for rows 2 and 3, drive modes"),
         ("Zeta Plus 8 seater", HY, "AT", 2562300, "2nd-row 60:40 bench, roof AC vents for rows 2 and 3, drive modes"),
         ("Alpha Plus 7 seater", HY, "AT", 2895500, "panoramic sunroof with ambient lights, 360 view camera, ventilated front seats")],
-    "e VITARA": [("Delta", EV, "AT", 0, ""), ("Zeta", EV, "AT", 0, ""), ("Alpha", EV, "AT", 0, "")],
+    # battery, range and power per variant from the official e VITARA web brochure (Sep 2026)
+    "e VITARA": [("Delta", EV, "AT", 0, "49 kWh battery, 440 km certified range, 105.8 kW"),
+                 ("Zeta", EV, "AT", 0, "61 kWh battery, 543 km certified range, 128 kW"),
+                 ("Alpha", EV, "AT", 0, "61 kWh battery, 543 km certified range, 128 kW, sunroof with fixed glass")],
 }
 
 NOTES = {
-    "Brezza": "The price page lists only three automatic variants from Rs 10.61 lakh, while the model page shows an introductory price from Rs 7.55 lakh, so the dealer confirms manual and CNG variants.",
-    "e VITARA": "The price page names Delta, Zeta and Alpha but lists no variant prices; it mentions an introductory battery-as-a-service offer, which the NEXA dealer explains.",
-    "Eeco": "Passenger variants go up to Rs 6.48 lakh; the two ambulance variants cost more.",
+    "Brezza": "The price page lists only three automatic variants from Rs 10.61 lakh, while the model page shows an introductory price from Rs 7.55 lakh, so the dealer confirms manual and CNG variant prices.",
+    "e VITARA": "The price page names Delta, Zeta and Alpha but lists no variant prices (the model page gives Rs 16.19 lakh to Rs 20.21 lakh); it mentions an introductory battery-as-a-service offer, which the NEXA dealer explains.",
     "Eeco": "Passenger variants go up to Rs 6.48 lakh; the two ambulance variants cost more.",
     "Invicto": "The price page lists the top variant at Rs 28,95,500 while the header range goes to Rs 29.05 lakh.",
 }

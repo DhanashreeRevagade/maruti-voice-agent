@@ -12,6 +12,7 @@ from livekit.agents import RunContext, function_tool
 from ..knowledge import model_details as D
 from ..knowledge import model_facts as F
 from ..knowledge import variants as VR
+from ..knowledge import trims as TR
 from . import results as R
 from . import slots
 from .base import CallState
@@ -121,13 +122,20 @@ async def _variants(s: CallState, m: str) -> str:
                      "columns": ["Variant", "Fuel", "Gearbox", "Ex-showroom", "Shown on the price page"],
                      "rows": VR.table(m)})
     s.brief = VR.summary(m)
+    trim_text = ""
+    if m in TR.TRIMS:
+        await R.emit(s, {"card": "trims", "status": R.SUCCESS, "source": TR.TRIMS[m]["url"],
+                         "title": f"What each {m} trim adds ({TR.label(m)})",
+                         "columns": ["Trim", "Builds on", "Features"], "rows": TR.rows(m)})
+        trim_text = ("\nTrim features, " + TR.label(m) + " (say 'as listed by " + TR.TRIMS[m]["site"]
+                     + "' if you use them): " + TR.describe(m))
     return R.text(
         "VARIANTS", R.SUCCESS,
         f"SAY NOW, in the caller's language, in 2 or 3 short sentences, from this summary only: {s.brief} Do NOT read "
         "out the variant list; say the full list with prices is on the screen, and ask what matters to them (budget, "
         "automatic, CNG or a feature) so you can name the one or two variants that fit. Prices are ex-showroom; the "
         "dealer confirms the on-road price and waiting period.\nAll variants (use only to answer a follow-up): "
-        + "; ".join(f"{r[0]}: {r[1]}, {r[2]}, {r[3]}, {r[4]}" for r in VR.table(m)))
+        + "; ".join(f"{r[0]}: {r[1]}, {r[2]}, {r[3]}, {r[4]}" for r in VR.table(m)) + trim_text)
 
 
 @function_tool
@@ -162,16 +170,27 @@ async def compare_variants(context: RunContext[CallState], car_model: str, varia
     if m2 != m:  # label each side with its model
         a, b = (f"{m} {a[0]}",) + tuple(a[1:]), (f"{m2} {b[0]}",) + tuple(b[1:])
     a, b = sorted((a, b), key=lambda r: r[3])
+    extra, trim_note = [], ""
+    ta, tb = (TR.trim_of(m, a[0]), TR.trim_of(m, b[0])) if m2 == m else (None, None)
+    if ta and tb and ta != tb:
+        more, less = TR.difference(m, ta, tb)
+        if more:
+            extra.append([f"{b[0]} adds ({TR.TRIMS[m]['site']})", "-", ", ".join(more)])
+        if less:
+            extra.append([f"Only in {a[0]} ({TR.TRIMS[m]['site']})", ", ".join(less), "-"])
+        trim_note = (f" Trim features below are {TR.label(m)}: if you mention them, say 'as listed by "
+                     f"{TR.TRIMS[m]['site']}' and that the dealer confirms.")
     rows = [["Fuel", a[1], b[1]], ["Gearbox", "Automatic" if a[2] == "AT" else "Manual", "Automatic" if b[2] == "AT" else "Manual"],
-            ["Ex-showroom price", VR.lakh(a[3]), VR.lakh(b[3])], ["Shown on the price page", a[4] or "-", b[4] or "-"]]
-    await R.emit(s, {"card": "compare", "status": R.SUCCESS, "source": "Maruti's official price page",
+            ["Ex-showroom price", VR.lakh(a[3]), VR.lakh(b[3])], ["Shown on the price page", a[4] or "-", b[4] or "-"]] + extra
+    await R.emit(s, {"card": "compare", "status": R.SUCCESS, "mixed": bool(extra),
+                     "source": "Maruti's official price page" + (f"; trim features: {TR.TRIMS[m]['url']}" if extra else ""),
                      "title": f"{a[0]} and {b[0]}" if m2 != m else f"{m}: {a[0]} and {b[0]}", "columns": [a[0], b[0]], "rows": rows})
     gap = VR.rupees(b[3] - a[3])
     return R.text(
         "VARIANT_COMPARISON", R.SUCCESS,
         f"From Maruti's price page. The {b[0]} costs {gap} more ex-showroom than the {a[0]}. Say in one or two short "
         "sentences what the price difference brings (fuel, gearbox, the features shown), only from these rows. Do NOT rank "
-        "them or choose for the caller. Features not listed here are not verified: the dealer confirms the full list.\n"
+        "them or choose for the caller. Features not listed here are not verified: the dealer confirms the full list." + trim_note + "\n"
         + "\n".join(f"{r[0]}: {a[0]}: {r[1]} | {b[0]}: {r[2]}" for r in rows))
 
 

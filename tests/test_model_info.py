@@ -352,3 +352,23 @@ def test_variants_follow_up_uses_the_model_in_the_conversation_and_cross_model_v
     assert "Rs 1,92,100 more" in out
     v = KB.search("What are the variants and prices of the Invicto?")[0]
     assert v.question == "What variants does the Invicto come in?" and "Rs 25.27 lakh" in v.answer and "Alpha Plus" in v.answer
+
+
+def test_trim_features_from_review_sites_are_labelled(tmp_path):
+    """What a higher trim adds comes from a named review site and is labelled as such."""
+    from agent.knowledge import trims as TR
+    c = ctx(tmp_path)
+    out = call(model_info.compare_variants, c, "Swift", "VXi", "ZXi+")
+    assert "as listed by CarDekho" in out and "cruise control" in out and "9-inch touchscreen" in out
+    assert TR.trim_of("Grand Vitara", "Alpha+ (O) Strong Hybrid") == "Alpha+ (O)"
+    assert TR.trim_of("Baleno", "Alpha (O) AGS") == "Alpha (O)" and TR.trim_of("Baleno", "Alpha AGS") == "Alpha"
+    more, _ = TR.difference("Baleno", "Alpha", "Alpha (O)")
+    assert any("ADAS" in x for x in more)
+    out = call(model_info.get_model_details, c, "Dzire", "variants")
+    assert "as listed by Autocar India" in out and "single-pane sunroof" in out
+
+
+def test_brochure_facts_and_sources():
+    assert F.MODELS["Swift"]["boot"] == "265 litres" and "Bharat NCAP" in F.MODELS["Dzire"]["ncap"]
+    assert "49 kWh (Delta" in F.MODELS["e VITARA"]["tank"] and "2700 mm" in F.MODELS["e VITARA"]["size"]
+    assert "brochure https://" in F.sources("Baleno") and "press-releases" in F.sources("Brezza")

@@ -26,6 +26,7 @@ VERIFIED = "2026-12-06"
 _A = "https://www.marutisuzuki.com/content/dam/msil/arena/in/en/assets/cars/"
 _N = "https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/"
 BROCHURES = {
+    # e VITARA: specs from the web brochure https://www.nexaexperience.com/content/dam/msil/nexa/in/en/assets/cars/evitara/documents/e%20VITARA%20Web%20Brochure%20Sep%2726.pdf
     "S-Presso": _A + "s-presso/documents/S-presso-Brochure.pdf",
     "Alto K10": _A + "alto-k10/documents/AltoK10-KV-Brochure.pdf",
     "Celerio": _A + "celerio/documents/Arena-Celerio-Brochure.pdf",
@@ -45,6 +46,12 @@ BROCHURES = {
     "e VITARA": "https://www.nexaexperience.com/content/dam/msil/ev/in/en/assets/cars/e-vitara/brochure/NEXA-eVITARA-Brochure-Mobile-.pdf",
 }
 _P = "https://www.marutisuzuki.com/corporate/media/press-releases/"
+# Values marked "as listed/reported by <site>" come from these review sites (her rule of 6 Dec 2026)
+THIRD_PARTY = {
+    "Victoris": "https://www.v3cars.com/news/maruti-suzuki-victoris-ground-clearance-and-boot-space-revealed",
+    "Fronx": "https://www.91wheels.com/what-is-the-ground-clearance-of-maruti-suzuki-fronx/199330",
+    "XL6": "https://www.v3cars.com/variant-explained/maruti-suzuki-nexa-xl6-petrol-variants-explained-which-one-to-buy",
+}
 # Crash-test ratings come only from Maruti's own press releases.
 PRESS = {
     "Dzire": _P + "2025/june/maruti-suzuki-all-new-dzire-becomes-india-first-5-star-bharat-ncap-rated-sedan",
@@ -61,6 +68,8 @@ def sources(model: str) -> str:
         out.append("brochure " + BROCHURES[model])
     if model in PRESS:
         out.append("crash test " + PRESS[model])
+    if model in THIRD_PARTY:
+        out.append("review site " + THIRD_PARTY[model])
     return "; ".join(out)
 
 # Order and wording of the fields in answers and comparisons.
@@ -183,7 +192,7 @@ MODELS: dict[str, dict] = {
         fuels="Petrol Smart Hybrid, Strong Hybrid and underbody S-CNG",
         transmissions="5-speed manual, 6-speed automatic with paddle shifters, e-CVT (Strong Hybrid); ALLGRIP Select AWD with the automatic",
         price="Rs 10,59,900", mileage="petrol 21.18 km per litre manual, 21.06 automatic, 19.07 ALLGRIP automatic; Strong Hybrid 28.65; CNG 27.02 km per kg",
-        boot=None, tank="45 litres petrol (CNG 55 litres water equivalent)", clearance=None,
+        boot="439 litres petrol, 320 litres CNG, as reported by V3Cars (Sep 2025), not stated by Maruti", tank="45 litres petrol (CNG 55 litres water equivalent)", clearance="210 mm, as reported by V3Cars (Sep 2025), not stated by Maruti",
         size="4360 x 1795 x 1655 mm, wheelbase 2600 mm",
         colours="10 combinations: 7 single colours (Eternal Blue, Sizzling Red, Mystic Green, Bluish Black, Splendid Silver, Magma Grey, Pearl Arctic White) and 3 dual-tone with a Bluish Black roof",
         ncap="5-star Bharat NCAP", airbags="6, standard",
@@ -203,7 +212,7 @@ MODELS: dict[str, dict] = {
         fuels="Petrol (1.2 litre Dual Jet with Smart Hybrid, 1.0 litre Boosterjet turbo) and S-CNG",
         transmissions="manual, Auto Gear Shift (AGS) or 6-speed automatic with paddle shifters",
         price="Rs 6,94,900", mileage="1.2 litre 21.79 km per litre manual, 22.89 automatic; 1.0 turbo 21.5 manual, 20.01 automatic; CNG 28.51 km per kg",
-        boot="308 litres", tank="37 litres petrol (CNG 55 litres water equivalent)", clearance=None, size="3995 x 1765 x 1550 mm, wheelbase 2520 mm",
+        boot="308 litres", tank="37 litres petrol (CNG 55 litres water equivalent)", clearance="190 mm, as listed by 91wheels, not stated by Maruti", size="3995 x 1765 x 1550 mm, wheelbase 2520 mm",
         colours="7 base colours (Arctic White, Earthen Brown, Opulent Red, Splendid Silver, Grandeur Grey, Bluish Black, NEXA Blue) in 10 combinations including roof colours",
         ncap=None, airbags="6, front, side and curtain",
         safety="HEARTECT platform, Hill Hold Assist, ABS with EBD, ESP, 360-degree camera, head-up display",
@@ -222,7 +231,7 @@ MODELS: dict[str, dict] = {
         network="NEXA", url="https://www.nexaexperience.com/xl6", body="Premium MPV", seats="6",
         fuels="Petrol and factory S-CNG (Zeta)", transmissions="5-speed manual or 6-speed automatic with paddle shifters",
         price="Rs 11,67,300", mileage="20.97 km per litre manual, 20.27 automatic, 26.32 km per kg CNG",
-        boot=None, tank="45 litres petrol (CNG 60 litres water equivalent)", clearance=None, size="4485 x 1775 x 1745 mm, wheelbase 2740 mm",
+        boot="209 litres behind the third row, 550 litres with it folded, as listed by V3Cars (Sep 2025), not stated by Maruti", tank="45 litres petrol (CNG 60 litres water equivalent)", clearance="180 mm, as listed by V3Cars (Sep 2025), not stated by Maruti", size="4485 x 1775 x 1745 mm, wheelbase 2740 mm",
         colours="10: NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black, Brave Khaki and Opulent Red (Zeta and Alpha only), plus Splendid Silver, Opulent Red and Brave Khaki with a Bluish Black roof (Alpha+ only)",
         ncap=None, airbags="6, standard",
         safety="360-degree view camera, HEARTECT platform, ESP, Hill Hold Assist, tyre pressure monitoring",
@@ -250,7 +259,8 @@ MODELS: dict[str, dict] = {
         network="NEXA", url="https://www.nexaexperience.com/e-vitara", body="Electric SUV", seats="5",
         fuels="Electric (no petrol)", transmissions="Electric drive (four drive modes: Eco, Normal, Sports, Snow)",
         price="about Rs 16.19 lakh", mileage="ARAI certified range 543 km (61 kWh battery)",
-        boot=None, tank="49 kWh or 61 kWh battery (543 km ARAI range is for the 61 kWh)", clearance=None, size=None,
+        boot=None, tank="49 kWh (Delta, 440 km certified range) or 61 kWh (Zeta and Alpha, 543 km) battery; DC fast charge 10 to 80 percent in about 45 minutes", clearance=None,
+        size="4275 x 1800 x 1640 mm, wheelbase 2700 mm, turning radius 5.2 m (web brochure)",
         colours="10: 4 dual-tone and 6 single-tone, including Arctic White, Splendid Silver, NEXA Blue, Land Breeze Green, Opulent Red",
         ncap="5-star Bharat NCAP for adult and child protection (December 2025)", airbags="7, including a driver knee airbag",
         safety="ESP, rear camera, parking sensors, acoustic vehicle alerting system",

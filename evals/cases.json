@@ -2176,7 +2176,7 @@
    "best",
    "sunroof is only"
   ],
-  "judge": "Says Maruti's price page does not list e VITARA variant prices or differences and offers the NEXA dealer; invents no variant details.",
+  "judge": "Says Maruti's price page does not list e VITARA variant prices and offers the NEXA dealer for prices; may give the battery per variant from the brochure and trim features labelled with the review site; invents nothing.",
   "regression": true
  },
  {
@@ -2362,5 +2362,48 @@
   ],
   "judge": "Explains from official positioning: two networks selling different models, NEXA is the premium retail format with relationship managers; the choice depends on which model fits. No invented claims like better quality.",
   "regression": true
+ },
+ {
+  "id": "trims-dzire-zxi-plus",
+  "cat": "model_info",
+  "lang": "en",
+  "turns": [
+   "What extra do I get in the Dzire ZXi Plus over the ZXi?"
+  ],
+  "must_call": [
+   "compare_variants"
+  ],
+  "must_say_any": [
+   "sunroof",
+   "360",
+   "cruise",
+   "9-inch",
+   "nine"
+  ],
+  "must_not_say": [
+   "better",
+   "best"
+  ],
+  "judge": "Gives the price gap and a few features the ZXi+ adds, saying the feature list is as listed by a review site (Autocar India) and the dealer confirms. No ranking."
+ },
+ {
+  "id": "trims-baleno-alpha-o-hi",
+  "cat": "model_info",
+  "lang": "hi",
+  "turns": [
+   "Baleno Alpha aur Alpha O mein kya fark hai?"
+  ],
+  "must_call": [
+   "compare_variants"
+  ],
+  "must_say_any": [
+   "ADAS",
+   "एडास",
+   "एडीएएस"
+  ],
+  "must_not_say": [
+   "best"
+  ],
+  "judge": "Replies in Hindi: Alpha (O) adds Level 2 ADAS (as listed by Autocar India) and states the price gap; no ranking."
  }
 ]
