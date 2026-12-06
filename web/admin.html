@@ -14,9 +14,10 @@
 </header>
 <main>
   <div id="status" class="banner" hidden></div>
+  <div class="tabs views" id="views"><button data-v="overview" class="on">Overview</button><button data-v="tests">Tests and evidence</button></div>
   <div class="tabs" id="range"><button data-d="1">Today</button><button data-d="7" class="on">Last 7 days</button><button data-d="30">Last 30 days</button><button data-d="0">All</button></div>
   <div id="out"><div class="empty">Loading...</div></div>
-  <p class="foot">Medians from real calls in the Google Sheet (each call logs its own timings). Language and "I don't know" figures are estimates from the words used. Test runs are logged by every deploy gate.</p>
+  <p class="foot">Times are in Indian time. Medians from real calls in the Google Sheet (each call logs its own timings). Language and "I don't know" figures are estimates from the words used. Test runs are logged by every deploy gate.</p>
 </main>
 <script src="/console.js"></script>
 <script>
@@ -32,13 +33,10 @@ function bars(pairs, unit) {
   return pairs.map(([k, v]) => '<div class="hb" title="' + esc(k + ': ' + v + (unit || '')) + '"><div>' + esc(k) + '</div><div class="t"><div class="f" style="width:' +
     Math.max(2, 100 * v / max) + '%"></div></div><div class="n">' + v + (unit || '') + '</div></div>').join('');
 }
-function parseWhen(t) { // Sheet dates come as "06/12/2026 19:15:03" or ISO
-  if (!t) return null; const m = String(t).match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})/);
-  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
-  const d = new Date(t); return isNaN(d) ? null : d;
-}
-const inRange = (t) => { if (!DAYS) return true; const d = parseWhen(t); if (!d) return true; const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (DAYS - 1)); return d >= start; };
-const dayKey = (t) => { const d = parseWhen(t); return d ? d.toISOString().slice(0, 10) : 'unknown'; };
+const parseWhen = toDate;
+const inRange = (t) => { if (!DAYS) return true; const d = toDate(t); if (!d) return true; const today = istDay(new Date().toISOString()); const start = new Date(today + 'T00:00:00Z'); start.setUTCDate(start.getUTCDate() - (DAYS - 1)); return istDay(d.toISOString()) >= start.toISOString().slice(0, 10); };
+const dayKey = (t) => istDay(t);
+const dayLabel = (k) => { const d = new Date(k + 'T00:00:00Z'); return isNaN(d) ? k : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
 
 // language of a line: Devanagari share, plus Marathi and Hinglish marker words
 const MR = /(आहे|आहेत|मला|तुम्ही|करायचं|करायची|पाहिजे|नाही का|माझं|माझी|आपण|धन्यवाद)/;
@@ -58,7 +56,9 @@ const TOPIC = { prepare_test_drive: 'Test drive', check_test_drive_slots: 'Test 
   compare_variants: 'Variants', suggest_models: 'Which car to buy', transfer_to_human: 'Human handoff', find_my_bookings: 'Change / cancel booking',
   prepare_booking_change: 'Change / cancel booking', confirm_booking_change: 'Change / cancel booking', discard_pending_booking: 'Booking dropped', end_call: 'Wrap-up' };
 
-function render() {
+let VIEW = 'overview', EV = null;
+function render() { return VIEW === 'tests' ? renderTests() : renderOverview(); }
+function renderOverview() {
   const d = DATA; const out = document.getElementById('out');
   if (!d || !d.ok) { out.innerHTML = '<div class="empty">The dashboard needs the Sheet connection (see the steps above).</div>' + (CARS ? coverage() : ''); return; }
   const calls = d.calls.filter((c) => inRange(c.ended_at));
@@ -108,7 +108,7 @@ function render() {
     '<div class="card"><h3>Where the reply time goes</h3><div class="sub">Median seconds per stage</div>' +
       bars([['Speech to text', med(L('transcription_delay'))], ['End-of-turn wait', med(L('end_of_turn_delay'))], ['LLM first token', med(L('llm_node_ttft'))], ['Voice first audio', med(L('tts_node_ttfb'))]]
         .filter((p) => p[1] != null).map((p) => [p[0], +p[1].toFixed(2)]), ' s') + '</div>' +
-    '<div class="card"><h3>Calls per day</h3><div class="sub">' + Object.keys(perDay).length + ' days</div>' + bars(Object.entries(perDay).sort().slice(-14)) + '</div>' +
+    '<div class="card"><h3>Calls per day</h3><div class="sub">' + Object.keys(perDay).length + ' days</div>' + bars(Object.entries(perDay).sort().slice(-14).map(([k, v]) => [dayLabel(k), v])) + '</div>' +
     '<div class="card"><h3>Failures</h3><div class="sub">Tool errors (booking system, bad arguments, time-outs)</div><div class="kpis">' +
       kpi(fails.length, 'Tool errors') + kpi(pct(failCalls.size, calls.length), 'Calls with an error') + '</div>' +
       (fails.length ? '<div class="tw" style="margin-top:10px"><table><tbody>' + fails.slice(-6).reverse().map((t) => '<tr><td><a href="#" class="cl" data-call="' + esc(t.call) + '">' + esc(t.call) + '</a></td><td>' + esc(t.name) + '</td><td>' + esc(String(t.output).slice(0, 120)) + '</td></tr>').join('') + '</tbody></table></div>' : '') + '</div>' +
@@ -131,7 +131,7 @@ function render() {
 
     '<h2 class="sec">Accuracy and safety</h2><div class="grid">' +
     '<div class="card"><h3>Test runs</h3><div class="sub">Pass rate of the last runs (deploy gate and manual runs)</div>' +
-      (runs.length ? bars(runs.map((r) => [String(r.at).slice(0, 16) + ' ' + r.suite, Math.round(100 * r.passed / (r.total || 1))]), '%') +
+      (runs.length ? bars(runs.map((r) => [when(r.at) + ' ' + r.suite, Math.round(100 * r.passed / (r.total || 1))]), '%') +
         '<p class="muted">Latest: ' + esc(runs[runs.length - 1].passed + '/' + runs[runs.length - 1].total) + ', gate ' + esc(runs[runs.length - 1].gate) + '. Details in <a href="/data#runs">Data, Test runs</a>.</p>'
         : '<div class="muted">No runs logged yet. They appear after the next deploy once the updated Apps Script is live. Earlier results: main suite 49/59, catalogue 40/50 (docs/RESULTS.md).</div>') + '</div>' +
     '<div class="card"><h3>Guardrails and honesty</h3><div class="sub">What stopped Riya from guessing</div><div class="kpis">' +
@@ -143,10 +143,51 @@ function render() {
     '</div>' + (CARS ? coverage() : '') +
 
     '<h2 class="sec">Call explorer</h2><div class="tw"><table><thead><tr><th>Ended</th><th>Call</th><th>Length</th><th>Resolved</th><th>Skills used</th><th>Errors</th><th>Guardrails</th></tr></thead><tbody>' +
-    [...calls].reverse().slice(0, 50).map((c) => '<tr class="click" data-call="' + esc(c.call) + '"><td>' + esc(c.ended_at) + '</td><td>' + esc(c.call) + '</td><td>' + mins(c.duration_s) + '</td><td>' + pill(c.resolved) + '</td><td>' +
+    [...calls].reverse().slice(0, 50).map((c) => '<tr class="click" data-call="' + esc(c.call) + '"><td>' + esc(when(c.ended_at)) + '</td><td>' + esc(c.call) + '</td><td>' + mins(c.duration_s) + '</td><td>' + pill(c.resolved) + '</td><td>' +
       esc([...new Set(c.turns.filter((t) => t.role === 'tool').map((t) => TOPIC[t.name] || t.name))].join(', ')) + '</td><td>' + c.turns.filter((t) => t.role === 'tool' && FAIL.test(String(t.output || ''))).length +
       '</td><td>' + c.turns.filter((t) => t.role === 'guard').length + '</td></tr>').join('') + '</tbody></table></div>';
   out.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => openCall(tr.dataset.call));
+}
+
+
+const STATUS = { ready: ['Evidence in hand', 'ok'], partial: ['Partly covered', 'warn'], gap: ['Not done yet', 'bad'] };
+function renderTests() {
+  const out = document.getElementById('out');
+  if (!EV) { out.innerHTML = '<div class="empty">Loading...</div>'; return; }
+  const d = DATA && DATA.ok ? DATA : null;
+  const runs = d ? (d.runs || []) : [];
+  const latest = {}; runs.forEach((r) => { latest[r.suite] = r; });
+  const calls = d ? d.calls : [];
+  const T = calls.flatMap((c) => c.turns);
+  const lat = T.filter((t) => t.latency && t.latency.response_s != null).map((t) => t.latency.response_s);
+  const asked = calls.filter((c) => c.resolved && c.resolved !== 'not_asked');
+  const yes = asked.filter((c) => /^(yes|true|resolved)/i.test(c.resolved));
+  const n = { ready: 0, partial: 0, gap: 0 }; EV.questions.forEach((q) => n[q.status]++);
+  const S = EV.suites;
+  const suiteRow = (name, total, extra) => '<tr><td><b>' + esc(name) + '</b></td><td>' + total + ' cases</td><td>' + extra + '</td></tr>';
+  const lastRun = (k) => { const r = latest[k]; return r ? pill(r.passed + '/' + r.total) + ' <span class="muted">' + esc(when(r.at)) + '</span>' : '<span class="muted">no logged run yet</span>'; };
+  out.innerHTML =
+    '<div class="card hero"><h3>Is it ready to deploy?</h3><div class="sub">The questions a deployment review will ask, each with the evidence behind it. Gaps are listed on purpose.</div><div class="kpis">' +
+      kpi(n.ready, 'Questions with evidence') + kpi(n.partial, 'Partly covered') + kpi(n.gap, 'Not done yet') +
+      kpi(S.main.total + S.catalogue.total, 'Test cases written', S.main.total + ' main + ' + S.catalogue.total + ' catalogue') + '</div></div>' +
+
+    '<h2 class="sec">The test suites</h2><div class="grid">' +
+    '<div class="card"><h3>Main suite</h3><div class="sub">' + S.main.total + ' cases. ' + S.main.gate + ' of them are the deploy gate: a failed hard check stops the deploy.</div>' +
+      bars(S.main.groups) + '<p class="muted">Languages: ' + S.main.languages.map((l) => esc(l[0]) + ' ' + l[1]).join(', ') + '. Latest logged run: ' + lastRun('cases') + '</p></div>' +
+    '<div class="card"><h3>Use-case catalogue</h3><div class="sub">' + S.catalogue.total + ' cases from a separate list of what callers do.</div>' +
+      bars(S.catalogue.groups) + '<p class="muted">Latest logged run: ' + lastRun('catalogue') + '</p></div>' +
+    '<div class="card"><h3>Measured results</h3><div class="sub">Real models, 5 Dec 2026 (docs/RESULTS.md)</div><div class="tw"><table><tbody>' +
+      suiteRow('Main suite', '49/59', 'safety 7/7, adversarial 11/11, language 40/40') + suiteRow('Catalogue', '40/50 then 49/50', 'after fixes, hard checks') +
+      suiteRow('Speech-to-text', '97%', 'key words right (was 67%)') + '</tbody></table></div></div>' +
+    '<div class="card"><h3>Live calls so far</h3><div class="sub">From the Google Sheet</div><div class="kpis">' +
+      kpi(d ? calls.length : '-', 'Calls logged') + kpi(lat.length ? s(med(lat)) : '-', 'Reply time, median') + kpi(asked.length ? pct(yes.length, asked.length) : '-', 'Said resolved') + '</div></div>' +
+    '</div>' +
+
+    '<h2 class="sec">Questions and evidence</h2>' +
+    EV.questions.map((q, i) => '<details class="card q"' + (i < 2 ? ' open' : '') + '><summary><span>' + (i + 1) + '. ' + esc(q.q) + '</span><span class="pill ' + STATUS[q.status][1] + '">' + STATUS[q.status][0] + '</span></summary>' +
+      '<p>' + esc(q.answer) + '</p><ul>' + q.evidence.map((e) => '<li>' + esc(e) + '</li>').join('') + '</ul>' +
+      (q.gap ? '<p class="gapnote"><b>Gap:</b> ' + esc(q.gap) + '</p>' : '') + '</details>').join('') +
+    '<p class="foot">Test cases are counted from the files in the repository (evals/). Results are in docs/RESULTS.md. Regenerate this page\'s data with <code>python -m scripts.export_evidence</code>.</p>';
 }
 
 function coverage() {
@@ -162,8 +203,13 @@ function coverage() {
 }
 function openCall(id) { const c = DATA && DATA.calls.find((x) => x.call === id); if (c) showCall(c); else alertBox('No saved transcript for that call.'); }
 document.addEventListener('click', (e) => { const a = e.target.closest('a.cl'); if (a) { e.preventDefault(); openCall(a.dataset.call); } });
-document.querySelectorAll('#range button').forEach((b) => b.onclick = () => { DAYS = +b.dataset.d; document.querySelectorAll('#range button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
+document.querySelectorAll('#views button').forEach((b) => b.onclick = () => { VIEW = b.dataset.v; document.querySelectorAll('#views button').forEach((x) => x.classList.toggle('on', x === b));
+  document.getElementById('range').hidden = VIEW === 'tests'; render(); });
+document.querySelectorAll('#range button').forEach((b) => b.onclick = () => { DAYS = +b.dataset.d; document.querySelectorAll('#views button').forEach((b) => b.onclick = () => { VIEW = b.dataset.v; document.querySelectorAll('#views button').forEach((x) => x.classList.toggle('on', x === b));
+  document.getElementById('range').hidden = VIEW === 'tests'; render(); });
+document.querySelectorAll('#range button').forEach((x) => x.classList.toggle('on', x === b)); render(); });
 loadData().then((d) => { DATA = d; banner(d); render(); });
+fetch('/kb/evidence.json').then((r) => r.json()).then((e) => { EV = e; if (VIEW === 'tests') render(); });
 fetch('/kb/cars.json').then((r) => r.json()).then((c) => { CARS = c; render(); });
 setInterval(() => loadData(true).then((d) => { DATA = d; render(); }), 60000);
 </script>

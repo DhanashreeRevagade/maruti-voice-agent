@@ -14,7 +14,7 @@
   button { font:inherit; border:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
   button:disabled { opacity:.5; cursor:default; }
 
-  .top { background:var(--navy); color:#fff; }
+  .top { background:linear-gradient(135deg,#0b2a6f,#173f9c); color:#fff; box-shadow:0 2px 12px rgba(11,42,111,.2); }
   .top .in { max-width:1160px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   .logo { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#3b82f6,#1b4fd8); display:grid; place-items:center; font-weight:800; font-size:17px; }
   .brand b { display:block; font-size:17px; } .brand span { font-size:13px; opacity:.85; }
@@ -29,7 +29,7 @@
 
   main { max-width:1160px; margin:0 auto; padding:20px; display:grid; grid-template-columns:420px 1fr; gap:18px; align-items:start; }
   .col { display:flex; flex-direction:column; gap:18px; min-width:0; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; box-shadow:0 1px 2px rgba(20,27,45,.04), 0 6px 20px rgba(20,27,45,.05); }
   h2 { font-size:15px; margin:0 0 12px; }
 
   /* ---------- call card ---------- */
@@ -138,10 +138,11 @@
 
   /* idle content */
   .caps { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .cap { text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:13px; line-height:1.4; color:var(--ink); cursor:default; }
+  .cap { text-align:left; background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:13px; line-height:1.4; color:var(--ink); cursor:default; transition:border-color .15s, background .15s, transform .15s; }
   .cap b { display:block; font-size:14px; margin-bottom:2px; } .cap span { color:var(--muted); }
   .cap.full { grid-column:1 / -1; }
-  .live .cap { cursor:pointer; } .live .cap:hover { border-color:var(--blue); background:#f7f9ff; }
+  .live .cap { cursor:pointer; } .live .cap:hover { border-color:var(--blue); background:#f7f9ff; transform:translateY(-1px); }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
   .ex { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
   .ex span { border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:13px; background:#fff; }
   .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
@@ -161,7 +162,7 @@
     .typebox { position:fixed; left:0; right:0; bottom:0; margin:0; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--line); z-index:20; }
     body { padding-bottom:70px; }
   }
-  @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .caps { grid-template-columns:1fr; } .card { padding:16px; } }
+  @media (max-width:480px) { .btns { flex-wrap:wrap; } #start { width:100%; } .caps { gap:6px; } .cap { padding:9px 10px; } .cap span { font-size:12px; } .card { padding:16px; } }
 .grp{margin-top:8px}.grp .gh{font-weight:600;font-size:12px;margin-bottom:2px}.grp ul{margin:0;padding-left:18px}.grp li{font-size:12.5px}
 </style>
 </head>

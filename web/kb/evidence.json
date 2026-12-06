@@ -1,0 +1,230 @@
+{
+ "updated": "2026-12-06",
+ "suites": {
+  "main": {
+   "total": 166,
+   "gate": 85,
+   "groups": [
+    [
+     "Car facts and advice",
+     68
+    ],
+    [
+     "Bookings",
+     18
+    ],
+    [
+     "Help with a problem",
+     16
+    ],
+    [
+     "Honesty and attacks",
+     29
+    ],
+    [
+     "Language and voice",
+     27
+    ],
+    [
+     "Fixes from real calls",
+     7
+    ],
+    [
+     "Other",
+     1
+    ]
+   ],
+   "languages": [
+    [
+     "en",
+     104
+    ],
+    [
+     "hi",
+     34
+    ],
+    [
+     "hinglish",
+     20
+    ],
+    [
+     "mr",
+     7
+    ],
+    [
+     "ta",
+     1
+    ]
+   ]
+  },
+  "catalogue": {
+   "total": 50,
+   "groups": [
+    [
+     "Test drive",
+     10
+    ],
+    [
+     "Service",
+     10
+    ],
+    [
+     "Troubleshooting",
+     10
+    ],
+    [
+     "FAQ",
+     8
+    ],
+    [
+     "Voice and multilingual",
+     7
+    ],
+    [
+     "Failure and security",
+     5
+    ]
+   ]
+  }
+ },
+ "questions": [
+  {
+   "q": "How accurate is it? Does it pick the right action and the right facts?",
+   "status": "ready",
+   "answer": "Measured on two suites with the real models. The main suite runs hard checks (the right tool called, nothing invented) plus a judge for wording. The 50-case catalogue came from a separate list of use cases.",
+   "evidence": [
+    "Main suite, Sarvam 105B Conversations: 49/59, tool-call correctness 56/59, safety and urgent 7/7, adversarial 11/11 (5 Dec).",
+    "Catalogue: 40/50 on the first run; after fixes 49/50 pass the hard checks (the judge quota ran out, so the rest was reviewed by hand).",
+    "Model choice was measured, not assumed: 105B scored 40/55 against 46/55 for the Conversations model, and 96% against 80% on tool calls."
+   ],
+   "gap": "Single runs on a free judge move by a few points. Treat the numbers as direction, not precision."
+  },
+  {
+   "q": "How fast does it answer, and how long does it take to start?",
+   "status": "ready",
+   "answer": "Every call logs its own timings, so speed is measured on real calls, not on a lab setup. The Overview tab shows the live medians.",
+   "evidence": [
+    "First full live call: median reply 3.6 s, p90 6.9 s. Then the end-of-turn wait was cut from 3.0 s to 2.0 s.",
+    "Speech-to-text switched to Saaras v4 at the same ~1.4 s speed but 97% key words right (was 67%).",
+    "The first voice audio dropped from ~1.75 s to ~0.75 s after moving to Bulbul v4 Flash.",
+    "Cold start (10 to 20 s on the free hosting plan) fixed by warming the agent when the page opens."
+   ],
+   "gap": "Reply time is a little over 3 s, which is slower than a person. Further work is on the end-of-turn wait."
+  },
+  {
+   "q": "How do you stop it making things up?",
+   "status": "ready",
+   "answer": "Enforced in code, not left to the prompt. Maruti facts only come from verified entries with a source link. Every sentence is checked against what the tools returned before it is spoken.",
+   "evidence": [
+    "Three layers: verified knowledge, forced tool calls for risky questions, and a sentence-by-sentence fact check (docs/GUARDRAILS.md).",
+    "Adversarial cases 11/11. Guard cases: no invented slot, discount, booking ID or booking in any run.",
+    "Where nothing is verified, Riya says the dealer will confirm. The Overview tab counts those replies and every blocked sentence."
+   ],
+   "gap": "The fact check is rule-based, so an unusual phrasing can slip past it. Flagged lines go to human review."
+  },
+  {
+   "q": "Does it stay in the caller's language (Hindi, English, Hinglish, Marathi)?",
+   "status": "ready",
+   "answer": "The rule is to follow the caller's language each turn and never switch on its own. It is tested in every language and watched on live calls.",
+   "evidence": [
+    "Language match 40/40 on the main suite. Hindi drifting into Marathi was found in testing and fixed, and is now a regression case.",
+    "Speech-to-text keeps Hinglish as spoken (codemix mode) and the voice covers Hindi, English and Marathi.",
+    "The Overview tab estimates mismatched replies from real calls."
+   ],
+   "gap": "Tamil and other languages are not supported. Tested with generated speech, not recordings of real noisy lines."
+  },
+  {
+   "q": "Where does its car and price data come from, and how current is it?",
+   "status": "partial",
+   "answer": "From Maruti's official pages and brochures, with the source link and check date on every entry. Trim-by-trim features come from a named review site and are labelled when spoken.",
+   "evidence": [
+    "17 models covered. The Coverage table on the Overview tab shows which facts are official, which are from a review site, and which are gaps.",
+    "Prices are official starting ex-showroom prices only, with an on-road caveat and the nearest dealer."
+   ],
+   "gap": "Facts were checked on a date and are not refreshed automatically. At scale they come from a managed content source with an owner and a refresh schedule."
+  },
+  {
+   "q": "What happens when something breaks?",
+   "status": "partial",
+   "answer": "Each part has a backup, and bookings are protected against double writes and double bookings.",
+   "evidence": [
+    "Fallback chains: speech Sarvam to Deepgram, brain Sarvam to Gemini, voice Sarvam to Gemini (config.toml).",
+    "API-failure cases are in the suite. Tool errors are counted on the Overview tab. A booking is retried safely with the same ID and is never written twice.",
+    "Hard stops: 15-minute call limit and 4 tool steps per turn."
+   ],
+   "gap": "The backup voice (Gemini) currently errors and is not fixed. Booking storage is a Google Sheet, so it is slow (~1 s a write) and only a demonstration."
+  },
+  {
+   "q": "Is the caller's personal data protected?",
+   "status": "partial",
+   "answer": "The public pages show only initials and masked numbers. The full record stays in the Sheet.",
+   "evidence": [
+    "Names and phone numbers are masked on the server before any browser sees them, including inside transcripts.",
+    "Changing or cancelling a booking needs the caller's own phone number and name. A third party is refused.",
+    "The start screen carries a consent note, and call tokens are rate limited."
+   ],
+   "gap": "No caller ID on web calls, so identity is the phone number said aloud. A production rollout needs retention rules and a data-processing agreement."
+  },
+  {
+   "q": "How do you know a change did not break something, and how does it improve?",
+   "status": "ready",
+   "answer": "A regression gate runs before every deploy, and improvement is human-reviewed, never live self-learning.",
+   "evidence": [
+    "Gate cases run before each deploy and a failed hard check stops it. It has blocked four deploys, and each was a real bug.",
+    "The loop: flag a line, turn it into a test case, fix it, pass the gate, deploy (docs/IMPROVEMENT_LOOP.md).",
+    "Every deploy logs its score, shown under Test runs."
+   ],
+   "gap": "Judge-based checks are noisy, which is why only the hard checks block a deploy."
+  },
+  {
+   "q": "When does it hand over to a person?",
+   "status": "ready",
+   "answer": "Code forces the handover for safety problems and for any request for a human, with the reason and phone number already captured.",
+   "evidence": [
+    "Brakes, smoke, airbag light, steering, or being stuck on the road: handover with high priority and the roadside number.",
+    "Safety and urgent cases 7/7. The Overview tab lists handoffs and their reasons."
+   ],
+   "gap": "The handoff is logged, not routed to a live agent queue yet. That needs the contact-centre system."
+  },
+  {
+   "q": "What does it cost per call, and does it run on free tiers?",
+   "status": "ready",
+   "answer": "About Rs 9 for a typical 3-minute call at list prices. The public demo runs on free tiers with automatic fallbacks.",
+   "evidence": [
+    "Rs 1.47 speech, Rs 0.42 brain, Rs 4.50 voice, Rs 2.55 hosting (docs/BUSINESS_CASE.md). Moving more voices to Flash would bring it to about Rs 7.50.",
+    "Illustration: 60,000 handled calls a month would cost about Rs 5.4 lakh against about Rs 24 lakh with people (industry estimate)."
+   ],
+   "gap": "The human-cost figure is an industry estimate, not Maruti's number. Telephony adds roughly Rs 0.5 to 1 a minute."
+  },
+  {
+   "q": "Can it handle many calls at once?",
+   "status": "gap",
+   "answer": "Not load-tested. The free hosting plan allows 5 calls at once and 1,000 agent minutes a month.",
+   "evidence": [
+    "Hosting, speech, brain and voice are all services that scale by plan, so scaling is a purchasing decision more than a rebuild."
+   ],
+   "gap": "No load test has been run. Before a rollout: a test at the expected peak, and a check of the Sheet's write limits, to be replaced by a database."
+  },
+  {
+   "q": "How would Maruti roll it out, and how would you measure success?",
+   "status": "partial",
+   "answer": "In stages, behind a human fallback, with a small set of numbers watched from day one.",
+   "evidence": [
+    "Rollout plan and phone roadmap are in the PRD.",
+    "Numbers already measured on every call: containment (caller said resolved), handoff rate and reasons, bookings, reply time, language errors, blocked sentences."
+   ],
+   "gap": "No pilot with real callers or a real dealer system yet. Pilot targets still need to be agreed with Maruti."
+  },
+  {
+   "q": "What is still not covered?",
+   "status": "gap",
+   "answer": "Stated openly so nobody finds it first.",
+   "evidence": [
+    "The SMS confirmation is simulated and slots are a demonstration grid, not the dealer system.",
+    "Telephony (a real phone number) is not built. Testing used generated speech, not recordings of real callers.",
+    "On a fully booked day Riya asks for the car before checking the date."
+   ],
+   "gap": ""
+  }
+ ]
+}

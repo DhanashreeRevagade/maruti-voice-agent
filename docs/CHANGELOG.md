@@ -4,6 +4,19 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, late night - dashboard Tests tab, Indian times, UI polish
+
+- **/admin has a second tab, "Tests and evidence".** It lists the questions a deployment review is
+  likely to ask (accuracy, speed, made-up answers, languages, data sources, failures, personal data,
+  change control, handoff, cost, scale, rollout, what is not covered) with the evidence for each and
+  an honest "gap" line. It shows the two test suites by area (counted from `evals/`), the latest
+  logged runs and the measured results. Data comes from `web/kb/evidence.json`, rebuilt with
+  `python -m scripts.export_evidence`.
+- **Times show in Indian time** ("6 Dec 2026, 7:45 pm") on /admin and /data. The Sheet sends UTC;
+  the pages used to print it raw, and "today" and the per-day chart could be off by a day.
+- **Look and feel:** one shared style for /admin, /data and the call page (sticky header, softer
+  cards, clearer tabs, focus outlines, two-column help tiles on phones). Behaviour is unchanged.
+
 ## 6 Dec 2026, night - variants and prices for every model
 
 - All 17 models now have their full variant list from Maruti's price pages (name, fuel, gearbox,

@@ -23,7 +23,7 @@ Guard cases added later: 9/11, with no invented slot, discount, booking ID or bo
 
 ## Regression gate
 
-- 33 cases run before every deploy.
+- 85 cases (flagged `regression` in `evals/cases.json`, out of 166 in the main suite) run before every deploy. It was 33 when this page was first written.
 - Hard checks must pass, or the deploy stops.
 - The gate has blocked four deploys so far, and each one was a real bug:
   - asking "Shall I book it?" before the read-back;
