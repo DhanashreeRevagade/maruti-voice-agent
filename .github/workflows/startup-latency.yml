@@ -36,6 +36,8 @@ jobs:
                   ps = await lk.room.list_participants(api.ListParticipantsRequest(room=name))
                   if ps.participants:
                       print(f"{label}: agent joined after {time.time() - t0:.1f} s (room created in {created:.1f} s)", flush=True)
+                      await asyncio.sleep(2)
+                      await lk.room.delete_room(api.DeleteRoomRequest(room=name))
                       return
                   await asyncio.sleep(0.25)
               print(f"{label}: agent did not join within 60 s", flush=True)
