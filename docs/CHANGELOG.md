@@ -4,6 +4,28 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 6 Dec 2026, morning - guardrails against made-up answers, caller-led language, Simran voice, faster replies
+
+From a full test call (Hindi then Marathi) that went wrong in several places:
+- **Made-up claims.** Riya said diesel engines are "unsafe and a theft risk" (a phrase from her
+  instructions about bypassing locks, applied to the wrong question), rounded two prices into
+  "about 6 lakh", and guessed an electrical fault. Now every sentence is checked in code against
+  this call's tool results before it is spoken; safety verdicts, opinions, product facts and
+  numbers that are not in a verified result are replaced by "I don't have verified information,
+  the dealer can confirm" (see `docs/GUARDRAILS.md`). Product questions force a knowledge search.
+- **Knowledge base:** fuel types and diesel checked on all 17 official model pages (no current
+  model lists diesel), variant names added for all 17 models, prices cross-checked on the model
+  and price pages (80 entries).
+- **Language.** Riya switched from Marathi to Hindi after one-word answers ("हो", "हां") and on
+  Marathi lines with few marker words. Detection now counts Marathi-only and Hindi-only words, and
+  short or shared words never change the language. Tested on the real call lines.
+- **Voice.** Simran (Bulbul v4 Flash) is now used for Hindi and Marathi too, not only English
+  (before, the call was Hindi/Marathi so the old voice was used throughout). First audio about
+  0.75 s instead of 1.75 s in the voice test.
+- **Speed.** Sarvam speech-to-text "fast" profile, shorter end-of-turn wait (0.4 to 1.5 s, was 0.6 to
+  2.0 s, and 2.0 s was hit on most turns), and no separate "Thinking" step on screen.
+- Tests: 8 new unit tests (55), 12 new conversation cases (112, 45 gating).
+
 ## 6 Dec 2026 - microphone on phones
 
 - Start now asks for the microphone first, directly from the tap, so phones show the permission

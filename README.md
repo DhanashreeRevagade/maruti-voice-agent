@@ -30,6 +30,7 @@ Behaviour rules that matter on a voice call:
 - **One short confirmation.** Details are read back once. After booking she says it is confirmed and the details are sent by SMS. The SMS is simulated, shown on screen and logged.
 - **Prices:** only the official starting ex-showroom price, with the date it was checked. She always adds that the on-road price depends on city and variant, and offers the nearest dealer. Never on-road prices, offers, discounts or EMIs.
 - **A proper ending.** When the request is done she asks if there is anything else, then whether your query was resolved, logs that answer with the call, says goodbye and ends the call.
+- **Only verified facts.** Every sentence is checked against what her tools returned before it is spoken; no made-up safety claims, opinions, prices or numbers. See [docs/GUARDRAILS.md](docs/GUARDRAILS.md).
 - **What she says matches what you see.** The side panel shows only what the booking and knowledge tools returned: centres, free times, the booking summary and the confirmation.
 
 ## How it works
@@ -38,7 +39,7 @@ Behaviour rules that matter on a voice call:
 Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
                                             |- Ear:   Sarvam Saaras v4, codemix       -> fallback Deepgram Nova-3
                                             |- Brain: Sarvam 105B + 16 tools          -> fallback Gemini Flash-Lite
-                                            |- Voice: Sarvam Bulbul, per language: English v4 Flash, Hindi/Marathi v3 -> fallback Gemini TTS
+                                            |- Voice: Sarvam Bulbul v4 Flash, Simran, in every language -> fallback Gemini TTS
                                             |- Knowledge base (markdown, keyword search)
                                             '- Store (Google Sheet through an Apps Script web app)
 ```
@@ -55,9 +56,9 @@ Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
 | **Bookings** | Google Sheet, tab **Bookings** | Columns: Booked at, Booking ID, Type, Date, Time, Name, Phone, Car model, City / Workshop, Details, Call ID, Status (Booked, Updated, Cancelled, Rescheduled to ...), Updated at, Change note. Rows are never deleted. |
 | **Human callback requests** | Same sheet, tab **Human handoffs** | Requested at, Call ID, Reason, Name, Phone, Priority. |
 | **Call transcripts** | Same sheet, tab **Call transcripts** | Ended at, Call ID, Duration, Models used, Turns, the full transcript as JSON, Issue resolved (yes / no / partly / not_answered / not_asked) and Ended by (agent, caller or time limit). The transcript JSON has every turn, tool call and result, per-turn latency and flagged replies. Phone numbers are masked to the last 2 digits. |
-| **Knowledge base** | [`agent/knowledge/maruti_faq.md`](agent/knowledge/maruti_faq.md) | 61 entries, each with a source URL, verified date, type and status. Entries older than a year are ignored automatically. |
+| **Knowledge base** | [`agent/knowledge/maruti_faq.md`](agent/knowledge/maruti_faq.md) | 80 entries (all 17 models: facts, fuel types, variants, starting prices), each with a source URL, verified date, type and status. Entries older than a year are ignored automatically. |
 | **Cities, centres, time slots, models** | [`agent/usecases/slots.py`](agent/usecases/slots.py) | Simulated demo data: 16 cities, slots every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday. |
-| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 100 main cases (37 gate every deploy) and a 50-case use-case catalogue. |
+| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 112 main cases (45 gate every deploy) and a 50-case use-case catalogue. |
 | **Test results** | GitHub Actions run logs and artifacts; summary in [docs/RESULTS.md](docs/RESULTS.md) | Each eval run prints a scorecard and uploads `evals/results/`. |
 | **English voice samples** | [`/voices/`](https://maruti-voice-agent-web.vercel.app/voices/) on the live site | The voice comparison: each candidate voice, time to first audio and clarity. |
 | **Agent logs** | LiveKit Cloud dashboard (Agents) | Server logs for each call. |

@@ -189,6 +189,25 @@ v4 Flash is also cheaper (Rs 2 per 1,000 characters vs Rs 3). Smoothness is a ma
 the samples page lets anyone compare and pick; changing the voice is one line. The Gemini backup
 voice failed in this test (an API format error) and needs fixing before it can be relied on.
 
+## 25. A fact check on every sentence, in code
+
+A test call showed the prompt alone is not enough: Riya called diesel "unsafe", merged two prices
+into "about 6 lakh" and guessed an electrical fault. Product decision: Riya may state a fact,
+safety claim, opinion or number only if a verified source returned it in this call; otherwise she
+says she doesn't have verified information and offers the dealer. Verified safety facts (airbags,
+NCAP ratings) are still answered. Enforced in `agent/claims.py` (sentence-level check before the
+voice) and `agent/guards.py` (product questions force a knowledge search). Cost: about one sentence
+of buffering before speech. Full description: `docs/GUARDRAILS.md`.
+
+## 26. One voice: Simran in every language
+
+| Voice | Hindi key words | Marathi key words | First audio |
+|---|---|---|---|
+| Bulbul v3 priya (old) | 82% | 78% | ~1.75 s |
+| Bulbul v4 Flash simran_enhi_customer (new) | 82% | 89% | ~0.74 s |
+
+English uses simran_en_customer (100%, 0.76 s). Samples at `/voices/` on the live site.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |
