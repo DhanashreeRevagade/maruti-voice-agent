@@ -159,6 +159,7 @@ async def prepare(state: CallState, record: dict) -> str:
     state.customer_city = record.get("location", "").split(" - ")[0] or state.customer_city
     await R.emit(state, {"card": "summary", "status": "awaiting_confirmation", "source": "Please check these details",
                          "title": record.get("title", "Booking"), "fields": record.get("fields", [])})
+    state.brief = record["readback"] + " Shall I book it?"  # spoken as-is if the model's read-back is blocked
     return R.text(
         "READ_BACK", R.SUCCESS,
         "It is NOT booked yet. In the customer's language, read back the details below in ONE short "

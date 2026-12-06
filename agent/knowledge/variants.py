@@ -287,7 +287,8 @@ def find(model: str, name: str) -> tuple | None:
     if x in ("base", "lowest", "entry", "low", "low end", "lowend", "cheapest", "bottom"):
         return priced[0]
     if x in ("top", "highest", "high", "high end", "highend", "top end", "fully loaded", "best"):
-        return priced[-1]
+        main = [r for r in priced if r[1] in (P, SH, HY, EV)] or priced  # the top trim, not the dearest CNG combo
+        return main[-1]
     flat = re.sub(r"[^a-z0-9+()]", "", x.replace("plus", "+"))
     for r in rows:
         if re.sub(r"[^a-z0-9+()]", "", r[0].lower().replace("plus", "+")) == flat:

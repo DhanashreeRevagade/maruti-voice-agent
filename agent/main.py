@@ -263,6 +263,8 @@ class MarutiAgent(Agent):
         g = Grounding("\n".join(tool_text), self.instructions or "", "\n".join(user_text),
                       last_user=user_text[-1] if user_text else "")
         buf, replaced, spoke, called = "", False, False, False
+        # the code-built brief / read-back is only used when it came from the latest tool result
+        brief_fresh = bool(tool_text) and tool_text[-1].split(" ")[0] in ("MODEL_FACTS", "VARIANTS", "READ_BACK")
         after_tool = bool(chat_ctx.items) and getattr(chat_ctx.items[-1], "type", "") == "function_call_output"
 
         def vet(sentence: str) -> str:
@@ -276,6 +278,8 @@ class MarutiAgent(Agent):
             if replaced:
                 return ""
             replaced = True
+            if st.cards_turn == st.user_turns and st.brief and st.reply_lang == "en" and brief_fresh:
+                return st.brief + " "  # the verified summary or read-back, built in code
             table = ON_SCREEN if st.cards_turn == st.user_turns else FALLBACK
             return table.get(st.reply_lang, table["en"]) + " "
 
@@ -311,7 +315,7 @@ class MarutiAgent(Agent):
             log.warning("retrieved info was not spoken; speaking the summary")
             if st.on_guard:
                 st.on_guard({"role": "guard", "text": "(no spoken reply after retrieval)", "note": "spoke summary"})
-            yield (st.brief if st.reply_lang == "en" and st.brief else ON_SCREEN.get(st.reply_lang, ON_SCREEN["en"])) + " "
+            yield (st.brief if st.reply_lang == "en" and st.brief and brief_fresh else ON_SCREEN.get(st.reply_lang, ON_SCREEN["en"])) + " "
 
 
 def create_agent() -> Agent:

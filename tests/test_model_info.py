@@ -165,7 +165,7 @@ def test_variant_comparison_uses_only_verified_rows_and_falls_back_to_the_dealer
     assert ok.startswith("VARIANT_COMPARISON") and "Rs 1,78,000 more" in ok and "Do NOT rank" in ok
     assert "automatic AC" in ok  # what the higher variant adds, from the brochure and price page
     top = call(model_info.compare_variants, c, "Swift", "base", "top")
-    assert top.startswith("VARIANT_COMPARISON") and "LXi MT" in top and "ZXi CNG AGS" in top
+    assert top.startswith("VARIANT_COMPARISON") and "LXi MT" in top and "ZXi+ AMT" in top
     assert call(model_info.compare_variants, c, "Dzire", "ZXi", "ZXi plus").count("Rs 68,600 more") == 1
     miss = call(model_info.compare_variants, c, "e VITARA", "base", "top")  # no variant prices published
     assert miss.startswith("VARIANT_DATA_MISSING") and "dealer" in miss
@@ -240,6 +240,7 @@ def test_retrieved_info_is_never_left_unspoken(tmp_path):
 
 def test_blocked_sentence_after_retrieval_points_to_the_screen_not_to_no_info(tmp_path):
     st = _state(tmp_path)
+    st.brief = ""
     spoken = asyncio.run(_run(["The Invicto is the best family car in India. "], st))
     assert "on your screen" in spoken and "don't have verified" not in spoken
     st.cards_turn = -1  # no card this turn: the plain fallback applies
@@ -314,3 +315,16 @@ def test_arena_nexa_and_fuel_advice_entries():
     assert "different models" in nx.answer and "relationship manager" in nx.answer and nx.meta["type"] == "official"
     fuel = next(e for e in KB.entries if e.question.startswith("Which fuel is right for me"))
     assert fuel.meta["type"] == "general" and "e VITARA" in fuel.answer
+
+
+def test_a_blocked_read_back_is_replaced_by_the_exact_read_back(tmp_path):
+    """A read-back with a misheard phone number is blocked; Riya then says the verified read-back."""
+    c = ctx(tmp_path)
+    d = slots.open_dates()[0].isoformat()
+    call(test_drive.prepare_test_drive, c, "Invicto", "Delhi", d, "11:00", "Kabir", "9811122233", "Saket")
+    st = c.userdata
+    st.on_guard, st.reply_lang = None, "en"
+    st.cards_turn = st.user_turns
+    rb = "READ_BACK (status: success). Details: " + st.brief
+    spoken = asyncio.run(_run(["Kabir, the Invicto test drive at NEXA Saket is ready for mobile 98112 2233. "], st, rb))
+    assert "NEXA showroom" in spoken and "Shall I book it?" in spoken and "98112" not in spoken
