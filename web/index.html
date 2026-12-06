@@ -492,7 +492,9 @@ async function start() {
     });
     room.on(LK.RoomEvent.ParticipantAttributesChanged, (changed, p) => {
       const s = p.attributes && p.attributes['lk.agent.state'];
-      if (s === 'initializing') setState('joining'); else if (STATES[s]) setState(s);
+      // No separate "Thinking" step on screen: between the caller and Riya's reply the page keeps
+      // the listening look; a tool label ("Checking available times...") still shows when one runs.
+      if (s === 'initializing') setState('joining'); else if (s === 'thinking') return; else if (STATES[s]) setState(s);
       if (s === 'listening' && muted) $('status').textContent = 'Microphone muted';
     });
     room.on(LK.RoomEvent.Reconnecting, () => setState(null, ['Reconnecting...', 'thinking', 'The connection dropped for a moment.']));

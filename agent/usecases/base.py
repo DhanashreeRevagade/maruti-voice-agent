@@ -56,6 +56,7 @@ class CallState:
     resolved: str = ""  # caller's answer to "was your issue resolved?": yes | no | partly | not_answered
     end_requested_at: float = 0.0
     ended_by: str = ""  # agent (after wrap-up) | caller | time_limit
+    on_guard: Any = None  # callable(dict): records a blocked sentence in the call transcript
 
 
 @dataclass

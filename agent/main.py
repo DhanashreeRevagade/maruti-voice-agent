@@ -83,6 +83,12 @@ call transfer_to_human right away.
 Honesty about the demo: facts about Maruti come from its official website through search_faq.
 Centres, slots, booking IDs and callbacks are simulated. If asked, say so plainly.
 
+Facts: every fact about Maruti cars (fuel types, engines, variants, features, safety, ratings,
+prices, mileage, policies) must come from search_faq in this call. Call search_faq before answering
+any such question. If search_faq does not have it, say you don't have verified information on that
+and offer to connect them with the dealer. Never guess, never fill gaps from memory, never say
+something is unsafe, risky, safe, better or best unless the search_faq result says exactly that.
+Each sentence you say is checked against your tool results before it is spoken.
 Rules: only use facts from your tools. Never call a model "best" or "most popular" or rank
 models unless a tool result says so; instead name the models available and ask what matters to
 them (budget, seats, fuel, road conditions). Prices: you may give only the official starting ex-showroom price that search_faq returns for a
@@ -211,7 +217,62 @@ class MarutiAgent(Agent):
             name = forced_tool(self.session.userdata, last_user.text_content or "")
             if name:
                 model_settings.tool_choice = {"type": "function", "function": {"name": name}}
-        return Agent.default.llm_node(self, chat_ctx, tools, model_settings)
+        return self._checked(Agent.default.llm_node(self, chat_ctx, tools, model_settings), chat_ctx, st)
+
+    async def _checked(self, stream, chat_ctx, st):
+        """Claim guard (agent/claims.py): every sentence is checked against this call's tool
+        results before it is spoken. Unsupported sentences are replaced, once, by "I don't have
+        verified information, the dealer can confirm" and logged in the transcript."""
+        from livekit.agents import llm as L
+
+        from .claims import FALLBACK, Grounding, check, split_ready
+
+        tool_text, user_text = [], []
+        for it in chat_ctx.items:
+            t = getattr(it, "type", "")
+            if t == "function_call_output":
+                tool_text.append(str(getattr(it, "output", "")))
+            elif t == "message" and it.role == "user":
+                user_text.append(it.text_content or "")
+        g = Grounding("\n".join(tool_text), self.instructions or "", "\n".join(user_text))
+        buf, replaced = "", False
+
+        def vet(sentence: str) -> str:
+            nonlocal replaced
+            why = check(sentence, g)
+            if not why:
+                return sentence
+            log.warning("claim guard blocked: %s | %s", why, sentence.strip()[:200])
+            if st.on_guard:
+                st.on_guard({"role": "guard", "text": sentence.strip()[:300], "note": why})
+            if replaced:
+                return ""
+            replaced = True
+            return FALLBACK.get(st.reply_lang, FALLBACK["en"]) + " "
+
+        async for chunk in stream:
+            text = None
+            if isinstance(chunk, str):
+                text = chunk
+            elif isinstance(chunk, L.ChatChunk) and chunk.delta is not None:
+                text = chunk.delta.content
+                if chunk.delta.tool_calls:
+                    yield chunk.model_copy(update={"delta": chunk.delta.model_copy(update={"content": None})})
+            else:
+                yield chunk
+                continue
+            if not text:
+                continue
+            buf += text
+            ready, buf = split_ready(buf)
+            for sentence in ready:
+                out = vet(sentence)
+                if out:
+                    yield out
+        if buf.strip():
+            out = vet(buf)
+            if out:
+                yield out
 
 
 def create_agent() -> Agent:
@@ -287,7 +348,9 @@ async def entrypoint(ctx: JobContext) -> None:
                 "resume_false_interruption": True,
                 "false_interruption_timeout": 1.5,
             },
-            "endpointing": {"min_delay": 0.6, "max_delay": 2.0},
+            # wait at least 0.4 s of silence (was 0.6) and at most 1.5 s (was 2.0) before replying;
+            # in the first live calls the 2.0 s maximum was hit on most turns
+            "endpointing": {"min_delay": 0.4, "max_delay": 1.5},
             "preemptive_generation": {"enabled": False},
         },
     )
@@ -300,6 +363,7 @@ async def entrypoint(ctx: JobContext) -> None:
             log.debug("status send failed", exc_info=True)
 
     state.notify = send_status
+    state.on_guard = lambda rec: turns.append({"t": round(time.time() - started, 2), **rec})
     state.set_tts_language = set_tts_language
 
     def on_fallback(kind: str, names: list[str]):

@@ -19,12 +19,22 @@ thanda gaadi gadi haan ji abhi baje par pe hu hoon wala wali kaise kaun kyun lek
 dhua dikkat nahi theek thik accha acha""".split())
 
 # Words that are Marathi and not Hindi (Devanagari and common romanisations)
-MARATHI_MARKERS = set("""आहे आहेत मला माझी माझा माझे माझ्या पाहिजे नाही नको करायची करायचा करायचे आणि तुम्ही
-तुमची तुमचा कसा कसे काय होईल झाली झाला गाडीची सांगा बुक उद्या आज सकाळी संध्याकाळी किती
-aahe ahe mala majhi majha maza mazi pahije naahi nako karaychi karaycha ani tumhi sanga udya""".split())
+MARATHI_MARKERS = set("""आहे आहेत आहात होते होता होती मला मी माझी माझा माझे माझ्या माझं तुला तुझं तुझी तू तुम्ही तुमची तुमचा
+तुमचं तुमच्या पाहिजे नाही नको नाहीये करायची करायचा करायचे करून करा करू टाका आणि पण असेल असं असे कसा कसे कसं
+काय काही काहीच होईल झाली झाला झालं गाडीची सांगा सांगू उद्या सकाळी संध्याकाळी किती कधी कुठे इथे तिथे त्यात
+त्याचा त्याची ह्या हे ते आम्ही आमची आमचा बोला बोलतेय बोलते कळत कळलं समजलं समजायला ठेवा द्या घ्या येईल जाईल
+मध्ये साठी वाजता होय नक्की बरोबर चालेल
+aahe ahe mala majhi majha maza mazi pahije naahi nako karaychi karaycha ani tumhi sanga udya kay kasa
+kuthe kadhi hoil zala zali karun taka asel""".split())
 
-ASK_ENGLISH = re.compile(r"\b(in english|speak english|english please|english mein|english me)\b", re.I)
-ASK_HINDI = re.compile(r"(hindi (mein|me|please)|in hindi|हिंदी में)", re.I)
+# Words that are Hindi and not Marathi
+HINDI_MARKERS = set("""है हैं हूँ हूं था थी थे मुझे मेरा मेरी मेरे मैं तुम्हें आपका आपकी आपके क्या चाहिए चाहते चाहती
+बताइए बताओ बताएं करना करनी करो कीजिए दीजिए रहा रही रहे गया गई गए को के की में से भी और
+लेकिन वो यह कितना कितनी कब कहाँ कहां कैसे क्यों अभी नहीं सकते सकती सकता होगा होगी वाला वाली
+पर लिए बात""".split())
+
+ASK_ENGLISH = re.compile(r"\b(in english|speak english|english please|english mein|english me|english madhe)\b|इंग्लिश में|इंग्रजीत", re.I)
+ASK_HINDI = re.compile(r"(hindi (mein|me|please|madhe)|in hindi|हिंदी में|हिंदीत|हिंदी मध्ये)", re.I)
 ASK_MARATHI = re.compile(r"(marathi|मराठी)", re.I)
 
 
@@ -33,21 +43,36 @@ def _words(text: str) -> list[str]:
 
 
 def detect(text: str) -> str | None:
-    """'en', 'hi', 'mr' or None (too short or unclear to decide)."""
+    """The language the caller is speaking: 'en', 'hi', 'mr', or None when the message is too
+    short or too mixed to tell (then the current language stays).
+
+    Devanagari: Marathi and Hindi share the script, so count words that belong to only one of
+    them. Latin: English unless several romanised Hindi (Hinglish) or Marathi words appear.
+    Messages under 3 words decide only through a word that belongs to one language ("नाही" is
+    Marathi, "नहीं" is Hindi); "हो", "हां", "ok", names and places never change the language.
+    """
     words = _words(text)
     if not words:
         return None
-    if sum(w in MARATHI_MARKERS for w in words) >= (1 if len(words) <= 4 else 2) and not (
-        "है" in words or "हैं" in words or "hai" in words):
-        return "mr"
     if re.search(r"[ऀ-ॿ]", text):
-        return "hi"
+        mr = sum(w in MARATHI_MARKERS for w in words)
+        hi = sum(w in HINDI_MARKERS for w in words)
+        if len(words) < 3 and not ((mr and not hi) or (hi and not mr)):
+            return None  # "हो", "हां", "ठीक", a name: words both languages use
+        if mr > hi:
+            return "mr"
+        if hi > mr:
+            return "hi"
+        return None
     letters = [c for c in text if c.isalpha()]
     if len(words) < 3 or not letters:
         return None
     hits = sum(w in HINGLISH_MARKERS for w in words)
+    mr_hits = sum(w in MARATHI_MARKERS for w in words)
     if hits == 1 and ("me" in words or "to" in words):
         hits = 0  # "Tell me about the Victoris": "me" alone is English, not Hinglish "mein"
+    if mr_hits >= 2 and mr_hits > hits:
+        return "mr"
     if hits >= 2 or hits / len(words) >= 0.2:
         return "hi"
     return "en"

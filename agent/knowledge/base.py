@@ -127,6 +127,17 @@ class KeywordKB:
             priced.sort(key=lambda e: -len(e.meta.get("models", "")))  # "Grand Vitara" before "Vitara"
             only_offers = q & {"discount", "offer", "emi"} and not q & {"price", "ex-showroom", "lakh"}
             return dealer if only_offers or not priced else priced[:1] + dealer
+        # Fuel questions ("does the Swift have diesel?"): the fuel overview entry always comes first,
+        # then the model's own entry, so the answer about fuel type is never left to guesswork.
+        fuel = q & {"diesel", "petrol", "cng", "hybrid", "electric", "ev", "fuel"}
+        if fuel:
+            fe = [e for e in self.entries if e.meta.get("category") == "fuel"
+                  and ("diesel" in e.question.lower()) == ("diesel" in fuel)][:1]
+            flat = re.sub(r"[^a-z0-9]", "", query.lower())
+            model = [e for e in self.entries if e.meta.get("category") == "model"
+                     and re.sub(r"[^a-z0-9]", "", e.meta.get("models", "").lower()) in flat][:1]
+            if fe:
+                return fe + model
         scored = []
         for e in self.entries:
             qt, at = set(_tokens(e.question)), set(_tokens(e.answer))

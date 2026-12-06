@@ -28,6 +28,8 @@ def _sarvam_stt(o: dict) -> stt.STT:
         language="auto",
         model=model,
         mode=o.get("sarvam_stt_mode", "codemix"),
+        # "fast" latency profile: finals arrive sooner after the caller stops speaking
+        stream_type=o.get("sarvam_stt_stream_type", "balanced"),
         # key terms bias recognition toward car and place names (saaras:v4 only)
         keyterms=list(o.get("sarvam_stt_keyterms", [])) if model == "saaras:v4" else None,
     )

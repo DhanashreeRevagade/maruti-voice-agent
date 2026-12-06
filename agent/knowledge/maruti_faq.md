@@ -315,3 +315,98 @@ Meta: category=price; models=e VITARA; type=official; verified=2026-12-05; statu
 Yes, through Maruti Suzuki Commercial. Its website currently shows the Super Carry mini truck and the Tour H1 from the Tour range. Prices are not listed there, so the commercial dealer will share them.
 Source: https://www.marutisuzukicommercial.com (fetched 5 Dec 2026)
 Meta: category=model; models=all; type=official; verified=2026-12-05; status=approved
+
+## Does Maruti Suzuki sell diesel cars?
+No current Maruti Suzuki passenger model lists a diesel engine on Maruti's official websites. The 17 current models offer petrol, S-CNG, Smart Hybrid petrol, Strong Hybrid (Grand Vitara, Victoris, Invicto) or electric (e VITARA). If a customer wants details about a specific engine, the dealer can confirm.
+Source: all 17 model pages on marutisuzuki.com and nexaexperience.com, each checked for fuel types (fetched 5-6 Dec 2026)
+Meta: category=fuel; models=all; type=official; verified=2026-12-06; status=approved
+
+## Which fuel types are available in Maruti cars?
+Petrol on every model except the e VITARA. Factory S-CNG on the S-Presso, Alto K10, Celerio, Wagon R, Eeco, Swift, Dzire, Brezza, Ertiga, Victoris, Baleno, Fronx and XL6. Smart Hybrid petrol on the Ertiga, XL6 and Grand Vitara, and Fronx uses Smart Hybrid technology. Strong Hybrid on the Grand Vitara, Victoris and Invicto. Electric: the e VITARA. No current model lists a diesel engine.
+Source: model pages on marutisuzuki.com and nexaexperience.com (fetched 5-6 Dec 2026)
+Meta: category=fuel; models=all; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Swift come in?
+The Swift variants listed on Maruti's official website: Swift LXi, VXi, VXi (O), ZXi and ZXi+. It comes with 5-speed manual or Auto Gear Shift, and CNG versions are available; the page does not map these to each variant, so the dealer will confirm. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/swift (fetched 6 Dec 2026)
+Meta: category=variants; models=Swift; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Dzire come in?
+The Dzire variants listed on Maruti's official website: Dzire LXI, VXI, ZXI and ZXI+ with manual; VXI, ZXI and ZXI+ also with AGS (automatic); CNG in VXI and ZXI. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/dzire (fetched 6 Dec 2026)
+Meta: category=variants; models=Dzire; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Brezza come in?
+The Brezza variants listed on Maruti's official website: The Brezza model page does not list variant names. The official price page lists the automatic petrol variants VXI AT, ZXI AT and ZXI+ AT; the dealer will confirm the full variant list. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/brezza and /arena/brezza/price (fetched 6 Dec 2026)
+Meta: category=variants; models=Brezza; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Ertiga come in?
+The Ertiga variants listed on Maruti's official website: Ertiga LXI, VXI, ZXI and ZXI+, plus CNG versions (CNG in VXI and ZXI). Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/ertiga (fetched 6 Dec 2026)
+Meta: category=variants; models=Ertiga; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Wagon R come in?
+The Wagon R variants listed on Maruti's official website: WagonR LXi, VXi, ZXi and ZXi+, with CNG in LXi and VXi. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/wagon-r (fetched 6 Dec 2026)
+Meta: category=variants; models=Wagon R; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Alto K10 come in?
+The Alto K10 variants listed on Maruti's official website: Alto K10 STD, LXi, VXi and VXi+, and LXi CNG. Manual and AGS are offered. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/alto-k10 (fetched 6 Dec 2026)
+Meta: category=variants; models=Alto K10; type=official; verified=2026-12-06; status=approved
+
+## What variants does the S-Presso come in?
+The S-Presso variants listed on Maruti's official website: S-Presso Std, LXi, VXi and VXi+, with manual and automatic (AGS) options, and CNG versions. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/s-presso (fetched 6 Dec 2026)
+Meta: category=variants; models=S-Presso; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Celerio come in?
+The Celerio variants listed on Maruti's official website: Celerio LXi, VXi, ZXi and ZXi+, and LXi CNG. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/celerio (fetched 6 Dec 2026)
+Meta: category=variants; models=Celerio; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Eeco come in?
+The Eeco variants listed on Maruti's official website: Eeco 5-seater Standard, 5-seater AC and 6-seater Standard, in petrol and CNG. The Eeco Star is offered in 5-seater AC and 5-seater AC CNG in select markets. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/eeco (fetched 6 Dec 2026)
+Meta: category=variants; models=Eeco; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Victoris come in?
+The Victoris variants listed on Maruti's official website: Victoris comes in four trims: LXi, VXi, ZXi / ZXi (O) and ZXi+ / ZXi+ (O), with petrol, petrol + CNG and Strong Hybrid options. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.marutisuzuki.com/arena/victoris (fetched 6 Dec 2026)
+Meta: category=variants; models=Victoris; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Baleno come in?
+The Baleno variants listed on Maruti's official website: Baleno petrol: Sigma MT, Delta MT/AMT, Zeta MT/AMT, Alpha MT/AMT and Alpha (O) MT/AMT. CNG: Delta and Zeta, with MT or AGS. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/baleno (fetched 6 Dec 2026)
+Meta: category=variants; models=Baleno; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Fronx come in?
+The Fronx variants listed on Maruti's official website: Fronx 1.2 petrol: Sigma, Delta, Delta+ and Delta+ (O), with manual or AMT in Delta and Delta+. 1.0 Turbo: Delta+, Zeta and Alpha, with manual or automatic in Zeta and Alpha. CNG: Sigma and Delta. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/fronx and /fronx/price (fetched 6 Dec 2026)
+Meta: category=variants; models=Fronx; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Grand Vitara come in?
+The Grand Vitara variants listed on Maruti's official website: Grand Vitara petrol (Smart Hybrid): Sigma, Delta, Zeta, Zeta (O), Alpha and Alpha (O). Strong Hybrid: Delta+, Zeta+, Zeta+ (O), Alpha+ and Alpha+ (O). ALLGRIP SELECT 4x4: Alpha and Alpha (O). Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/grand-vitara (fetched 6 Dec 2026)
+Meta: category=variants; models=Grand Vitara; type=official; verified=2026-12-06; status=approved
+
+## What variants does the XL6 come in?
+The XL6 variants listed on Maruti's official website: XL6 Smart Hybrid: Zeta, Alpha and Alpha+, each in manual or automatic. CNG: Zeta. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/xl6 (fetched 6 Dec 2026)
+Meta: category=variants; models=XL6; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Jimny come in?
+The Jimny variants listed on Maruti's official website: Jimny Zeta and Alpha, each with manual or automatic (the price page lists Zeta PRO, Zeta PRO AT, Alpha PRO and Alpha PRO AT, Alpha in dual tone). Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/jimny and /jimny/price (fetched 6 Dec 2026)
+Meta: category=variants; models=Jimny; type=official; verified=2026-12-06; status=approved
+
+## What variants does the Invicto come in?
+The Invicto variants listed on Maruti's official website: Invicto Zeta+ (7-seater and 8-seater) and Alpha+ (7-seater), all with the 2.0 litre strong hybrid and e-CVT. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/invicto (fetched 6 Dec 2026)
+Meta: category=variants; models=Invicto; type=official; verified=2026-12-06; status=approved
+
+## What variants does the e VITARA come in?
+The e VITARA variants listed on Maruti's official website: e VITARA Delta, Zeta and Alpha, electric with a 61 kWh battery version. Features and prices differ by variant; the dealer confirms them.
+Source: https://www.nexaexperience.com/e-vitara (fetched 6 Dec 2026)
+Meta: category=variants; models=e VITARA; type=official; verified=2026-12-06; status=approved

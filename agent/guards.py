@@ -40,6 +40,14 @@ HUMAN_REQUEST = re.compile(
     re.I,
 )
 
+# Product fact questions: the knowledge base must be searched before any answer
+PRODUCT_Q = re.compile(
+    r"diesel|petrol|\bcng\b|hybrid|electric|\bev\b|mileage|average|variant|feature|airbag|ncap|safety|safe\b|"
+    r"sunroof|automatic|\bamt\b|engine|warranty|price|kimat|keemat|best|better|compare|difference|"
+    r"डीज़ल|डीजल|डिझेल|पेट्रोल|सीएनजी|माइलेज|मायलेज|वेरिएंट|फीचर|एयरबैग|सेफ्टी|सुरक्षित|कीमत|किंमत|दाम|वारंटी|इंजन|इंजिन",
+    re.I,
+)
+
 # "service book karni hai" with a fault: the caller asked to BOOK, so tips must not be forced first
 BOOK_INTENT = re.compile(r"\bbook|booking|appointment|बुक|अपॉइंटमेंट|अपॉइंटमेंट", re.I)
 
@@ -74,6 +82,9 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         if topic and topic not in state.ts_forced and not BOOK_INTENT.search(user_text):
             state.ts_forced.add(topic)
             pick = "get_troubleshooting_steps"
+        elif (PRODUCT_Q.search(user_text) and not BOOK_INTENT.search(user_text) and not state.pending
+              and not getattr(state, "pending_change", None)):
+            pick = "search_faq"
     if pick:
         state.forced_at_turn = state.user_turns
     return pick

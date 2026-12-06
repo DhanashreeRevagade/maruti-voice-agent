@@ -15,6 +15,7 @@ tts = ["sarvam", "gemini"]            # text -> speech
 sarvam_stt_model = "saaras:v4"        # measured 97% vs 67% key words on Hinglish lines (evals/stt_stream.py)
 sarvam_stt_keyterms = ["Maruti", "Swift", "Brezza", "Baleno", "Dzire", "Ertiga", "Fronx", "Grand Vitara", "Wagon R", "Nexa"]
 sarvam_stt_mode = "codemix"           # keeps Hinglish as spoken
+sarvam_stt_stream_type = "fast"       # Sarvam's lowest-latency profile (was "balanced")
 sarvam_llm_model = "sarvam-105b-conversations"
 sarvam_tts_model = "bulbul:v3"
 sarvam_tts_speaker = "priya"         # a "customer care" voice

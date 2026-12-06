@@ -45,6 +45,31 @@ SARVAM = [
     ("v4-simran-automobile", "sarvam", "bulbul:v4-flash", "simran_en_automobile", "en-IN", "Bulbul v4 Flash, Simran, automobile"),
     ("v4-simran-conversation", "sarvam", "bulbul:v4-flash", "simran_en_conversation", "en-IN", "Bulbul v4 Flash, Simran, conversational"),
 ]
+HI_LINES = [
+    ("नमस्ते, मैं Riya, Maruti Suzuki से। बताइए, कैसे मदद करूँ?", ["riya", "maruti", "मदद"]),
+    ("आपकी Swift की service booking सोमवार सुबह साढ़े नौ बजे Kothrud workshop में confirm हो गई है।",
+     ["swift", "service", "सोमवार", "kothrud", "confirm"]),
+    ("क्या मैं आपकी और कोई मदद कर सकती हूँ?", ["मदद", "सकती"]),
+]
+MR_LINES = [
+    ("नमस्कार, मी Riya, Maruti Suzuki मधून बोलते. मी तुमची कशी मदत करू?", ["riya", "maruti", "मदत"]),
+    ("तुमची Swift ची service booking सोमवारी सकाळी साडेनऊ वाजता Kothrud workshop मध्ये झाली आहे.",
+     ["swift", "service", "सोमवार", "kothrud", "आहे"]),
+    ("अजून काही मदत हवी आहे का?", ["मदत", "आहे"]),
+]
+# Hindi and Marathi candidates: is one voice (Simran) good enough for every language?
+HI = [
+    ("hi-current-v3-priya", "sarvam", "bulbul:v3", "priya", "hi-IN", "Hindi: current voice (Bulbul v3, priya)"),
+    ("hi-v4-simran-enhi-customer", "sarvam", "bulbul:v4-flash", "simran_enhi_customer", "hi-IN", "Hindi: Simran, customer care (Hindi-English)"),
+    ("hi-v4-simran-hi-conversation", "sarvam", "bulbul:v4-flash", "simran_hi_conversation", "hi-IN", "Hindi: Simran, conversational"),
+    ("hi-v4-ritu-hi-customer", "sarvam", "bulbul:v4-flash", "ritu_hi_customer", "hi-IN", "Hindi: Ritu, customer care"),
+]
+MR = [
+    ("mr-current-v3-priya", "sarvam", "bulbul:v3", "priya", "mr-IN", "Marathi: current voice (Bulbul v3, priya)"),
+    ("mr-v4-simran-enhi-customer", "sarvam", "bulbul:v4-flash", "simran_enhi_customer", "mr-IN", "Marathi: Simran, customer care"),
+    ("mr-v4-ishita-mr-conversational", "sarvam", "bulbul:v4-flash", "ishita_mr_conversational", "mr-IN", "Marathi: Ishita, conversational"),
+    ("mr-v4-ritu-mr-insurance", "sarvam", "bulbul:v4-flash", "ritu_mr_insurance", "mr-IN", "Marathi: Ritu"),
+]
 GEMINI = [("gemini-kore", "gemini", "gemini-3.1-flash-tts-preview", "Kore", "en", "Gemini TTS, Kore (backup voice, free tier)")]
 
 OUT = Path(__file__).resolve().parent.parent / "web" / "voices"
@@ -84,14 +109,18 @@ def build(provider, model, speaker, lang, http):
 
 async def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    voices = list(SARVAM) + (GEMINI if os.environ.get("GOOGLE_API_KEY") else [])
+    import sys
+
+    which = sys.argv[1] if len(sys.argv) > 1 else "en"
+    voices = {"en": list(SARVAM) + (GEMINI if os.environ.get("GOOGLE_API_KEY") else []), "hi": HI, "mr": MR}[which]
+    lines_for = {"en": LINES, "hi": HI_LINES, "mr": MR_LINES}[which]
     rows = []
     async with aiohttp.ClientSession() as http:
         for vid, provider, model, speaker, lang, note in voices:
             firsts, frames_all, err = [], [], ""
             try:
                 tts = build(provider, model, speaker, lang, http)
-                for text, _ in LINES:
+                for text, _ in lines_for:
                     t0 = time.perf_counter()
                     first = None
                     frames = []
@@ -113,24 +142,34 @@ async def main() -> None:
             path = to_mp3(OUT / f"{vid}.wav")
             # clarity check: Sarvam STT hears each line back
             heard_score, heard = 0.0, []
-            for (text, keys), fr in zip(LINES, frames_all):
+            for (text, keys), fr in zip(lines_for, frames_all):
                 try:
                     from livekit import rtc
 
                     buf = rtc.combine_audio_frames(fr)
-                    stt = sarvam.STT(language="en-IN", model="saaras:v4", mode="transcribe", http_session=http)
+                    stt = sarvam.STT(language=lang if lang != "en" else "en-IN", model="saaras:v4", mode="codemix",
+                                     http_session=http)
                     ev = await stt.recognize(buffer=buf)
                     h = ev.alternatives[0].text if ev.alternatives else ""
                 except Exception as e:  # noqa: BLE001
                     h = f"ERROR {e!r}"[:100]
                 heard.append(h)
-                heard_score += sum(k in norm(h) for k in keys) / len(keys)
+                hn = h.lower()
+                heard_score += sum(k in hn or k in norm(h) for k in keys) / len(keys)
             rows.append({"id": vid, "note": note, "model": model, "speaker": speaker, "file": path.name,
                          "first_audio_s": round(sum(firsts) / len(firsts), 2),
-                         "clarity": round(100 * heard_score / len(LINES)), "heard": heard})
+                         "clarity": round(100 * heard_score / len(lines_for)), "heard": heard})
             print(f"{vid}: first audio {rows[-1]['first_audio_s']} s, clarity {rows[-1]['clarity']}%")
 
-    (OUT / "results.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    (OUT / f"results-{which}.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    prev = []
+    for other in ("en", "hi", "mr"):
+        f = OUT / f"results-{other}.json"
+        if other != which and f.exists():
+            prev += json.loads(f.read_text())
+        elif other == "en" and other != which and (OUT / "results.json").exists():
+            prev += json.loads((OUT / "results.json").read_text())
+    rows = prev + rows
     cards = []
     for r in rows:
         if r.get("error"):
@@ -144,8 +183,8 @@ async def main() -> None:
             "<title>Riya English voice samples</title><style>body{font-family:system-ui;max-width:760px;margin:24px auto;"
             "padding:0 16px;color:#1d2433}.c{border:1px solid #e2e6ee;border-radius:10px;padding:12px 14px;margin:10px 0}"
             "audio{width:100%}.id{color:#6b7488;font-size:13px}.err{color:#b42318}</style>"
-            "<h1>Riya - English voice samples</h1><p>Each sample reads the same three English lines Riya says on a call. "
-            "Listen with headphones and pick the one that sounds smoothest.</p>" + "".join(cards))
+            "<h1>Riya - voice samples</h1><p>Each sample reads the same three lines Riya says on a call, in English, Hindi "
+            "or Marathi. Listen with headphones and pick the one that sounds smoothest.</p>" + "".join(cards))
     (OUT / "index.html").write_text(html)
     print(json.dumps(rows, indent=1, ensure_ascii=False))
 

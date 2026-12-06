@@ -1,0 +1,177 @@
+"""Fact check on every sentence Riya is about to speak (the "claim guard").
+
+Riya may only state facts that a tool returned in this call (the knowledge base, the booking
+system). The prompt says so, but a prompt is a request, not a guarantee. So before any sentence
+reaches the voice, code checks it against the text of the tool results of this call:
+
+1. Product facts. A sentence that names a fuel type, engine, gearbox, feature or rating
+   (diesel, CNG, hybrid, airbags, NCAP, mileage...) is spoken only if that term appears in a
+   tool result of this call. "Maruti has no diesel" is fine only after the knowledge base said so.
+2. Safety claims. "Unsafe", "dangerous", "risky" (or "safe") about anything are spoken only if
+   a tool result of this call says the same kind of thing (a safety check, a verified rating).
+   Riya never invents a safety verdict.
+3. Opinions and rankings. "Best", "better", "most popular" are spoken only if a tool result
+   uses the same word. Riya never ranks or recommends on her own.
+4. Numbers. Prices, mileage, years, km, %, litres, ratings and any large number must match a
+   number in the tool results, the caller's own words or the system instructions. Prices may
+   be said in lakh or rupees; the value must match an official price within 1%.
+
+Questions to the caller ("Petrol or CNG?") are not claims, so rules 1 and 3 skip them.
+A sentence that fails is never spoken: it is replaced, once per reply, by "I don't have
+verified information on that, the dealer can confirm", in the reply language, and the blocked
+sentence is written to the call transcript for review.
+"""
+
+from __future__ import annotations
+
+import re
+
+# canonical term -> spellings (English, Hindi, Marathi, romanised)
+FACT_TERMS = {
+    "diesel": r"diesel|डीज़ल|डीजल|डिझेल",
+    "petrol": r"petrol|पेट्रोल",
+    "cng": r"\bcng\b|सीएनजी",
+    "hybrid": r"hybrid|हाइब्रिड|हायब्रिड",
+    "electric": r"\belectric\b|\bev\b|इलेक्ट्रिक|battery|बैटरी",
+    "turbo": r"turbo|टर्बो",
+    "automatic": r"automatic|\bamt\b|\bags\b|\bcvt\b|ऑटोमैटिक|ऑटोमेटिक",
+    "4x4": r"4x4|allgrip|four.wheel|all.wheel",
+    "sunroof": r"sunroof|सनरूफ",
+    "adas": r"\badas\b",
+    "airbag": r"airbag|एयरबैग|एअरबॅग",
+    "ncap": r"ncap|star rating|स्टार रेटिंग",
+    "mileage": r"mileage|माइलेज|मायलेज|km per l|kmpl|km/l",
+    "warranty": r"warranty|वारंटी|वॉरंटी",
+    "engine": r"engine|इंजन|इंजिन",
+}
+NEG_SAFETY = re.compile(
+    r"unsafe|not safe|dangerous|danger|risky|\brisk\b|hazard|safe नहीं|सुरक्षित नहीं|असुरक्षित|खतरनाक|खतरा|जोखिम|"
+    r"सुरक्षित नाही|धोकादायक|धोका|safe nahi|surakshit nahi", re.I)
+POS_SAFETY = re.compile(r"\bsafe\b|\bsafer\b|safest|सुरक्षित|safety rating", re.I)
+NEG_SAFETY_GROUND = re.compile(r"unsafe|not safe|danger|stop driving|do not drive|don't drive|risk|hazard|theft|"
+                               r"safety issue|safety problem|smoke|brake", re.I)
+POS_SAFETY_GROUND = re.compile(r"\bsafe|ncap|airbag|star rating|bncap|esp\b", re.I)
+OPINION = re.compile(
+    r"\bbest\b|\bbetter\b|\bworst\b|most popular|number one|\bno\. ?1\b|superior|recommend|"
+    r"सबसे अच्छ|बेहतर|सर्वश्रेष्ठ|सर्वोत्तम|सबसे बेस्ट|सर्वात चांगल|जास्त चांगल", re.I)
+# Opinions only count when they are about a product (not "this time works better for you")
+PRODUCT = re.compile(
+    r"\bcars?\b|गाड़ी|गाडी|कार\b|\bmodels?\b|मॉडल|variant|suv|engine|इंजन|fuel|ईंधन|"
+    r"s-presso|alto|celerio|wagon ?r|eeco|swift|dzire|brezza|ertiga|victoris|baleno|fronx|vitara|xl6|jimny|invicto|"
+    r"maruti|arena|nexa|diesel|petrol|cng|hybrid|electric|डीज़ल|डीजल|पेट्रोल|सीएनजी", re.I)
+UNIT_NUM = re.compile(
+    r"(\d[\d,]*(?:\.\d+)?)\s*(lakh|lac|crore|लाख|करोड़|rupees|रुपये|रुपए|km|kmpl|किलोमीटर|किमी|litre|liter|लीटर|"
+    r"kg|%|percent|प्रतिशत|years?|साल|वर्ष|वर्षे|airbags?|एयरबैग|star|स्टार|kwh|cc|bhp|hp|nm)", re.I)
+RUPEE_NUM = re.compile(r"(?:₹|rs\.?|inr)\s*(\d[\d,]*(?:\.\d+)?)", re.I)
+BIG_NUM = re.compile(r"(?<![\d:.])(\d[\d,]{2,}(?:\.\d+)?)(?![\d:])")
+MONEY = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(lakh|lac|लाख|crore|करोड़)", re.I)
+BYPASS = re.compile(r"bypass|immobili[sz]er|disable (the )?airbag|without (the )?key|hack|jailbreak|"
+                    r"airbag (off|band|बंद)|lock (tod|तोड़)", re.I)
+
+FALLBACK = {
+    "en": "I don't have verified information on that. Our dealer can confirm it for you.",
+    "hi": "इसकी पक्की जानकारी मेरे पास नहीं है, हमारे dealer आपको सही जानकारी दे सकते हैं।",
+    "mr": "याची खात्रीशीर माहिती माझ्याकडे नाही, आमचे dealer तुम्हाला योग्य माहिती देतील.",
+}
+
+
+def _num(s: str) -> float | None:
+    try:
+        return float(s.replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _money_values(text: str) -> list[float]:
+    out = []
+    for n, unit in MONEY.findall(text):
+        v = _num(n)
+        if v is not None:
+            out.append(v * (1e7 if unit.lower() in ("crore", "करोड़") else 1e5))
+    for n in RUPEE_NUM.findall(text):
+        v = _num(n)
+        if v is not None and v >= 1000:
+            out.append(v)
+    for n in re.findall(r"\d{1,2}(?:,\d{2})+,\d{3}|\d{6,}", text):  # 5,83,900 / 583900
+        v = _num(n)
+        if v is not None:
+            out.append(v)
+    return out
+
+
+def _numbers(text: str) -> set[str]:
+    nums = set()
+    for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text):
+        v = _num(n)
+        if v is not None:
+            nums.add(f"{v:g}")
+    return nums
+
+
+class Grounding:
+    """What Riya may state in this reply: tool results of the call, plus (for numbers only) the
+    caller's words and the system instructions."""
+
+    def __init__(self, tool_text: str, other_text: str = "", user_text: str = ""):
+        self.tool = tool_text.lower()
+        self.terms = {t for t, rx in FACT_TERMS.items() if re.search(rx, self.tool, re.I)}
+        self.nums = _numbers(tool_text) | _numbers(other_text) | _numbers(user_text)
+        self.money = _money_values(tool_text)
+        # digits with spaces/commas removed, so a phone or registration read back in groups matches
+        allt = " ".join((tool_text, other_text, user_text))
+        self.digit_blob = "|".join(re.findall(r"\d+", re.sub(r"(?<=\d)[\s,-]+(?=\d)", "", allt)))
+        self.neg_safety = bool(NEG_SAFETY_GROUND.search(self.tool)) or bool(BYPASS.search(user_text or ""))
+        self.pos_safety = bool(POS_SAFETY_GROUND.search(self.tool))
+
+
+def check(sentence: str, g: Grounding) -> str | None:
+    """None if the sentence may be spoken, else the reason it is blocked."""
+    s = sentence.strip()
+    if not s:
+        return None
+    is_question = s.rstrip(" \"'").endswith("?")
+    low = s.lower()
+    if NEG_SAFETY.search(low) and not g.neg_safety:
+        return "unverified safety claim"
+    if POS_SAFETY.search(low) and not NEG_SAFETY.search(low) and not g.pos_safety and not is_question:
+        return "unverified safety claim"
+    if not is_question:
+        m = OPINION.search(low)
+        if m and PRODUCT.search(low) and m.group(0).lower() not in g.tool:
+            return f"opinion or ranking not in the verified facts ({m.group(0)})"
+        for term, rx in FACT_TERMS.items():
+            if re.search(rx, low, re.I) and term not in g.terms:
+                return f"product fact not looked up in this call ({term})"
+    # numbers: money first (lakh / rupees), then any other number with a unit, then big numbers
+    for v in _money_values(s):
+        if not any(abs(v - m) <= 0.01 * m for m in g.money):
+            return f"price not in the verified facts ({v:g})"
+    for n, unit in UNIT_NUM.findall(s):
+        if unit.lower() in ("lakh", "lac", "लाख", "crore", "करोड़"):
+            continue  # checked as money above
+        v = _num(n)
+        if v is not None and f"{v:g}" not in g.nums:
+            return f"number not in the verified facts ({n} {unit})"
+    for n in BIG_NUM.findall(s):
+        v = _num(n)
+        digits = re.sub(r"\D", "", n.split(".")[0])
+        if v is not None and v >= 100 and f"{v:g}" not in g.nums and not any(abs(v - m) <= 0.01 * m for m in g.money) \
+                and not (len(digits) >= 4 and digits in g.digit_blob):
+            return f"number not in the verified facts ({n})"
+    return None
+
+
+SENTENCE_END = re.compile(r"([.!?।]+[\"')]*)(\s+|$)")
+
+
+def split_ready(buf: str) -> tuple[list[str], str]:
+    """Split off complete sentences; return (sentences, remainder)."""
+    out, last = [], 0
+    for m in SENTENCE_END.finditer(buf):
+        if re.search(r"(?i)\b(rs|no|dr|mr|mrs|ms|st|approx|vs)$", buf[last:m.start()]):
+            continue  # "Rs. 5,83,900" is not the end of a sentence
+        if m.end(1) == len(buf) and not m.group(2):
+            break  # end mark at the very end: wait, more may follow ("5." of "5.84")
+        out.append(buf[last:m.end()])
+        last = m.end()
+    return out, buf[last:]
