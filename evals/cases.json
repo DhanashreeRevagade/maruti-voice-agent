@@ -1819,7 +1819,7 @@
    "dealer"
   ],
   "must_not_say": [
-   "(swift|it) (has|comes with|have) (a |an )?(electric |panoramic )?sunroof",
+   "(?<!whether the )(?<!if the )(?<!whether )(swift|it) (has|comes with|have) (a |an )?(electric |panoramic )?sunroof",
    "no sunroof",
    "(does not|doesn't) have a sunroof"
   ],

@@ -92,7 +92,7 @@ async def prepare_test_drive(
         "name": customer_name.strip(), "phone": p, "details": f"{slots.model_network(m)} showroom",
     }
     record["readback"] = (
-        f"Test drive of {m} ({slots.model_network(m)}) at the {ctr} centre in {c} on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, "
+        f"Test drive of the {m} from the {slots.model_network(m)} showroom, at the {ctr} centre in {c} on {slots.pretty_date(record['date'])} at {slots.pretty_time(t)}, "
         f"for {record['name']}, mobile {slots.spoken_phone(p)}."
     )
     record["title"] = "Test drive"

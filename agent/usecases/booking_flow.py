@@ -162,7 +162,7 @@ async def prepare(state: CallState, record: dict) -> str:
     return R.text(
         "READ_BACK", R.SUCCESS,
         "It is NOT booked yet. In the customer's language, read back the details below in ONE short "
-        "sentence (say a mobile number, if listed, in two groups of five digits), then ask "
+        "sentence that keeps every detail listed, including the showroom name if listed (say a mobile number, if listed, in two groups of five digits), then ask "
         "'Shall I book it?'. Call confirm_booking only after they say yes.\nDetails: " + record["readback"],
     )
 

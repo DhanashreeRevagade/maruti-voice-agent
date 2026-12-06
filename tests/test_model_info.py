@@ -103,7 +103,7 @@ def test_test_drive_confirms_model_at_centre_and_tells_the_network(tmp_path, mon
     bad = call(test_drive.prepare_test_drive, c, "Invicto", "Delhi", d, "11:00", "Kabir", "9811122233", "Saket")
     assert bad.startswith("INVALID") and "Okhla" in bad
     fine = call(test_drive.prepare_test_drive, c, "Invicto", "Delhi", d, "11:00", "Kabir", "9811122233", "Okhla")
-    assert fine.startswith("READ_BACK") and "(NEXA)" in fine
+    assert fine.startswith("READ_BACK") and "NEXA showroom" in fine
     assert c.userdata.pending["details"] == "NEXA showroom"
 
 
@@ -111,7 +111,7 @@ def test_swift_is_an_arena_car_in_the_read_back(tmp_path):
     c = ctx(tmp_path)
     d = slots.open_dates()[0].isoformat()
     out = call(test_drive.prepare_test_drive, c, "Swift", "Pune", d, "12:00", "Asha", "9876543210")
-    assert "Swift (Arena)" in out
+    assert "Arena showroom" in out
 
 
 def test_warm_up_rooms_are_recognised_from_the_job_not_the_unjoined_room():
