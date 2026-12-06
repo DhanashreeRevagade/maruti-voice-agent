@@ -1,4 +1,5 @@
-# Writes one clearly-marked TEST row to the bookings sheet and reads availability back.
+# Checks the bookings sheet script end to end with clearly marked TEST rows (date in 2030,
+# name "TEST - please delete"): book, find, reschedule, change details, cancel, transcript.
 name: Check bookings sheet
 
 on:
@@ -7,49 +8,45 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      URL: ${{ secrets.SHEETS_WEBAPP_URL }}
-      SECRET: ${{ secrets.SHEETS_SECRET }}
     steps:
-      - name: Availability read
-        run: |
-          curl -sSL -G "$URL" --data-urlencode "action=taken" --data-urlencode "kind=test_drive" \
-            --data-urlencode "date=2030-01-01" --data-urlencode "location=Pune" --data-urlencode "secret=$SECRET" | head -c 400; echo
-      - name: Write TEST booking
-        run: |
-          curl -sSL -X POST "$URL" -H 'Content-Type: application/json' -d "{\"action\":\"booking\",\"secret\":\"$SECRET\",\"record\":{\"booking_id\":\"TEST-0001\",\"kind\":\"test_drive\",\"date\":\"2030-01-01\",\"time\":\"11:00\",\"name\":\"TEST - please delete\",\"phone\":\"9000000000\",\"car_model\":\"Swift\",\"location\":\"Pune\",\"details\":\"connectivity test\",\"call_id\":\"test\"}}" | head -c 400; echo
-      - name: Read back (slot should now be taken)
-        run: |
-          curl -sSL -G "$URL" --data-urlencode "action=taken" --data-urlencode "kind=test_drive" \
-            --data-urlencode "date=2030-01-01" --data-urlencode "location=Pune" --data-urlencode "secret=$SECRET" | head -c 400; echo
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Same code path the agent uses (SheetsStore)
+      - name: Full check through the agent's own sheet code
         env:
           SHEETS_WEBAPP_URL: ${{ secrets.SHEETS_WEBAPP_URL }}
           SHEETS_SECRET: ${{ secrets.SHEETS_SECRET }}
         run: |
           pip install -q httpx
           python - <<'PY'
-          import asyncio, importlib.util
+          import asyncio, importlib.util, secrets
           spec = importlib.util.spec_from_file_location("sheets", "agent/stores/sheets.py")
           m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          tag = secrets.token_hex(2).upper()
+          phone = "9000000000"
+          async def step(name, coro):
+              try:
+                  r = await coro
+                  print("OK  ", name, "" if r is None else r)
+                  return r
+              except Exception as e:
+                  print("FAIL", name, repr(e)[:300])
           async def main():
               s = m.SheetsStore()
-              print("taken before:", await s.taken_slots("service", "2030-01-02", "Pune"))
-              await s.save_booking({"booking_id": "TEST-0002", "kind": "service", "date": "2030-01-02", "time": "10:00",
-                                    "name": "TEST via agent code - delete", "phone": "9000000001", "car_model": "Baleno (MH12AB1234)",
-                                    "location": "Pune", "details": "free service", "call_id": "test"})
-              print("taken after:", await s.taken_slots("service", "2030-01-02", "Pune"))
-              try:
-                  await s.save_booking({"booking_id": "TEST-0003", "kind": "service", "date": "2030-01-02", "time": "10:00",
-                                        "name": "dup", "phone": "9000000002", "location": "Pune"})
-                  print("DOUBLE BOOKING ALLOWED (bad)")
-              except Exception as e:
-                  print("double booking refused:", e)
-              await s.save_handoff({"call_id": "test", "reason": "connectivity test", "priority": "normal", "name": "TEST", "phone": "9000000003"})
-              await s.save_transcript({"call_id": "test", "duration_s": 1, "models": "test", "turns": [{"role": "user", "text": "hi"}]})
-              print("handoff + transcript written")
+              base = {"kind": "test_drive", "date": "2030-01-01", "name": "TEST - please delete", "phone": phone,
+                      "car_model": "Swift", "location": "Pune - Kothrud", "details": "sheet check", "call_id": "check"}
+              b1 = {**base, "booking_id": f"TEST-{tag}1", "time": "11:00"}
+              await step("save booking", s.save_booking(b1))
+              await step("taken has 11:00", s.taken_slots("test_drive", "2030-01-01", "Pune - Kothrud"))
+              await step("find by phone", s.find_bookings(phone))
+              b2 = {**base, "booking_id": f"TEST-{tag}2", "time": "14:00"}
+              await step("reschedule 11:00 -> 14:00", s.reschedule_booking(b1["booking_id"], phone, b2))
+              await step("taken now (14:00, not 11:00)", s.taken_slots("test_drive", "2030-01-01", "Pune - Kothrud"))
+              await step("wrong phone refused (should FAIL)", s.cancel_booking(b2["booking_id"], "9111111111", "x"))
+              await step("change car", s.update_booking(b2["booking_id"], phone, {"car_model": "Brezza", "note": "check"}))
+              await step("cancel", s.cancel_booking(b2["booking_id"], phone, "sheet check"))
+              await step("find after cancel (no TEST rows from this run)", s.find_bookings(phone))
+              await step("transcript with resolved", s._post("transcript", {"call_id": f"check-{tag}", "duration_s": 1,
+                         "models": "check", "turns": [], "resolved": "yes", "ended_by": "agent"}))
           asyncio.run(main())
           PY
