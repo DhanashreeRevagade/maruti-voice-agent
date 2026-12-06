@@ -23,6 +23,9 @@ jobs:
     env:
       SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      SHEETS_WEBAPP_URL: ${{ secrets.SHEETS_WEBAPP_URL }}
+      SHEETS_SECRET: ${{ secrets.SHEETS_SECRET }}
+      EVAL_REPORT: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
