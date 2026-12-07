@@ -66,7 +66,7 @@ per-turn latency and the Flag buttons for marking a wrong reply.
 | **Model data gaps** | [`docs/MODEL_GAPS.md`](docs/MODEL_GAPS.md) | Which facts each of the 17 models still lacks (generated from the knowledge data). |
 | **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 166 main cases (85 gate every deploy) and a 50-case use-case catalogue. |
 | **Test results** | GitHub Actions run logs and artifacts; summary in [docs/RESULTS.md](docs/RESULTS.md) | Each eval run prints a scorecard and uploads `evals/results/`. |
-| **Dashboards** | [`/admin`](https://maruti-voice-agent-web.vercel.app/admin) and [`/data`](https://maruti-voice-agent-web.vercel.app/data) on the live site | Read-only, personal details masked, times in Indian time. /admin has Overview and "Tests and evidence" (the deployment-review questions with proof and gaps). |
+| **Dashboards** | [`/admin`](https://maruti-voice-agent-web.vercel.app/admin) and [`/data`](https://maruti-voice-agent-web.vercel.app/data) on the live site | Read-only, personal details masked, times in Indian time. /admin has Overview and "Tests and evidence" (the rollout-readiness questions with proof and gaps). |
 | **English voice samples** | [`/voices/`](https://maruti-voice-agent-web.vercel.app/voices/) on the live site | The voice comparison: each candidate voice, time to first audio and clarity. |
 | **Agent logs** | LiveKit Cloud dashboard (Agents) | Server logs for each call. |
 | **Local development** | `data/store.json` (git-ignored) | Used instead of the sheet when `backend = "json"` in `config.toml`. |
@@ -118,6 +118,8 @@ LiveKit Cloud (`.github/workflows/deploy-agent.yml`). Vercel serves `web/`.
 - [docs/RESULTS.md](docs/RESULTS.md): measured test results and the speech-to-text experiment
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed and why, newest first
 - [docs/IMPROVEMENT_LOOP.md](docs/IMPROVEMENT_LOOP.md): how mistakes from real calls become tests and fixes
+- [docs/PILOT_PLAN.md](docs/PILOT_PLAN.md): phases, go and no-go gates, success metrics, privacy and what changes at scale
 - [docs/BUSINESS_CASE.md](docs/BUSINESS_CASE.md): cost per call against a human agent
+- [docs/GUARDRAILS.md](docs/GUARDRAILS.md): how facts, safety and language are checked in code
 
 Not affiliated with Maruti Suzuki India Ltd. Car facts come from Maruti's public websites, checked on 5 Dec 2026. Bookings are not real.

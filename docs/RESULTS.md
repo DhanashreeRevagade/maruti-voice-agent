@@ -84,6 +84,49 @@ Saaras v3 spelled them out in words. Scripts: `evals/stt_modes.py`, `evals/stt_s
 | LLM | 0.7 s |
 | Voice | 0.45 s |
 
-The end-of-turn wait was cut from 3.0 to 2.0 s afterwards.
+The end-of-turn wait was cut afterwards: Riya now waits 0.4 s to 1.5 s of silence (`endpointing` in `agent/main.py`).
 
 12 mistakes were found in that call and 11 were fixed. Each one is now a regression case.
+
+## Live calls so far
+
+From the /admin dashboard on 7 Dec 2026, 6:50 AM IST, over every call logged since 5 Dec.
+
+| Measure | Value | Target | Status |
+|---|---|---|---|
+| Calls logged | 47 | - | Includes a test row and a few empty calls (opened, no speech), so about 40 real calls |
+| Reply time, median | 3.17 s | under 2.5 s to start a pilot, 1.5 s aim | **Missed** |
+| Reply time, p90 | 6.04 s | under 4 s | **Missed** |
+| Time from joining to the greeting | 3.75 s | under 2 s | **Missed** |
+| Said resolved | 4 of 5 asked (80%) | 85% | Too few answers to judge: the question is asked only when a call ends normally |
+| Bookings | 18 | - | Simulated |
+| Human hand-offs | 8 | - | |
+| Sentences blocked by the fact check | 12 | - | Includes at least one false block (see below) |
+
+**Why median, with p90 beside it.** A few slow turns (a booking written to the sheet, a long tool
+chain) would pull an average up and hide what a typical turn feels like. The median is the typical
+turn; p90 is the slowest one in ten, which is what an unhappy caller remembers. Both are reported.
+
+**Where the reply time goes (median per stage).** Speech-to-text final text 1.52 s, end-of-turn
+decision 1.54 s, brain to first word 0.74 s, voice to first audio 0.36 s. The first two are measured
+from the same moment (the caller stops speaking) and run at the same time, so they must not be added
+up: the caller waits about 1.5 s for the turn to end, then about 1.1 s for the first audio, plus tool
+time on turns that look something up. The 1.5 s wait for Sarvam's final transcript is the largest
+single cost and the same in v3 and v4 (measured above).
+
+**Honest reading.** Accuracy and safety rules are where we want them for a pilot; speed is not. Reply
+time is the main gap before a pilot. The levers, in order of risk: start the reply on the interim
+transcript (preemptive generation), a short acknowledgement while a tool runs, a pre-recorded greeting,
+fewer two-step tool turns, and only then a faster speech-to-text model.
+
+**Mistakes found in the 7 Dec calls.**
+- Asked to compare "the top manual Swift and Baleno", the model sent variant names to the
+  model-comparison tool, got "need two different models", said sorry, then gave the comparison from
+  earlier results. Root cause: two near-identical tools (`compare_models`, `compare_variants`).
+- The fact check blocked a harmless "बेहतर रहेगा" ("better to check at a workshop") as an opinion,
+  so the caller heard only "जी, यह".
+- Background conversation interrupted the answer about interiors.
+- The roadside number was read in English words inside a Hindi reply.
+- One call was logged twice with no turns.
+
+Each one becomes a regression case before its fix ships (see IMPROVEMENT_LOOP.md).

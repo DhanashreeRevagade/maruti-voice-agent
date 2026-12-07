@@ -204,7 +204,7 @@ marutisuzukicommercial.com) on 5 Dec 2026. What changed:
 
 ## 5 Dec 2026, evening - 50-case use-case catalogue and speech-to-text upgrade
 
-- New 50-case suite (`evals/catalogue.json`) built from the interview use-case catalogue: test drive,
+- New 50-case suite (`evals/catalogue.json`) built from a use-case catalogue: test drive,
   service, troubleshooting, FAQ, voice and multilingual (Hinglish, Marathi, self-corrections, digits
   spoken as words), failure and security (availability down vs fully booked, sheet outage, double
   confirm, prompt injection, data requests). Each case records input, expected intent, entities,

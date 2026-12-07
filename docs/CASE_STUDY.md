@@ -78,7 +78,7 @@ agent can do.
 Browser to LiveKit Cloud to a Python agent. The agent has three parts, each with an automatic
 fallback:
 - the Sarvam Saaras v4 ear;
-- the Sarvam 105B brain with twelve tools;
+- the Sarvam 105B brain with 20 tools across 9 use cases;
 - the Sarvam Bulbul voice, with the language set every turn.
 
 It also has a sourced knowledge base file, and a Google Sheet store through an Apps Script web app.
@@ -90,7 +90,7 @@ Details and trade-offs are in [DECISIONS.md](DECISIONS.md).
 |---|---|---|---|
 | Ear | Sarvam Saaras v4, codemix | Deepgram Nova-3 multi | 97% vs 67% key words right against Saaras v3 on Hinglish, Hindi and Marathi lines at the same speed **(measured, synthetic audio)** |
 | Brain | Sarvam 105B Conversations | Gemini Flash-Lite | 46/55 vs 40/55 for Sarvam 105B on the same text cases, with 96% tool-call correctness **(measured)**; built for Indian languages |
-| Voice | Sarvam Bulbul v3 (customer-care voice) | Gemini TTS | Natural Indian voices in Hindi, English and Marathi; backup is free |
+| Voice | Sarvam Bulbul v4 Flash, Simran, in every language | Gemini TTS | First audio about 0.75 s vs 1.75 s for the earlier v3 voice, and clearer Marathi **(measured)**; backup is free |
 
 Each slot is one line in `config.toml`, so any decision can be re-tested and changed in minutes.
 
@@ -116,12 +116,19 @@ Search and routing rules:
 
 ## 8. Tool design
 
-Twelve tools, grouped by use case:
+20 tools, grouped by use case:
 - **Questions:** `search_faq`.
+- **Car details:** `get_model_details`, `compare_models`, `compare_variants`, `suggest_models`.
 - **Centres:** `find_centres`.
 - **Slots:** `check_test_drive_slots`, `check_service_slots`, `check_new_car_visit_slots`. These take the time the caller asked for and say whether it is free.
 - **Booking:** `prepare_test_drive`, `prepare_service_booking`, `prepare_new_car_booking`, then `confirm_booking` or `discard_pending_booking`.
-- **Problems and people:** `get_troubleshooting_steps`, `transfer_to_human`.
+- **Change or cancel:** `find_my_bookings`, `prepare_booking_change`, `confirm_booking_change`.
+- **Problems, people and ending:** `get_troubleshooting_steps`, `transfer_to_human`, `end_call`.
+
+20 is more than the "few tools" we started with (12). All of them are offered to the model on every
+turn, and the live calls show the cost: the model sometimes picks a near neighbour (for example
+`compare_models` with variant names, when `compare_variants` was the right tool). The next step is to
+offer only the tools of the current use case, or to merge near neighbours behind one tool.
 
 Every result carries one of six statuses.
 
@@ -171,9 +178,11 @@ Measured results are in [RESULTS.md](RESULTS.md).
 
 **Speech-to-text experiments:** the same lines through Sarvam's modes and models, both batch and streaming.
 
+**Live calls:** per-stage latency and outcomes from every logged call are on /admin, and the
+latest numbers are in [RESULTS.md](RESULTS.md#live-calls-so-far).
+
 **Still to do:**
 - an audio set recorded by real speakers;
-- end-to-end latency per stage on live calls;
 - repeat runs with medians.
 
 ## 11. Trade-offs
@@ -187,11 +196,12 @@ Measured results are in [RESULTS.md](RESULTS.md).
 
 ## 12. Roadmap
 
-1. Audio evals with real speakers and a latency budget per stage. The aim is a reply in 1.5 to 2 seconds.
+1. Audio evals with real speakers, and a reply-time budget per stage. The aim is a median reply under 1.5 s; today it is 3.2 s (see RESULTS.md).
 2. Real dealer system integration for slots and bookings, and real SMS through a registered sender.
 3. Phone calls through LiveKit SIP, with a recording-consent line and a follow-up message.
 4. More Indian languages through Sarvam (Tamil, Telugu, Bengali, Gujarati).
 5. Returning-caller shortcut, filler phrases during lookups, silence handling, and a post-call feedback tap.
+8. A pilot with one dealer group before any wider rollout: see [PILOT_PLAN.md](PILOT_PLAN.md).
 6. Vector search over owner's manuals and policy documents, with content owners and refresh dates.
 7. A North Star dashboard (below).
 
@@ -211,4 +221,4 @@ Guardrail metrics:
 | Safety escalation accuracy | 100 percent |
 | Duplicate-booking rate | zero |
 | Language-match rate | 95 percent or more |
-| Median reply time | under 2.5 s |
+| Median reply time | under 2.5 s to start a pilot, 1.5 s as the aim (today 3.2 s) |

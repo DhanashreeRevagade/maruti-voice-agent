@@ -6,6 +6,7 @@ Each entry: the choice, why, what was given up, and what changes at the scale of
 - **Why:** A handful of narrow use cases share one conversation (a caller may ask a FAQ, then book a service). One agent keeps context in one place and avoids hand-off latency and lost context between agents. Follows Sarvam's guidance on building agents: one agent, few tools, details loaded on demand.
 - **Trade-off:** The system prompt grows a little with each use case (each module adds 3-4 lines).
 - **At scale:** If use cases grow past ~10, group them into 2-3 specialist agents (sales, service, support) behind a router.
+- **Where it stands (7 Dec):** 9 use cases and 20 tools, all offered on every turn. That is past "few". Live calls show the model sometimes picks a near neighbour (variant names sent to `compare_models`). Next: offer only the current use case's tools, or merge near-identical tools.
 
 ## 2. Rules enforced in code, not in the prompt
 - **What:** Bookable slots, cities, models, phone format, registration format, "no confirm without a yes", max 3 bookings per call, no double booking, safety detection, call time limit (15 min), tool-step limit (4 per turn).
@@ -306,6 +307,17 @@ a wrong booking in someone else's name is worse than asking them to call. Changi
 Asked "is my data saved?", Riya answers from a knowledge entry: call transcripts and booking details
 are saved, and deletion is available on request. A pronunciation layer (`agent/speech.py`) fixes car
 names and digit read-backs in the voice step only, so what is logged stays as written.
+
+## 38. How reply time is measured and reported
+
+- **What:** each turn logs the time from the caller stopping to Riya starting to speak (`response_s`), plus
+  per-stage timings from LiveKit. /admin shows the median with p90 beside it, and the median of each stage.
+- **Why median and p90:** a handful of slow turns (sheet writes, tool chains) would distort an average. The
+  median is the typical turn; p90 is the bad turn a caller remembers.
+- **Caution:** the speech-to-text and end-of-turn timings both start when the caller stops, so they overlap
+  and must not be added up.
+- **Targets:** median under 2.5 s before a pilot, 1.5 s as the aim. Measured on 7 Dec: 3.17 s median, 6.04 s
+  p90. This is the main open gap, and it is stated as missed in RESULTS.md.
 
 ## How to swap each piece
 
