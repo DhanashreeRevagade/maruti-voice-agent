@@ -35,6 +35,9 @@ class JsonFileStore:
                 and b.get("location") == location and is_active(b.get("status"))}
 
     async def _append(self, key: str, record: dict) -> None:
+        from .base import latinise
+
+        record = latinise(record)
         async with self._lock:
             data = self._load()
             data[key].append(record)

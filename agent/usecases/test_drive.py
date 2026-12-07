@@ -68,7 +68,7 @@ async def prepare_test_drive(
         city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         time: HH:MM in 24h, e.g. 15:00
-        customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
+        customer_name: as the customer said it; the code writes it in English letters for the database, so do not translate or re-spell it
         mobile_number: 10 digits
         centre: centre name the CALLER chose from find_centres; never guess or fill it in yourself
     """

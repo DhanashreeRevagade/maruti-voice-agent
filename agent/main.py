@@ -559,9 +559,30 @@ async def entrypoint(ctx: JobContext) -> None:
                 }
             )
 
+    async def translate(texts: list[str]) -> list[str]:
+        from livekit.agents import llm as L
+
+        from .transcript_en import PROMPT, parse_array
+
+        c = L.ChatContext()
+        c.add_message(role="system", content=PROMPT)
+        c.add_message(role="user", content=json.dumps(texts, ensure_ascii=False))
+        raw = ""
+        async with llm.chat(chat_ctx=c) as stream:
+            async for ch in stream:
+                if ch.delta and ch.delta.content:
+                    raw += ch.delta.content
+        return parse_array(raw)
+
     async def save_transcript() -> None:
         if not turns:  # a job that never spoke (for example a duplicate join of the same room): nothing to log
             return
+        from .transcript_en import add_english
+
+        try:
+            await asyncio.wait_for(add_english(turns, translate), 25)  # English copy in "text_en"; "text" stays verbatim
+        except Exception:  # noqa: BLE001
+            log.warning("English transcript copy skipped", exc_info=True)
         await state.store.save_transcript(
             {
                 "call_id": state.call_id,
@@ -571,7 +592,7 @@ async def entrypoint(ctx: JobContext) -> None:
                 "ended_by": state.ended_by or "caller",
                 "models": f"stt={active['stt']} llm={active['llm']} tts={active['tts']}",
                 "turns": [
-                    {**t, **{k: mask_phones(t[k]) for k in ("text", "args", "output", "note") if isinstance(t.get(k), str)}}
+                    {**t, **{k: mask_phones(t[k]) for k in ("text", "text_en", "args", "output", "note") if isinstance(t.get(k), str)}}
                     for t in turns
                 ],
             }

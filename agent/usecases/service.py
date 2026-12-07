@@ -62,11 +62,11 @@ async def prepare_service_booking(
         city: one of the bookable cities listed in your instructions
         date: YYYY-MM-DD
         time: HH:MM in 24h
-        customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
+        customer_name: as the customer said it; the code writes it in English letters for the database, so do not translate or re-spell it
         mobile_number: 10 digits
-        problem_description: short note, required for repair / inspection
+        problem_description: short note in English (translate what the caller said), required for repair / inspection
         pickup_drop: "pickup and drop" when the caller wants the car collected and returned; else leave empty
-        pickup_address: where to collect the car, as the caller said it (needed with pickup and drop)
+        pickup_address: where to collect the car, as the caller said it; written in English letters (needed with pickup and drop)
         centre: workshop name the CALLER chose from find_centres; never guess or fill it in yourself
     """
     import re

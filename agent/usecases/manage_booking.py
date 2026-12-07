@@ -161,7 +161,7 @@ async def prepare_booking_change(
         new_centre: for reschedule to another centre; empty = same
         new_car_model: for change_details (e.g. a different car for a test drive)
         new_details: for change_details (e.g. a new problem description for a service)
-        reason: short reason the customer gave, if any
+        reason: short reason the customer gave, if any, written in English
     """
     s = context.userdata
     if not s.found_bookings:

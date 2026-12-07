@@ -65,3 +65,12 @@ def get_store(backend: str) -> Store:
 
         return JsonFileStore()
     raise ValueError(f"Unknown store backend '{backend}'")
+
+
+def latinise(record: dict) -> dict:
+    """English letters for everything stored (names, addresses, notes): Devanagari is transliterated by
+    rule so the database can be searched and matched whatever language the caller spoke. The verbatim
+    words remain in the call transcript. Transcript turns are left alone."""
+    from ..translit import latin
+
+    return {k: (v if k == "turns" else latin(v) if isinstance(v, str) else v) for k, v in record.items()}

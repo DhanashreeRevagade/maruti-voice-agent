@@ -29,7 +29,7 @@ async def transfer_to_human(
     """Request a call back from a human support agent.
 
     Args:
-        reason: short summary of why
+        reason: short summary of why, always written in English whatever language the caller spoke
         priority: high for safety issues, otherwise normal
         customer_name: if known
         mobile_number: the caller's 10-digit number, as they said it; never guess or reuse another one

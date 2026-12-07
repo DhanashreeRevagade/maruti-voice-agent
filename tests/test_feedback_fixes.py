@@ -239,3 +239,50 @@ def test_hindi_apology_is_dropped_from_english_replies():
     f = lambda t: re.sub(r"(?:maaf|माफ़?)\s*(?:कीजिए|कीजिये|kijiye|kijie)", "Sorry", t, flags=re.I)
     assert f("Maaf कीजिए, Eeco का exact boot space") == "Sorry, Eeco का exact boot space"
     assert f("माफ़ कीजिए") == "Sorry"
+
+
+# ---- everything stored in English letters ----
+def test_devanagari_is_written_in_latin_letters():
+    from agent.translit import latin
+    assert latin("धनश्री") == "Dhanashri" and latin("पियुष") == "Piyush" and latin("रवि कुमार") == "Ravi Kumar"
+    assert latin("आशा पाटील") == "Asha Patil" and latin("बानेर, पुणे") == "Baner, Pune"
+    assert latin("Asha 98220 Pune") == "Asha 98220 Pune"  # Latin and digits are untouched
+    assert latin("९८२२०११२२३") == "9822011223"
+
+
+def test_booking_and_handoff_rows_are_latin(tmp_path):
+    import asyncio, json
+    from agent.stores.json_file import JsonFileStore
+    st = JsonFileStore(str(tmp_path / "s.json"))
+    asyncio.run(st.save_booking({"booking_id": "TD-1", "kind": "test_drive", "name": "पियुष", "phone": "9876543210",
+                                 "details": "पिकअप: बानेर", "date": "2026-12-08", "time": "10:00", "location": "Pune - Kothrud",
+                                 "car_model": "Swift"}))
+    asyncio.run(st.save_handoff({"call_id": "c", "reason": "ब्रेक की समस्या", "name": "आशा", "phone": ""}))
+    data = json.loads((tmp_path / "s.json").read_text())
+    blob = json.dumps(data, ensure_ascii=False)
+    assert "Piyush" in blob and "Asha" in blob and not any("ऀ" <= ch <= "ॿ" for ch in blob)
+
+
+def test_transcripts_keep_verbatim_text_and_add_an_english_copy():
+    import asyncio
+    from agent.transcript_en import add_english, needs_english
+    turns = [{"role": "user", "text": "मुझे Swift की जानकारी चाहिए।"}, {"role": "assistant", "text": "Sure, here you go."},
+             {"role": "tool", "name": "search_faq"}]
+
+    async def fake(texts):
+        return ["I want information about the Swift." for _ in texts]
+
+    assert asyncio.run(add_english(turns, fake)) == 1
+    assert turns[0]["text"].startswith("मुझे") and turns[0]["text_en"] == "I want information about the Swift."
+    assert "text_en" not in turns[1] and needs_english("नमस्ते") and not needs_english("Hello, Rs 5,84,000 - ok")
+
+
+def test_a_failed_translation_never_blocks_the_save():
+    import asyncio
+    from agent.transcript_en import add_english
+    turns = [{"role": "user", "text": "नमस्ते"}]
+
+    async def broken(texts):
+        raise RuntimeError("model down")
+
+    assert asyncio.run(add_english(turns, broken)) == 0 and "text_en" not in turns[0]

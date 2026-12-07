@@ -22,6 +22,9 @@ class SheetsStore:
         self.client = httpx.AsyncClient(timeout=10.0, follow_redirects=True)
 
     async def _post(self, action: str, record: dict) -> dict:
+        from .base import latinise
+
+        record = latinise(record)
         r = await self.client.post(
             self.url, json={"action": action, "secret": self.secret, "record": record}
         )

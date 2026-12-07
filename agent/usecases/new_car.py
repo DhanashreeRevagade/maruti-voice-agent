@@ -65,7 +65,7 @@ async def prepare_new_car_booking(
     Args:
         car_model: e.g. Swift, Brezza, Grand Vitara
         city: one of the bookable cities listed in your instructions
-        customer_name: exactly as the customer said it; Devanagari if they said it in Hindi; never re-spell
+        customer_name: as the customer said it; the code writes it in English letters for the database, so do not translate or re-spell it
         mobile_number: 10 digits
         contact_mode: "showroom visit" or "callback"
         date: YYYY-MM-DD, required for a showroom visit
@@ -73,9 +73,9 @@ async def prepare_new_car_booking(
         centre: showroom the CALLER chose (required for a visit; leave empty for a callback)
         fuel: optional, e.g. petrol, CNG, hybrid
         transmission: optional, manual or automatic
-        budget: optional, as the caller said it
-        finance: optional, e.g. "wants a loan" / "cash"
-        exchange: optional, old car to exchange
+        budget: optional, in English, e.g. "under 8 lakh"
+        finance: optional, in English, e.g. "wants a loan" / "cash"
+        exchange: optional, old car to exchange, in English
     """
     date, time, centre, fuel, transmission, budget, finance, exchange = (
         slots.clean(x) for x in (date, time, centre, fuel, transmission, budget, finance, exchange))
