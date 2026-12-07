@@ -4,6 +4,13 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 7 Dec 2026 - steadier reply language, no "speak one of three languages" prompt
+
+- **What went wrong (found in a real call):** the speech service sometimes writes a Hindi or Marathi caller's words in another Indian script (Gurmukhi, Bengali ...). Riya treated that as an unsupported language and asked the caller to speak Hindi, English or Marathi. Separately, the reply language was re-decided from each single message, so one English clause or a romanised Marathi sentence flipped the whole reply.
+- **Fix:** other Indian scripts are converted letter-for-letter to Devanagari (`agent/scripts.py`) and treated as the current language. The reply language now changes only on an explicit request, on the caller's first message, on a long message (8+ words), or when the same new language appears in two messages in a row (`language.decide`). More Marathi markers added. Riya never asks the caller to pick a language because of a script slip; if she cannot follow, she asks them to repeat.
+- **Not the cause:** the 0.6 s end-of-speech setting from earlier today. Broken-up transcripts happened at the same rate before it. Start-up time (about 3.8 s) is unchanged by today's work.
+- **Tests:** 6 new unit tests (script remap, first-message switch, one stray clause, two messages switch, romanised Marathi, explicit ask).
+
 ## 7 Dec 2026, 8:19 AM IST - everything stored in English letters
 
 - **Why:** names, addresses and notes in Hindi or Marathi make later database queries and reports hard.

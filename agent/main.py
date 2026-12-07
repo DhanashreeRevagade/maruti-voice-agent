@@ -62,7 +62,9 @@ with whatever name and number you already have. Do not ask for details first.
 Language: you speak Hindi, English and Marathi. Each turn a system note tells you which one to
 reply in; follow it. Hindi replies are Devanagari with English car, place and brand names.
 Marathi replies use Marathi words in Devanagari. English replies use Latin letters only.
-Any other language -> say in English and Hindi that you can help in Hindi, English or Marathi.
+If the customer's words look like some other language, that is a speech-recognition mistake: stay in the current
+language and ask them to repeat. Only if they ask for a language you do not speak, say in English and Hindi that
+you can help in Hindi, English or Marathi.
 
 Voice style: this is a phone-like voice call. Keep replies to 1-2 short sentences. No lists,
 markdown, emojis or symbols.
@@ -78,6 +80,7 @@ cannot know their gender); use their name once you know it. In English replies u
 polite English only (no "ji", no Hindi words). Say numbers the way people speak them. Ask one question at a time.
 Never ask again for something the customer already told you in this call; infer what is obvious
 (an AC that does not cool needs a repair / inspection, not a free service).
+Dates: say the weekday and date; never say today or tomorrow (आज, कल) unless the date really is today or tomorrow.
 Times: never read out more than 3 times. If the customer asks for the earliest or "any" slot,
 offer only the first free time and ask "Shall I take it?".
 Names: copy the customer's name exactly as they said it. If it was said in Hindi, write it in
@@ -216,20 +219,27 @@ class MarutiAgent(Agent):
         # don't serve, the model gets an explicit instruction for this turn only.
         last_user = next((m for m in reversed(chat_ctx.items)
                           if getattr(m, "type", "") == "message" and m.role == "user"), None)
-        if last_user and unsupported_script(last_user.text_content or ""):
-            chat_ctx = chat_ctx.copy()
-            chat_ctx.add_message(
-                role="system",
-                content="The customer used a language you do not support. Reply in one short "
-                "sentence of English and one of Hindi: say you can help in Hindi, English or Marathi and "
-                "ask them to continue in one of those. Do not reply in their language.",
-            )
-        st = self.session.userdata
-        if last_user and not unsupported_script(last_user.text_content or ""):
-            from .language import INSTRUCTION, next_lang
+        if last_user:
+            # Speech recognition sometimes labels a Hindi or Marathi speaker as Punjabi, Gujarati, Kannada ...
+            # and returns that script. Those scripts share one letter layout with Devanagari, so the words are
+            # mapped across and treated as the caller's current language, never as a language we do not serve.
+            from .scripts import to_devanagari, wrong_script
 
-            st.reply_lang, st.english_streak = next_lang(st.reply_lang, st.english_streak,
-                                                         (last_user.text_content or "").strip())
+            raw = last_user.text_content or ""
+            if wrong_script(raw):
+                chat_ctx = chat_ctx.copy()
+                fixed = to_devanagari(raw)
+                for it in reversed(chat_ctx.items):
+                    if getattr(it, "type", "") == "message" and it.role == "user":
+                        it.content = [fixed]
+                        break
+                last_user = next((m for m in reversed(chat_ctx.items)
+                                  if getattr(m, "type", "") == "message" and m.role == "user"), last_user)
+        st = self.session.userdata
+        if last_user:
+            from .language import INSTRUCTION, decide
+
+            st.reply_lang = decide(st, (last_user.text_content or "").strip())
             if st.set_tts_language:
                 st.set_tts_language(st.reply_lang)
             chat_ctx = chat_ctx.copy()

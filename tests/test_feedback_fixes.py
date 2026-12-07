@@ -286,3 +286,51 @@ def test_a_failed_translation_never_blocks_the_save():
         raise RuntimeError("model down")
 
     assert asyncio.run(add_english(turns, broken)) == 0 and "text_en" not in turns[0]
+
+
+# ---- 7 Dec: language switching complaint ----
+def _st(lang="hi", locked=False):
+    from agent.usecases.base import CallState
+    s = CallState(call_id='t', store=None, kb=None); s.reply_lang = lang; s.lang_locked = locked
+    return s
+
+
+def test_other_script_is_remapped_not_rejected():
+    from agent import scripts
+    gur = "ਸੁਬਹ 9 ਵਜੇ ਹੈ ਕਿਆ"
+    assert scripts.wrong_script(gur)
+    assert not scripts.wrong_script("सुबह 9 बजे") and not scripts.wrong_script("hello there")
+    assert "ਸ" not in scripts.to_devanagari(gur)
+
+
+def test_first_message_sets_language_immediately():
+    from agent import language
+    s = _st("hi", locked=False)
+    assert language.decide(s, "I want to book a service for my Swift please") == "en"
+
+
+def test_short_english_clause_does_not_flip_hindi_call():
+    from agent import language
+    s = _st("hi", locked=True)
+    assert language.decide(s, "मुझे सर्विस बुक करनी है") == "hi"
+    assert language.decide(s, "next Monday morning works") == "hi"  # one stray English clause
+    assert s.reply_lang == "hi"
+
+
+def test_second_english_message_switches():
+    from agent import language
+    s = _st("hi", locked=True)
+    language.decide(s, "next Monday morning works")
+    assert language.decide(s, "please book it at Kothrud") == "en"
+
+
+def test_romanised_marathi_stays_marathi():
+    from agent import language
+    s = _st("mr", locked=True)
+    assert language.decide(s, "Haa chalel, sanga.") == "mr"
+
+
+def test_explicit_ask_switches_at_once():
+    from agent import language
+    s = _st("hi", locked=True)
+    assert language.decide(s, "please speak in English") == "en"

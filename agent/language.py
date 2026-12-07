@@ -25,7 +25,8 @@ MARATHI_MARKERS = set("""आहे आहेत आहात होते हो
 त्याचा त्याची ह्या हे ते आम्ही आमची आमचा बोला बोलतेय बोलते कळत कळलं समजलं समजायला ठेवा द्या घ्या येईल जाईल
 मध्ये साठी वाजता होय नक्की बरोबर चालेल
 aahe ahe mala majhi majha maza mazi pahije naahi nako karaychi karaycha ani tumhi sanga udya kay kasa
-kuthe kadhi hoil zala zali karun taka asel""".split())
+kuthe kadhi hoil zala zali karun taka asel chalel chalte chalto haa hoy mhanje mhanaje sangu sangaal
+bolu shakta shakte kara karto karte ghyaycha ghyaychi pahaycha pahaychi""".split())
 
 # Words that are Hindi and not Marathi
 HINDI_MARKERS = set("""है हैं हूँ हूं था थी थे मुझे मेरा मेरी मेरे मैं तुम्हें आपका आपकी आपके क्या चाहिए चाहते चाहती
@@ -76,6 +77,45 @@ def detect(text: str) -> str | None:
     if hits >= 2 or hits / len(words) >= 0.2:
         return "hi"
     return "en"
+
+
+def explicit_lang(text: str) -> str | None:
+    """The language the caller asked for in words ("speak English", "Hindi mein bolo", "मराठीत बोला")."""
+    if ASK_MARATHI.search(text) and re.search(r"(bol|speak|बोल|में|mein|madhe|मध्ये|please)", text, re.I):
+        return "mr"
+    if ASK_HINDI.search(text):
+        return "hi"
+    if ASK_ENGLISH.search(text):
+        return "en"
+    return None
+
+
+def decide(st, text: str) -> str:
+    """Reply language for this turn, with hysteresis so Riya does not flip on a stray sentence.
+
+    - the first message of the call decides at once (the greeting was only a default);
+    - after that a different language is adopted only when the caller asks for it, writes a clear long
+      message (8+ words) in it, or is detected in it twice in a row;
+    - short, mixed or unclear messages never change it.
+    """
+    text = (text or "").strip()
+    asked = explicit_lang(text)
+    if asked:
+        st.lang_pending = ""
+        st.lang_locked = True
+        return asked
+    found = detect(text)
+    if found is None or found == st.reply_lang:
+        if found is not None:
+            st.lang_locked = True
+        st.lang_pending = ""
+        return st.reply_lang
+    if not st.lang_locked or len(_words(text)) >= 8 or st.lang_pending == found:
+        st.lang_pending = ""
+        st.lang_locked = True
+        return found
+    st.lang_pending = found
+    return st.reply_lang
 
 
 def next_lang(current: str, english_streak: int, text: str) -> tuple[str, int]:

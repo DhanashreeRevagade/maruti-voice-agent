@@ -49,6 +49,8 @@ class CallState:
     agent_stopped_at: float = 0.0
     reply_lang: str = "hi"  # sticky reply language, see language.py
     english_streak: int = 0
+    lang_locked: bool = False  # the caller's language was seen once: later switches need a clear signal
+    lang_pending: str = ""  # a different language seen once; a second message confirms the switch
     set_tts_language: Any = None  # callable(lang) set by the session
     customer_name: str = ""  # remembered after the first valid booking details in this call
     customer_phone: str = ""
