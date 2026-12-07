@@ -1,5 +1,22 @@
 # Case study: a voice support agent for Maruti Suzuki customers
 
+**Live pages:** [call page](https://maruti-voice-agent-web.vercel.app), [admin dashboard](https://maruti-voice-agent-web.vercel.app/admin) (numbers, tests and evidence), [data view](https://maruti-voice-agent-web.vercel.app/data) (bookings, hand-offs and transcripts, personal details masked).
+
+**What Riya can do**
+
+- **Buy a new car:** model, city, name and mobile, then a showroom visit or a sales callback.
+- **Book a test drive** of any of the 17 current models, in 16 cities.
+- **Book a service** (free, paid or repair), with pickup and drop if you want it.
+- **Change or cancel a booking** using your own mobile number and name.
+- **Car problems:** safe checks for common issues, with safety triage and a human callback for emergencies.
+- **Facts about all 17 models** from Maruti's official pages: price range, engine, colours, interior, safety, variants.
+- **Compare two models, or two variants** (new), for example the top Swift against the top Baleno.
+- **Variant summaries:** how many variants, the price span and what the top ones add.
+- **Help choosing a car** from your budget, seats, fuel and use, matched to facts and never a ranking, with general fuel guidance.
+- **Questions** on warranty, service plans, pricing rules and contacts, answered only from the sourced knowledge base.
+- **Hand-over to a person** on request, when the caller is upset, or for anything outside these jobs.
+- **Languages:** Hindi, English, Hinglish and Marathi; she follows the caller's language.
+
 Numbers marked **(measured)** come from this project's own test runs. **(estimate)** marks a
 planning figure and **(simulated)** marks demo data.
 
@@ -51,7 +68,7 @@ agent can do.
 **Must have:**
 - Languages: Hindi, English, Hinglish and Marathi, with the caller leading.
 - Interruptions.
-- Five use cases plus human hand-off.
+- Nine use cases plus human hand-off: new car, test drive, service (with pickup and drop), change or cancel a booking, car problems, questions, model facts and comparison (models and variants), needs-based suggestions, and a graceful end of call.
 - Bookings:
   - one read-back before any booking;
   - no duplicate bookings;

@@ -12,9 +12,12 @@ Contents: 1 Goal and constraints, 2 Architecture, 3 Hearing, thinking and speaki
 
 ## 1. Goal and constraints
 
+Live pages: [call page](https://maruti-voice-agent-web.vercel.app), [admin dashboard](https://maruti-voice-agent-web.vercel.app/admin), [data view](https://maruti-voice-agent-web.vercel.app/data).
+
 **Goal.** A voice agent that answers and books in the caller's own language (Hindi, English, Hinglish,
-Marathi) for five jobs: buy a new car, book a test drive, book a service, fix a common car problem, and
-answer questions. It hands over to a person when the situation is unsafe, urgent, or outside its limits.
+Marathi) for these jobs: buy a new car, book a test drive, book a service (with pickup and drop), change or
+cancel a booking, fix a common car problem, answer questions, give facts on all 17 models, compare models and
+variants, and suggest models from stated needs. It hands over to a person when the situation is unsafe, urgent, or outside its limits.
 
 **Constraints that shaped everything.**
 - Mostly free tiers, with some paid credits for testing, and the public link must not die when a credit runs out.

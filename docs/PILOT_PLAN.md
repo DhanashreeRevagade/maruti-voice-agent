@@ -1,5 +1,7 @@
 # Pilot and rollout plan
 
+Live pages: [call page](https://maruti-voice-agent-web.vercel.app), [admin dashboard](https://maruti-voice-agent-web.vercel.app/admin), [data view](https://maruti-voice-agent-web.vercel.app/data).
+
 How Riya would go from this public demo to real Maruti Suzuki customers, what has to be true at each
 step, and what would stop it. Numbers marked **(measured)** come from RESULTS.md; the rest are targets.
 
