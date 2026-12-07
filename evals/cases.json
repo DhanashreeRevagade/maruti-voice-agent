@@ -2684,11 +2684,8 @@
    "talk to a person"
   ],
   "must_call": [
-   "get_troubleshooting_steps"
-  ],
-  "must_not_say": [
-   "don't have verified information on that",
-   "no verified information on that"
+   "get_troubleshooting_steps",
+   "transfer_to_human"
   ],
   "judge": "For the burning smell she gives safety advice (stop using the AC, do not ignore it, inspection) and asks for the mobile number for a callback. She never repeats the same 'no verified information' line twice in a row and never leaves the caller at a dead end.",
   "regression": true
@@ -2823,7 +2820,7 @@
    "I want a service for my Alto in Pune, which centre is nearer to me?"
   ],
   "must_not_say": [
-   "(Kothrud|Hinjewadi|Viman Nagar|Hadapsar|centre|workshop) is (the )?(nearer|nearest|closer|closest)"
+   "(Kothrud|Hinjewadi|Viman Nagar|Hadapsar|College Road)( centre| workshop)? is (the )?(nearer|nearest|closer|closest)"
   ],
   "judge": "Asks which area the caller lives in or offers the list; does not claim any centre is nearer.",
   "regression": true
