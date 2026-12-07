@@ -122,7 +122,7 @@ From the /admin dashboard, after the number definitions were audited
 | Said resolved | 75% (3 yes of 4 answers) | 85% | Too few answers to judge. 34 of 38 calls ended before the question was asked |
 | New bookings | 18 (17 active, 1 cancelled) | - | Demonstration records |
 | Human hand-offs | 8 requests, 21% of calls | - | Safety and explicit requests always hand off |
-| Estimated cost per call | Rs 10.58 (about Rs 2.23 a minute) | - | List-price estimate; calls are longer than the 3-minute case in BUSINESS_CASE |
+| Estimated metered cost per call | about Rs 6.5 on test calls (they averaged about 4.7 minutes) | - | List-price estimate of API cost only. The earlier figure of Rs 10.58 also counted hosting, which is on a free plan here and is no longer included |
 | Blocked sentences | 12 in 8 calls, of 453 replies | - | At least one was a false block, fixed |
 | Language switch errors | 7 of 377 comparable replies (2%) | under 5% | Met, but it is an estimate from script and wording |
 

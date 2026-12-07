@@ -96,10 +96,10 @@
   }
   const devShare = (x) => { const d = (String(x).match(/[ऀ-ॿ]/g) || []).length, l = (String(x).match(/[A-Za-z]/g) || []).length; return d + l < 6 ? null : d / (d + l); };
 
-  // Estimated cost per call from list prices (docs/BUSINESS_CASE.md): speech-to-text Rs 0.49 per minute of
+  // Estimated metered cost per call from list prices (docs/BUSINESS_CASE.md): speech-to-text Rs 0.49 per minute of
   // open mic, voice Rs 2 per 1,000 characters (Bulbul v4 Flash), brain about Rs 0.14 per minute (Rs 0.42 for a
-  // 3 minute call), hosting $0.01 per minute at Rs 85 (free for the first 1,000 minutes a month).
-  const PRICE = { stt_per_min: 0.49, tts_per_1k_chars: 2, llm_per_min: 0.14, host_per_min: 0.85 };
+  // 3 minute call). Hosting (LiveKit Cloud) and storage (Google Sheet) run on free plans here, so they are 0.
+  const PRICE = { stt_per_min: 0.49, tts_per_1k_chars: 2, llm_per_min: 0.14, host_per_min: 0 };
   function callCost(c) {
     const min = (c.duration_s || 0) / 60;
     const chars = (c.turns || []).filter((t) => t.role === 'assistant').reduce((s, t) => s + String(t.text || '').length, 0);
@@ -210,7 +210,7 @@
     ['Questions with no data', 'Caller turns that were followed by a tool result of "no results" or an unknown model.', 'This is the list of facts to add next.', 'What callers asked that the knowledge base could not answer. It is my to-do list for the next data update.'],
     ['Caller languages', 'Estimated for each caller turn from the script (Devanagari or Latin) and common marker words.', 'A rough estimate: very short turns are skipped, and Hinglish versus English is guessed from marker words.', 'A rough estimate from script and marker words, to show the mix of Hindi, English, Hinglish and Marathi.'],
     ['Language switch errors', 'Riya\'s reply is in a clearly different script from the caller\'s turn (Devanagari caller, English reply, or the reverse), or Hindi caller answered in Marathi.', 'Mixed-script lines never count. An estimate, not a transcript review.', 'Riya answering in a different script than the caller. Rare and estimated, so I back it with the language test cases.'],
-    ['Estimated cost per call', 'List-price estimate: speech-to-text Rs 0.49 per minute, voice Rs 2 per 1,000 characters Riya spoke, brain about Rs 0.14 per minute, hosting Rs 0.85 per minute.', 'Uses each call\'s length (speech-to-text is billed for the open microphone). The brain cost is a per-minute average from a measured 3-minute call, not each call\'s token count. Hosting is free up to 1,000 minutes a month, so the real demo cost is lower.', 'List prices times each call\'s length and spoken characters. It is an estimate, and the free tiers make the demo itself cheaper.'],
+    ['Estimated cost per call', 'List-price estimate: speech-to-text Rs 0.49 per minute, voice Rs 2 per 1,000 characters Riya spoke, brain about Rs 0.14 per minute. Hosting and storage are on free plans and are not counted.', 'Uses each call\'s length (speech-to-text is billed for the open microphone). The brain cost is a per-minute average from a measured 3-minute call, not each call\'s token count. Hosting and the Google Sheet are on free plans, so they add nothing here; at real volume hosting becomes a cost.', 'List prices times each call\'s length and spoken characters. It is an estimate of the metered API cost only.'],
     ['Test pass rate', 'Passed cases divided by total cases in one logged run, one line per suite (main set and catalogue are never mixed).', 'Single runs on a free judge move by a few points. Hard checks (right tool, nothing invented) decide the deploy gate.', 'Passed over total for each logged run, one line per test set. Hard checks decide the deploy gate; judge-scored cases are noisy.'],
   ];
 
