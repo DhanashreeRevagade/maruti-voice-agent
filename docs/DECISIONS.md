@@ -6,6 +6,7 @@ Each entry: the choice, why, what was given up, and what changes at the scale of
 - **Why:** A handful of narrow use cases share one conversation (a caller may ask a FAQ, then book a service). One agent keeps context in one place and avoids hand-off latency and lost context between agents. Follows Sarvam's guidance on building agents: one agent, few tools, details loaded on demand.
 - **Trade-off:** The system prompt grows a little with each use case (each module adds 3-4 lines).
 - **At scale:** If use cases grow past ~10, group them into 2-3 specialist agents (sales, service, support) behind a router.
+- **Where it stands (7 Dec):** 9 use cases and 20 tools, all offered on every turn. That is past "few". Live calls show the model sometimes picks a near neighbour (variant names sent to `compare_models`). Next: offer only the current use case's tools, or merge near-identical tools.
 
 ## 2. Rules enforced in code, not in the prompt
 - **What:** Bookable slots, cities, models, phone format, registration format, "no confirm without a yes", max 3 bookings per call, no double booking, safety detection, call time limit (15 min), tool-step limit (4 per turn).
@@ -312,7 +313,7 @@ names and digit read-backs in the voice step only, so what is logged stays as wr
 Reply time is shown as the median, with the 90th percentile next to it. A few slow turns (a booking
 check that waits on the sheet, a noisy line) would drag an average up and hide how a normal turn feels;
 the median is the typical turn, and p90 shows the slow ones that callers remember. The target is
-median under 1.5 s. Measured on 47 calls: median 3.17 s, p90 6.04 s. About 1.5 s is waiting for the
+median under 1.5 s. Measured on 7 Dec over 340 replies in 21 test calls: median 3.13 s, p90 5.86 s (the pilot gate is 2.5 s, see PILOT_PLAN.md). About 1.5 s is waiting for the
 speech service to finalise the caller's words, 0.7 s is the brain's first word and 0.35 s is the voice.
 Cut first: the speech-service silence setting (low risk). Kept off: early reply generation (it would
 run tools on unfinished sentences). Next candidates, each to be measured on its own: a short spoken

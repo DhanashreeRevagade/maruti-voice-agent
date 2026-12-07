@@ -9,11 +9,11 @@ using list prices checked on 5 Dec 2026. Prices exclude GST. USD converted at Rs
 |---|---|---|---|
 | Speech-to-text (Sarvam Saaras v4, streaming) | 3 min of open mic | Rs 0.49 / min | Rs 1.47 |
 | LLM (Sarvam 105B) | ~40K input tokens (most of it the repeated prompt, cacheable), ~800 output | Rs 10 / 1M in, Rs 25 / 1M out | Rs 0.42 |
-| Text-to-speech (Bulbul v3) | ~1,500 characters | Rs 3 / 1K chars | Rs 4.50 |
+| Text-to-speech (Bulbul v4 Flash) | ~1,500 characters | Rs 2 / 1K chars | Rs 3.00 |
 | Agent hosting (LiveKit Cloud, Ship/Scale overage) | 3 agent minutes | $0.01 / min | Rs 2.55 |
-| **Total** | | | **about Rs 9 per call (Rs 3 per minute)** |
+| **Total** | | | **about Rs 7.44 per call (Rs 2.50 per minute)** |
 
-All languages now use Bulbul v4 Flash (Rs 2 / 1K chars, since 6 Dec): the voice costs Rs 3.00 instead of Rs 4.50 and a typical 3-minute call comes to about Rs 7.44 (1.47 + 0.42 + 3.00 + 2.55). The Rs 9 figure in the table is the earlier Bulbul v3 price. The /admin page estimates the same way from each call's length and the characters Riya spoke.
+All languages now use Bulbul v4 Flash (Rs 2 / 1K chars, since 6 Dec): the voice costs Rs 3.00 instead of Rs 4.50 and a typical 3-minute call comes to about Rs 7.44 (1.47 + 0.42 + 3.00 + 2.55). With the earlier Bulbul v3 voice (Rs 4.50) a call was about Rs 9. The /admin page estimates the same way from each call's length and the characters Riya spoke.
 Voice output is the biggest cost, so short replies (which also feel faster) save money directly.
 
 ## Against a human agent
@@ -27,6 +27,7 @@ rest to humans with the reason and phone number already captured.
 - 60,000 calls x Rs 7.44 = about Rs 4.5 lakh a month for the agent
 - versus 60,000 x Rs 40 = Rs 24 lakh a month for humans
 - roughly Rs 19.5 lakh a month saved, plus 24x7 availability and zero hold time.
+- The 60% is an assumption, not a measurement. The pilot (PILOT_PLAN.md) exists to measure it.
 
 ## What changes at scale
 - Volume pricing with Sarvam and prompt caching cut the LLM and speech costs further.
