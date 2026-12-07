@@ -18,7 +18,7 @@ book is real.
 
 - **Buy a new car:** model, city, name and mobile, then a showroom visit or a sales callback.
 - **Book a test drive** of any of the 17 current models, in 16 cities.
-- **Book a service** (free, paid or repair), with pickup and drop if you want it.
+- **Book a service** (free, paid or repair), for the locations that suit you.
 - **Change or cancel a booking** using your own mobile number and name.
 - **Car problems:** safe checks for common issues, with safety triage and a human callback for emergencies.
 - **Facts about all 17 models** from Maruti's official pages: price range, engine, colours, interior, safety, variants.
