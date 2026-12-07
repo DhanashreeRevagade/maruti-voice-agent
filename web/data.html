@@ -56,7 +56,7 @@ function render() {
   } else if (st.tab === 'calls') {
     view.innerHTML = table([['Ended at', 'ended_at', (r) => esc(when(r.ended_at)) + (Metrics.isTestCall(r) ? ' <span class="pill warn">not counted</span>' : '')], ['Call', 'call'], ['Length', 'duration_s', (r) => mins(r.duration_s)],
       ['Caller turns', 'x', (r) => r.turns.filter((t) => t.role === 'user').length], ['Issue resolved', 'resolved'], ['Ended by', 'ended_by'],
-      ['First thing the caller said', 'x', (r) => esc(((r.turns.find((t) => t.role === 'user') || {}).text || '').slice(0, 90))]],
+      ['First thing the caller said', 'x', (r) => esc(((function (u) { return u.text_en || u.text || ''; })(r.turns.find((t) => t.role === 'user') || {}).slice(0, 90))]],
       [...d.calls].reverse(), (r) => r.call);
     view.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => openCall(tr.dataset.k));
   } else if (st.tab === 'runs') {

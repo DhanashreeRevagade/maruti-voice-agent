@@ -96,7 +96,7 @@ From the /admin dashboard on 7 Dec 2026, 7:34 AM IST, after the number definitio
 | Measure | Value | Target | Status |
 |---|---|---|---|
 | Calls | 38 | - | 9 empty or self-check rows are left out |
-| Reply time, median | 3.13 s (340 replies in 21 calls) | aim under 1.5 s; under 2.5 s to start a pilot | **Missed** |
+| Reply time, median | 3.13 s (340 replies in 21 calls) | aim under 1.5 s; under 2.5 s to start a pilot | **Missed** (before the 7 Dec 8:00 AM speed fix; expected about 2.4 s after, **to be measured**) |
 | Reply time, p90 | 5.86 s | under 4 s | **Missed** |
 | Greeting delay after joining | 3.75 s | under 2 s | **Missed** |
 | Said resolved | 75% (3 yes of 4 answers) | 85% | Too few answers to judge. 34 of 38 calls ended before the question was asked |
@@ -125,7 +125,7 @@ largest single cost and was the same on v3 and v4 (measured above).
 
 **Honest reading.** Accuracy and safety rules are where we want them for a pilot; speed is not. Reply
 time is the main gap before a pilot. The levers, in order of risk: the speech-service silence setting
-(already shortened), a short acknowledgement while a tool runs, a smaller prompt, a quicker start,
+(shortened to 600 ms on 7 Dec; expected median about 2.4 s, to be measured from real calls), a short acknowledgement while a tool runs, a smaller prompt, a quicker start,
 and only then a faster speech-to-text model. Early reply generation stays off because it would run tools
 on unfinished sentences.
 
