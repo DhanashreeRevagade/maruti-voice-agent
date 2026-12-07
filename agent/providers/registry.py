@@ -30,6 +30,9 @@ def _sarvam_stt(o: dict) -> stt.STT:
         mode=o.get("sarvam_stt_mode", "codemix"),
         # "fast" latency profile: finals arrive sooner after the caller stops speaking
         stream_type=o.get("sarvam_stt_stream_type", "balanced"),
+        # silence the speech service waits for before it finalises a turn (its default was ~1.4 s of
+        # delay after the caller stopped; measured in live calls). Lower = faster replies.
+        vad_min_silence_ms=int(o["sarvam_stt_silence_ms"]) if o.get("sarvam_stt_silence_ms") else None,
         # key terms bias recognition toward car and place names (saaras:v4 only)
         keyterms=list(o.get("sarvam_stt_keyterms", [])) if model == "saaras:v4" else None,
     )

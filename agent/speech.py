@@ -21,8 +21,11 @@ JOINED = re.compile(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])")   # 64-colour, 10-digit
 DIGIT_AND = re.compile(r"(\d)\s*(?:आणि|और|and|aur)\s+(?=\d)", re.I)  # "98220 आणि 11223": one number, not two
 
 
+HELPLINE = re.compile(r"1800[\s-]?102[\s-]?1800")
+
+
 def pronounce(text: str) -> str:
-    out = text
+    out = HELPLINE.sub("1 8 0 0, 1 0 2, 1 8 0 0", text)  # digits, never "one eight double zero" in a Hindi reply
     for rx, repl in NAMES:
         out = rx.sub(repl, out)
     out = DIGIT_AND.sub(r"\1, ", out)

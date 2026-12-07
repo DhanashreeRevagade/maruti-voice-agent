@@ -195,3 +195,40 @@ def test_free_time_with_number_known_forces_prepare_next(tmp_path):
 def test_hindi_courtesy_word_is_dropped_from_english_replies():
     import re
     assert re.sub(r"^(\s*)जी[,।]?\s*", r"\1", "जी, Maruti's page does not say.") == "Maruti's page does not say."
+
+
+# ---- 7 Dec: today's four calls ----
+def test_compare_models_accepts_variant_names_instead_of_failing(tmp_path):
+    from agent.usecases import model_info
+    c = ctx(tmp_path)
+    cross = call(model_info.compare_models, c, "Swift ZXi+ MT", "Baleno Alpha (O) MT")
+    assert cross.startswith("VARIANT_COMPARISON") and "Swift ZXi+ MT" in cross and "Baleno Alpha (O) MT" in cross
+    same = call(model_info.compare_models, c, "Swift ZXi+ MT", "Swift ZXi MT")
+    assert same.startswith("VARIANT_COMPARISON") and "ZXi MT" in same
+    assert call(model_info.compare_models, c, "Swift", "Baleno").startswith("COMPARISON")
+
+
+def test_failed_compare_never_reads_as_a_refusal(tmp_path):
+    from agent.usecases import model_info
+    out = call(model_info.compare_models, ctx(tmp_path), "Swift", "Swift")
+    assert out.startswith("UNKNOWN_MODEL") and "Do not say sorry" in out and "which two" in out
+
+
+def test_advice_to_check_is_not_an_opinion():
+    from agent import claims
+    g = claims.Grounding("", "", "Swift ke tyre nut ka torque kitna hai?", "Swift ke tyre nut ka torque kitna hai?")
+    ok = "इसलिए manual या authorised workshop में check कराना बेहतर रहेगा।"
+    assert claims.check(ok, g) is None
+    assert claims.check("It is better to check with the workshop.", g) is None
+    assert claims.check("Baleno बेहतर है।", g) is not None and claims.check("The Swift is better than the Baleno.", g)
+
+
+def test_helpline_is_spoken_as_digits():
+    assert speech.pronounce("call 1800-102-1800") == "call 1 8 0 0, 1 0 2, 1 8 0 0"
+
+
+def test_speech_endpointing_is_tuned_in_config():
+    import tomllib
+    from pathlib import Path
+    o = tomllib.loads((Path(__file__).parent.parent / "agent" / "config.toml").read_text())["models"]["options"]
+    assert o["sarvam_stt_stream_type"] == "fast" and 300 <= int(o["sarvam_stt_silence_ms"]) <= 800

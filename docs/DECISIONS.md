@@ -307,6 +307,23 @@ Asked "is my data saved?", Riya answers from a knowledge entry: call transcripts
 are saved, and deletion is available on request. A pronunciation layer (`agent/speech.py`) fixes car
 names and digit read-backs in the voice step only, so what is logged stays as written.
 
+## 38. Median with p90 beside it, and where the speed work goes
+
+Reply time is shown as the median, with the 90th percentile next to it. A few slow turns (a booking
+check that waits on the sheet, a noisy line) would drag an average up and hide how a normal turn feels;
+the median is the typical turn, and p90 shows the slow ones that callers remember. The target is
+median under 1.5 s. Measured on 47 calls: median 3.17 s, p90 6.04 s. About 1.5 s is waiting for the
+speech service to finalise the caller's words, 0.7 s is the brain's first word and 0.35 s is the voice.
+Cut first: the speech-service silence setting (low risk). Kept off: early reply generation (it would
+run tools on unfinished sentences). Next candidates, each to be measured on its own: a short spoken
+acknowledgement while a tool runs, a smaller prompt, and a quicker start (greeting takes 3.4 to 3.9 s).
+
+## 39. Compare accepts what callers actually say
+
+Callers compare variants ("top manual of the Swift with the top manual of the Baleno"), not only models.
+The compare tool splits the model name from the variant text and uses the variant comparison, so the
+caller gets the answer once, without an apology first. Wrong arguments now produce a question back, not a refusal.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

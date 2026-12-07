@@ -74,6 +74,11 @@ OPINION = re.compile(
     r"well.suited|handles? .{0,20}(roads?|terrain) well|"
     r"सबसे अच्छ|बेहतर|सर्वश्रेष्ठ|सर्वोत्तम|सबसे बेस्ट|अच्छा option|अच्छी (car|गाड़ी)|बढ़िया option|उपयुक्त|"
     r"सर्वात चांगल|जास्त चांगल|चांगला पर्याय|योग्य पर्याय", re.I)
+# "It is better to check with a workshop" is advice to confirm, not a ranking of cars
+ADVICE_TO_CHECK = re.compile(
+    r"\bbetter to (check|confirm|ask|visit|consult|contact|call)\b|"
+    r"(कराना|करना|करवाना|पूछना|देखना|जाना|लेना|संपर्क करना|कन्फर्म करना)\s+(ही\s+)?बेहतर\s+(रहेगा|होगा|है)|"
+    r"(विचारणे|विचारा|तपासणे|तपासा|करणे)\s+(हे\s+)?(चांगले|बरे)", re.I)
 # A claim is Maruti-specific when it names a model, the brand or "our cars". Only those need a
 # verified source; a general explanation ("ADAS helps you brake in time") may come from the
 # model's general knowledge. "It / this car" counts as specific when the caller just named a model.
@@ -182,7 +187,7 @@ def check(sentence: str, g: Grounding) -> str | None:
         return "unverified safety claim"
     if not is_question and (specific or g.topic_specific):
         # while the caller is asking about Maruti cars, any "best / good option" is about them
-        m = OPINION.search(low)
+        m = OPINION.search(ADVICE_TO_CHECK.sub(" ", low))
         if m and m.group(0).lower() not in g.tool:
             return f"opinion or ranking not in the verified facts ({m.group(0)})"
     if not is_question and specific:

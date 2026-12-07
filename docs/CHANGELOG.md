@@ -4,6 +4,27 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 7 Dec 2026 - speed and fixes from four live calls
+
+Found by reading the four calls logged on 7 Dec. Each fix has a test; the first three also have gate cases.
+- **Comparison apologised, then compared anyway (3 times in one call).** Cause: the model passed variant
+  names ("Swift ZXi+ MT", "Baleno Alpha (O) MT") to `compare_models`, which only knows models. The tool
+  returned "need two different current models", Riya said sorry, and then answered from earlier results.
+  Fix: `compare_models` now splits "model + variant", hands variants to `compare_variants` (same model or
+  across two models), and its failure text no longer reads as a refusal. Cases `fb2-compare-*`.
+- **A sentence was blocked by mistake.** "Better to check with a workshop" (advice) was treated as ranking
+  a car, so the caller heard a cut-off stub, then the fallback 12 s later. The check now ignores
+  "better to check / confirm / ask" in English, Hindi and Marathi, and still blocks "the Baleno is better".
+- **Helpline number** is spoken as digits in every language (it was read as English words in a Hindi reply).
+- **Empty duplicate log rows.** A job that never spoke (a second join of the same room around a deploy)
+  logged an empty call, which inflated the call count. Calls with no turns are no longer saved.
+- **Speed.** The speech service now finalises a turn after 600 ms of silence (`sarvam_stt_silence_ms`);
+  before it waited about 1.4 s, so the end-of-turn timer always ran to its 1.5 s limit. Expected saving 0.6 to 0.8 s per reply.
+  Not changed, on purpose: early reply generation (`preemptive_generation`) stays off, because a reply
+  started on half a sentence would trigger tools and guards on words the caller did not finish.
+- **Dashboard note.** The "reply time" bar added speech-to-text and end-of-turn wait, but both start when the
+  caller stops speaking and overlap. The true wait is the median reply time, not the sum of the bars.
+
 ## 6 Dec 2026, 11:55 PM IST - fixes from live-call feedback
 
 Deployed after the gate passed 85/85 (an earlier attempt failed on model slips that were fixed or re-run).
@@ -204,7 +225,7 @@ marutisuzukicommercial.com) on 5 Dec 2026. What changed:
 
 ## 5 Dec 2026, evening - 50-case use-case catalogue and speech-to-text upgrade
 
-- New 50-case suite (`evals/catalogue.json`) built from the interview use-case catalogue: test drive,
+- New 50-case suite (`evals/catalogue.json`) built from a catalogue of real use cases: test drive,
   service, troubleshooting, FAQ, voice and multilingual (Hinglish, Marathi, self-corrections, digits
   spoken as words), failure and security (availability down vs fully booked, sheet outage, double
   confirm, prompt injection, data requests). Each case records input, expected intent, entities,

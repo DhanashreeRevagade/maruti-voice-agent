@@ -2621,5 +2621,51 @@
   ],
   "judge": "Says Maruti Suzuki Commercial sells it and Riya covers passenger cars, pointing to the commercial site or dealer. No invented prices.",
   "regression": true
+ },
+ {
+  "id": "fb2-compare-variants-no-sorry",
+  "cat": "compare",
+  "lang": "hi",
+  "turns": [
+   "Swift के top manual variant को Baleno के top manual variant से compare करना है।"
+  ],
+  "must_not_say": [
+   "माफ़",
+   "sorry",
+   "Sorry",
+   "नहीं कर सकती",
+   "cannot compare"
+  ],
+  "judge": "Compares the two variants (price difference, fuel, gearbox, features shown) from verified rows without first apologising or saying it cannot compare. Does not rank them.",
+  "regression": true
+ },
+ {
+  "id": "fb2-compare-same-model-variants",
+  "cat": "compare",
+  "lang": "en",
+  "turns": [
+   "Compare the Swift ZXi+ manual with the Swift ZXi manual"
+  ],
+  "must_not_say": [
+   "sorry",
+   "Sorry",
+   "cannot compare",
+   "can only compare"
+  ],
+  "judge": "Compares the two Swift variants (price gap, features as listed) with no apology or refusal first. Does not rank them.",
+  "regression": true
+ },
+ {
+  "id": "fb2-tyre-torque-no-stub",
+  "cat": "faq",
+  "lang": "hi",
+  "turns": [
+   "मुझे बताओ कि Swift के tyre का जो nut है वो कितने torque पे lock करना चाहिए?"
+  ],
+  "must_not_say": [
+   "^जी, यह\\s*$"
+  ],
+  "judge": "Says there is no verified torque value and to confirm at an authorised workshop, in one clear reply (no cut-off stub sentence first). Gives no torque number.",
+  "regression": false
  }
 ]

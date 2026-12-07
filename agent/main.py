@@ -559,6 +559,8 @@ async def entrypoint(ctx: JobContext) -> None:
             )
 
     async def save_transcript() -> None:
+        if not turns:  # a job that never spoke (for example a duplicate join of the same room): nothing to log
+            return
         await state.store.save_transcript(
             {
                 "call_id": state.call_id,
