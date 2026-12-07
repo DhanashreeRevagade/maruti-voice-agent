@@ -106,7 +106,7 @@ async def prepare_new_car_booking(
         errs.append("ask: showroom visit or a sales callback?")
     d = t = None
     if mode == "visit":
-        d = slots.norm_date(date) or errs.append("visit date must be one of the next 7 days, not Sunday")
+        d = slots.norm_date(date) or errs.append("visit date must be today (if a slot is left) or one of the next 7 days")
         t = slots.norm_time(time) or errs.append("visit time must be every 30 minutes, 9:30 AM to 5:30 PM")
     if errs:
         return R.text("INVALID", R.VALIDATION_FAILURE, "Ask the customer to fix: " + "; ".join(errs))

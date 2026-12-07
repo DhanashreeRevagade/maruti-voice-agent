@@ -90,6 +90,9 @@ def explicit_lang(text: str) -> str | None:
     return None
 
 
+GREETING = re.compile(r"^\W*(hi+|hello+|hey+|hii+|good (morning|afternoon|evening))( there)?\W*$", re.I)
+
+
 def decide(st, text: str) -> str:
     """Reply language for this turn, with hysteresis so Riya does not flip on a stray sentence.
 
@@ -104,6 +107,10 @@ def decide(st, text: str) -> str:
         st.lang_pending = ""
         st.lang_locked = True
         return asked
+    if not st.lang_locked and GREETING.match(text):
+        # a bare Latin "hi" or "hello" is answered in English (the call is not locked yet, so the
+        # next real message can still set the language)
+        return "en"
     found = detect(text)
     if found is None or found == st.reply_lang:
         if found is not None:

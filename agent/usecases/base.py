@@ -40,6 +40,8 @@ class CallState:
     prepare_next: str = ""  # the caller's chosen time is free: the next model step must be the prepare tool
     phone_invalid_pending: bool = False  # the caller's latest number was not a valid mobile number
     handoff_wait: bool = False  # a callback was asked for but no number yet: wait for it
+    safety_turn: int = -99  # user turn when a safety answer was last forced (it re-arms after 3 turns)
+    fallback_streak: int = 0  # consecutive replies that were the 'no verified information' line
     emergency: bool = False  # an emergency was reported: no "anything else?" afterwards
     last_model: str = ""  # the model the caller is talking about, for "its variants" follow-ups
     brief: str = ""  # short spoken summary of the last model facts retrieved

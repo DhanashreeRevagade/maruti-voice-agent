@@ -82,7 +82,7 @@ async def prepare_test_drive(
             return need
     if m and c and ctr and not slots.model_at_centre(m, c, ctr):
         errs.append(f"the {m} demo car is not at {ctr}; centres with it: {', '.join(slots.centres_with_model(m, c)) or 'none in this city'}")
-    d = slots.norm_date(date) or errs.append("date must be one of the next 7 days, not Sunday")
+    d = slots.norm_date(date) or errs.append("date must be today (if a slot is left) or one of the next 7 days")
     t = slots.norm_time(time) or errs.append("time must be every 30 minutes, 9:30 AM to 5:30 PM")
     p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
     if not customer_name.strip():

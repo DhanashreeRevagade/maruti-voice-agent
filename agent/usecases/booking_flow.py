@@ -18,7 +18,7 @@ import asyncio
 import logging
 import re
 import time as _time
-from datetime import datetime
+from datetime import date, datetime
 
 from livekit.agents import RunContext, function_tool
 
@@ -49,7 +49,7 @@ async def free_times(state: CallState, kind: str, d: str, location: str) -> list
     for attempt in range(2):
         try:
             taken = await asyncio.wait_for(state.store.taken_slots(kind, d, location), LOOKUP_TIMEOUT_S)
-            free = [t for t in slots.TIMES if t not in taken]
+            free = [t for t in slots.times_for(date.fromisoformat(d)) if t not in taken]
             cache[key] = (_time.monotonic(), free)
             return free
         except Exception as e:  # noqa: BLE001
@@ -82,6 +82,9 @@ def centre_named_by_caller(state: CallState, city: str) -> str | None:
     return None
 
 
+NEAREST = re.compile(r"near(est|er|by)?\b|close(r|st)?\b|जवळ|नज़दीक|नजदीक|पास (वाला|वाली|का|की)|\bpaas\b|najdik", re.I)
+
+
 async def centre_gate(state: CallState, city: str, centre: str, noun: str = "centre") -> tuple[str | None, str | None]:
     """(centre, None) when the caller chose a valid centre; else (None, result text).
     Riya never picks a centre for the caller: she offers the list and the caller chooses."""
@@ -94,9 +97,12 @@ async def centre_gate(state: CallState, city: str, centre: str, noun: str = "cen
         return named, None
     await R.emit(state, {"card": "centres", "status": R.SUCCESS, "source": R.SRC_CENTRES,
                          "title": f"Centres in {city}", "items": list(options)})
+    said_near = bool(state.said) and bool(NEAREST.search(state.said[-1]))
+    extra = (" The caller asked for the nearest one, but you do not know where they live: NEVER say a " + noun + " is nearer "
+             "or closer. Ask which area or landmark they are in, or let them pick from the list.") if said_near else ""
     return None, R.text("NEED_CENTRE", R.VALIDATION_FAILURE,
                         f"The caller has not chosen a {noun} yet. {city} has: {', '.join(options)}. Offer these and let "
-                        "the caller pick; never choose one for them and never say 'I think you mean'.")
+                        "the caller pick; never choose one for them and never say 'I think you mean'." + extra)
 
 
 @function_tool
@@ -127,9 +133,16 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
     if need:
         return need
     d = slots.norm_date(date_iso)
+    said_last = state.said[-1] if state.said else ""
+    asked = slots.date_from_words(said_last)
+    note = ""
+    if asked and asked in slots.bookable_dates() and asked != d:
+        # the caller named a day ("Saturday", "tomorrow", "this weekend"); India time decides which date that is
+        d = asked
+        note = f" The caller asked for {slots.pretty_date(d.isoformat())}, so these are that day's times."
     if not d:
-        days = ", ".join(f"{x.isoformat()} ({x.strftime('%a')})" for x in slots.open_dates())
-        return R.text("INVALID_DATE", R.VALIDATION_FAILURE, f"Bookable dates (no Sundays): {days}.")
+        days = ", ".join(f"{x.isoformat()} ({x.strftime('%a')})" for x in slots.bookable_dates())
+        return R.text("INVALID_DATE", R.VALIDATION_FAILURE, f"Bookable dates (India time, Sundays included): {days}.")
     await R.working(state, "Checking available times")
     title = f"{ctr}, {c} - {slots.pretty_date(d.isoformat())}"
     try:
@@ -152,18 +165,26 @@ async def check_availability(state: CallState, kind: str, city: str, date_iso: s
         state.prepare_next = {"test_drive": "prepare_test_drive", "service": "prepare_service_booking"}.get(kind, "")
         return R.text("SLOTS", R.SUCCESS, f"The requested time {slots.pretty_time(w)} is FREE at {ctr}, {c} on "
                       f"{slots.pretty_date(d.isoformat())}. If you have every other detail, call the prepare tool "
-                      "NOW with this time; do not offer other times or ask 'Shall I book it?' yourself.")
+                      "NOW with this time; do not offer other times or ask 'Shall I book it?' yourself." + note)
     if w:
         near = sorted(free, key=lambda t: abs(int(t[:2]) * 60 + int(t[3:]) - int(w[:2]) * 60 - int(w[3:])))[:3]
         return R.text("SLOTS", R.SUCCESS, f"The requested time {slots.pretty_time(w)} is NOT free at {ctr}, {c} on "
                       f"{slots.pretty_date(d.isoformat())}. Nearest free times: "
-                      + ", ".join(slots.pretty_time(t) for t in sorted(near)) + ". Offer these.")
-    return R.text("SLOTS", R.SUCCESS, f"Free slots at {ctr}, {c} on {slots.pretty_date(d.isoformat())}: " + ", ".join(
-        slots.pretty_time(t) for t in free
-    ) + f". Earliest: {slots.pretty_time(free[0])}. Offer only these times, at most 3 aloud; "
+                      + ", ".join(slots.pretty_time(t) for t in sorted(near)) + ". Offer these." + note)
+    part = slots.part_of_day(said_last) or next((p for p in (slots.part_of_day(x) for x in reversed(state.said[-3:])) if p), None)
+    offer = slots.in_part(free, part)
+    label = ""
+    if part and offer:
+        label = f" {part}"
+    elif part:
+        offer = free
+        note += f" There are no free {part} times that day; say so and offer these other times."
+    return R.text("SLOTS", R.SUCCESS, f"Free{label} slots at {ctr}, {c} on {slots.pretty_date(d.isoformat())}: " + ", ".join(
+        slots.pretty_time(t) for t in offer
+    ) + f". Earliest{label}: {slots.pretty_time(offer[0])}. Offer only these times, at most 3 aloud; "
         "if the customer wants the earliest or any slot, offer just the earliest. If the customer "
         "already chose one of these times and gave every other detail, call the prepare tool NOW "
-        "in this turn; do not ask 'Shall I book it?' yourself.")
+        "in this turn; do not ask 'Shall I book it?' yourself." + note)
 
 
 async def prepare(state: CallState, record: dict) -> str:
@@ -319,8 +340,9 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
         "BOOKED", R.SUCCESS,
         f"Booking ID {rec['booking_id']}. What was booked: {what} State only THIS booking, nothing else. "
         "Tell the customer in one short sentence that it is confirmed "
-        "and the details are sent to their mobile by SMS, and thank them (Thank you / धन्यवाद). Do NOT read out the booking ID unless they "
-        "ask for it. (Demo: the SMS is simulated and shown on screen; say 'demo booking' once per call.) "
+        "and the details are sent to their mobile by SMS and shown on screen with the booking reference, and thank them "
+        "(Thank you / धन्यवाद). Do not read the reference out unprompted, but offer once: 'I can read out the booking reference "
+        "if you would like.' If they say yes, read it slowly. (Demo: the SMS is simulated and shown on screen; say 'demo booking' once per call.) "
         f"SMS text (simulated, logged): {sms}",
     )
 

@@ -150,8 +150,9 @@ def test_voice_text_has_no_spelled_words():
     assert speech.pronounce("a 64-colour ambient light") == "a 64 colour ambient light"
     assert speech.pronounce("a 10-digit number") == "a 10 digit number"
     assert "Fronks" in speech.pronounce("The Fronx is sold through NEXA") and "Nexa" in speech.pronounce("NEXA")
-    assert speech.pronounce("मोबाइल 98220 आणि 11223") == "मोबाइल 98220, 11223"
-    assert speech.pronounce("98220 और 11223 हैं") == "98220, 11223 हैं"
+    assert speech.pronounce("मोबाइल 98220 आणि 11223") == "मोबाइल 9 8 2 2 0, 1 1 2 2 3"  # one number, read digit by digit
+    assert speech.pronounce("mobile 98201 and 45678") == "mobile 9 8 2 0 1, 4 5 6 7 8"  # digits, never "ninety-eight thousand"
+    assert speech.pronounce("98220 और 11223 हैं") == "9 8 2 2 0, 1 1 2 2 3 हैं"
 
 
 # ---- 7/8. data answers ----

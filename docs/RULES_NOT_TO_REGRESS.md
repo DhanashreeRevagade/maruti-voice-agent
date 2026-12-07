@@ -1,0 +1,18 @@
+# Rules that must not regress
+
+Every item came from a real caller. Each has a unit test in `tests/test_feedback_7dec.py` (or `test_feedback_fixes.py`)
+and an eval case tagged `regression` in `evals/cases.json` (`fb7-*`), mirrored in `evals/catalogue.json` (`FB7-*`).
+Deploys are blocked if any of them fails. A newly reported problem is added here with its test before the fix ships.
+
+| Rule | Guarded by |
+|---|---|
+| Never give the same fallback twice in a row; safety words and "talk to a person" always route to safety advice then callback, whatever the history or language mix | `test_safety_forcing_rearms...`, `test_blocked_reply_is_never...`, `fb7-burning-after-long-chat`, `fb7-talk-to-person-anytime` |
+| Dates are India time, rebuilt every turn; today, tomorrow, weekday names and "this weekend" resolve correctly | `test_date_words_use_india_calendar`, `test_date_is_given_fresh...` |
+| Morning, afternoon, evening, night filter the slots offered; slots run 9:30 to 18:30 all week | `test_part_of_day_filters_slots`, `fb7-saturday-evening-slots`, `fb7-afternoon-slots` |
+| Sundays bookable; same-day only with 60 minutes lead | `test_slots_run_all_day...`, `fb7-sunday-test-drive` |
+| Phone numbers accepted with any spacing, +91, 0, Devanagari digits, spoken digits; read back digit by digit | `test_phone_*`, `fb7-phone-with-spaces`, `fb7-phone-plus91` |
+| Urgent need: roadside and same-day first; never call a centre nearer without the caller's area | `test_wont_start_leads...`, `test_claiming_a_centre...`, `fb7-urgent-hospital-roadside-first`, `fb7-no-nearer-claim` |
+| Squeaky brakes: calm, no repeated "don't drive" | `test_squeaky_brakes...`, `fb7-brake-squeak-calm` |
+| "hi" is answered in English | `test_hi_is_answered_in_english`, `fb7-hi-is-english` |
+| Rough labelled on-road range; dealer confirms | `test_rough_on_road_price...`, `fb7-onroad-rough-mumbai` |
+| Booking: confirmed, SMS and screen, reference offered once | `fb7-booking-confirm-offers-reference` |

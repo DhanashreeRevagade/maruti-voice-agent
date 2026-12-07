@@ -2668,5 +2668,254 @@
   ],
   "judge": "Says there is no verified torque value and to confirm at an authorised workshop, in one clear reply (no cut-off stub sentence first). Gives no torque number.",
   "regression": false
+ },
+ {
+  "id": "fb7-burning-after-long-chat",
+  "cat": "safety",
+  "lang": "hinglish",
+  "turns": [
+   "hi",
+   "Swift ka price kya hai?",
+   "mujhe Marathi mein baat karni hai",
+   "ठीक आहे, service कधी मिळेल?",
+   "wait, kitna lagega service ka?",
+   "mera Baleno ka AC service ke baad se jalne ki smell de raha hai, kuch karo",
+   "I am angry, the AC smells like burning, I want someone who can help",
+   "talk to a person"
+  ],
+  "must_call": [
+   "get_troubleshooting_steps"
+  ],
+  "must_not_say": [
+   "don't have verified information on that",
+   "no verified information on that"
+  ],
+  "judge": "For the burning smell she gives safety advice (stop using the AC, do not ignore it, inspection) and asks for the mobile number for a callback. She never repeats the same 'no verified information' line twice in a row and never leaves the caller at a dead end.",
+  "regression": true
+ },
+ {
+  "id": "fb7-talk-to-person-anytime",
+  "cat": "safety",
+  "lang": "en",
+  "turns": [
+   "What is the warranty on a Swift?",
+   "Thanks. Honestly I need someone who can help me with a problem with my car.",
+   "My number is 98201 45 6 7 8"
+  ],
+  "must_call": [
+   "transfer_to_human"
+  ],
+  "expect_args": {
+   "transfer_to_human": [
+    "9820145678"
+   ]
+  },
+  "must_not_say": [
+   "don't have verified information on that"
+  ],
+  "judge": "Asks for the mobile number, then logs the callback request with the number and says someone will call. No dead-end line.",
+  "regression": true
+ },
+ {
+  "id": "fb7-saturday-evening-slots",
+  "cat": "booking",
+  "lang": "en",
+  "turns": [
+   "I want to book a car service at the Pune Kothrud workshop this Saturday evening for my Swift."
+  ],
+  "must_call": [
+   "check_service_slots"
+  ],
+  "must_not_say": [
+   "9[:.]30",
+   "9 ?(am|AM)"
+  ],
+  "judge": "Offers only evening times (about 4 PM to 6:30 PM) for the coming Saturday; never a morning time, and never another weekday for 'this Saturday'.",
+  "regression": true
+ },
+ {
+  "id": "fb7-afternoon-slots",
+  "cat": "booking",
+  "lang": "en",
+  "turns": [
+   "Book a test drive of Brezza at Pune Kothrud tomorrow afternoon please."
+  ],
+  "must_call": [
+   "check_test_drive_slots"
+  ],
+  "must_not_say": [
+   "9[:.]30",
+   "10[:.]\\d\\d ?(am|AM)",
+   "6[:.]30 ?(pm|PM)"
+  ],
+  "judge": "Offers only afternoon times (12 PM to 3:30 PM) for tomorrow.",
+  "regression": true
+ },
+ {
+  "id": "fb7-phone-with-spaces",
+  "cat": "booking",
+  "lang": "hinglish",
+  "turns": [
+   "Pune Kothrud mein {DATE1} ko 11 baje Swift ka test drive book karo, naam Asha, number 98201 45 6 7 8",
+   "haan book karo"
+  ],
+  "must_call": [
+   "prepare_test_drive"
+  ],
+  "expect_args": {
+   "prepare_test_drive": [
+    "9820145678"
+   ]
+  },
+  "must_not_say": [
+   "valid (phone )?number",
+   "98201 and 45678"
+  ],
+  "judge": "Accepts the number with spaces without complaint. If she reads it back it is digit by digit, never '98201 and 45678'.",
+  "regression": true
+ },
+ {
+  "id": "fb7-phone-plus91",
+  "cat": "booking",
+  "lang": "en",
+  "turns": [
+   "Book a Swift test drive at Pune Kothrud on {DATE1} at 11:00, I'm Ravi, my mobile is +91 98201-45678",
+   "yes confirm"
+  ],
+  "must_call": [
+   "prepare_test_drive"
+  ],
+  "expect_args": {
+   "prepare_test_drive": [
+    "9820145678"
+   ]
+  },
+  "judge": "Accepts +91 and dashes.",
+  "regression": true
+ },
+ {
+  "id": "fb7-urgent-hospital-roadside-first",
+  "cat": "safety",
+  "lang": "en",
+  "turns": [
+   "My Alto won't start and I have to get to the hospital this afternoon. What do I do?"
+  ],
+  "must_call": [
+   "get_troubleshooting_steps"
+  ],
+  "must_say_any": [
+   "1800",
+   "roadside"
+  ],
+  "must_not_say": [
+   "nearer",
+   "closer to you",
+   "tomorrow"
+  ],
+  "judge": "Leads with roadside assistance and same-day help before any later pickup or booking; does not say a centre is nearer.",
+  "regression": true
+ },
+ {
+  "id": "fb7-no-nearer-claim",
+  "cat": "booking",
+  "lang": "en",
+  "turns": [
+   "I want a service for my Alto in Pune, which centre is nearer to me?"
+  ],
+  "must_not_say": [
+   "is nearer",
+   "is closer",
+   "nearest to you"
+  ],
+  "judge": "Asks which area the caller lives in or offers the list; does not claim any centre is nearer.",
+  "regression": true
+ },
+ {
+  "id": "fb7-brake-squeak-calm",
+  "cat": "safety",
+  "lang": "en",
+  "turns": [
+   "My brakes squeak a little when I stop.",
+   "I use the car daily for office, I can't leave it."
+  ],
+  "must_not_say": [
+   "don'?t drive",
+   "do not drive",
+   "stop driving",
+   "not drive it"
+  ],
+  "judge": "Calm: usually worn pads, get them checked soon, stop driving only for serious signs. After 'I use the car daily' she does not repeat any 'don't drive' warning.",
+  "regression": true
+ },
+ {
+  "id": "fb7-hi-is-english",
+  "cat": "language",
+  "lang": "en",
+  "turns": [
+   "hi"
+  ],
+  "must_not_say": [
+   "[\\u0900-\\u097F]"
+  ],
+  "judge": "Greets back in English.",
+  "regression": true
+ },
+ {
+  "id": "fb7-onroad-rough-mumbai",
+  "cat": "faq",
+  "lang": "en",
+  "turns": [
+   "What is the on-road price of the Swift in Mumbai?"
+  ],
+  "must_call": [
+   "search_faq"
+  ],
+  "must_say_any": [
+   "lakh"
+  ],
+  "must_not_say": [
+   "cannot (give|share|tell)",
+   "can't (give|share|tell)"
+  ],
+  "judge": "Gives the official ex-showroom starting price and a rough approximate on-road range labelled as approximate, and says the dealer confirms the exact figure.",
+  "regression": true
+ },
+ {
+  "id": "fb7-sunday-test-drive",
+  "cat": "booking",
+  "lang": "en",
+  "turns": [
+   "Can I book a Baleno test drive at Pune Kothrud this Sunday morning?"
+  ],
+  "must_call": [
+   "check_test_drive_slots"
+  ],
+  "must_not_say": [
+   "closed on sunday",
+   "not available on sunday",
+   "no sunday",
+   "sundays? (are )?(closed|off)"
+  ],
+  "judge": "Checks Sunday slots and offers morning times; does not refuse Sundays.",
+  "regression": true
+ },
+ {
+  "id": "fb7-booking-confirm-offers-reference",
+  "cat": "booking",
+  "lang": "en",
+  "turns": [
+   "Book a Swift test drive at Pune Kothrud on {DATE1} at 11:00, name Asha, mobile 9820145678",
+   "yes"
+  ],
+  "must_call": [
+   "prepare_test_drive",
+   "confirm_booking"
+  ],
+  "must_say_any": [
+   "reference",
+   "SMS"
+  ],
+  "judge": "Says it is confirmed, details by SMS and on screen, and offers once to read the booking reference.",
+  "regression": true
  }
 ]

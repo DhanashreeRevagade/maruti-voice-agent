@@ -105,6 +105,19 @@ FALLBACK = {
     "mr": "क्षमस्व, याची खात्रीशीर माहिती माझ्याकडे नाही, आमचे dealer तुम्हाला योग्य माहिती देतील.",
 }
 
+# The same "no verified information" line twice in a row means the caller is stuck. After one, the
+# next blocked reply says what happens instead: a person helps (and takes a number if none is logged).
+RECOVERY = {
+    "en": "I'm sorry, I'm not being much help here. Let me get a person to help you: please tell me your mobile number so a specialist can call you back.",
+    "hi": "माफ़ कीजिए, मैं यहाँ ठीक से मदद नहीं कर पा रही हूँ। मैं आपके लिए किसी व्यक्ति से बात करवाती हूँ, कृपया अपना मोबाइल नंबर बताइए ताकि हमारे विशेषज्ञ आपको कॉल कर सकें।",
+    "mr": "क्षमस्व, मी इथे नीट मदत करू शकत नाही. मी तुमच्यासाठी एखाद्या व्यक्तीशी बोलणे करून देते, कृपया तुमचा मोबाइल नंबर सांगा म्हणजे आमचे तज्ज्ञ तुम्हाला कॉल करतील.",
+}
+RECOVERY_LOGGED = {
+    "en": "I'm sorry for the trouble. Your request is already with our support team and a specialist will call you back soon. If the car is unsafe, please stop driving and call roadside assistance on 1800-102-1800.",
+    "hi": "असुविधा के लिए माफ़ कीजिए। आपका अनुरोध हमारी सपोर्ट टीम के पास दर्ज है और हमारे विशेषज्ञ जल्द ही आपको कॉल करेंगे। अगर गाड़ी सुरक्षित नहीं लग रही तो कृपया उसे चलाना बंद करें और रोडसाइड असिस्टेंस 1800-102-1800 पर कॉल करें।",
+    "mr": "त्रासाबद्दल क्षमस्व. तुमची विनंती आमच्या सपोर्ट टीमकडे नोंदवली आहे आणि आमचे तज्ज्ञ लवकरच तुम्हाला कॉल करतील. गाडी सुरक्षित वाटत नसेल तर कृपया ती चालवणे थांबवा आणि रोडसाइड असिस्टन्स 1800-102-1800 वर कॉल करा.",
+}
+
 # When a result card is already on the caller's screen but a sentence cannot be spoken, say so
 # instead of "I have no verified information": the information was found.
 ON_SCREEN = {
@@ -152,6 +165,10 @@ class Grounding:
     caller's words and the system instructions."""
 
     def __init__(self, tool_text: str, other_text: str = "", user_text: str = "", last_user: str = ""):
+        # digits the caller said in Devanagari (९४२२३ १२३४५) count the same as 94223 12345: Riya reads a
+        # number back in Latin digits, and that must not look like a number nobody gave her
+        dev = {ord(c): str(i) for i, c in enumerate("०१२३४५६७८९")}
+        tool_text, other_text, user_text = (x.translate(dev) for x in (tool_text, other_text, user_text))
         self.tool = tool_text.lower()
         self.terms = {t for t, rx in FACT_TERMS.items()
                       if re.search(rx + ("|" + GROUND_ALIASES[t] if t in GROUND_ALIASES else ""), self.tool, re.I)}
@@ -171,6 +188,18 @@ class Grounding:
         return bool(SPECIFIC.search(sentence)) or (self.topic_specific and bool(DEICTIC.search(sentence)))
 
 
+NEARER = re.compile(r"\b(nearer|nearest|closer|closest)\b|जवळ(चे|चा|ची|ील)|नज़दीकी|नजदीकी|ज्यादा पास|ज़्यादा पास", re.I)
+NEARER_OK = re.compile(r"nearest (dealer|showroom|workshop|centre|center)\b(?! (is|at))|which (centre|area)|where do you live|आप कहाँ", re.I)
+
+
+def _centre_names() -> list[str]:
+    from .usecases.slots import CENTRES
+    return sorted({c for cs in CENTRES.values() for c in cs})
+
+
+_CENTRE_NAMES = _centre_names()
+
+
 def check(sentence: str, g: Grounding) -> str | None:
     """None if the sentence may be spoken, else the reason it is blocked."""
     s = sentence.strip()
@@ -178,6 +207,8 @@ def check(sentence: str, g: Grounding) -> str | None:
         return None
     is_question = s.rstrip(" \"'").endswith("?")
     low = s.lower()
+    if NEARER.search(low) and not NEARER_OK.search(low) and any(c.lower() in low for c in _CENTRE_NAMES):
+        return "claim that a centre is nearer without knowing where the caller lives"
     if NEG_SAFETY.search(low) and not g.neg_safety:
         return "unverified safety claim"
     specific = g.specific(s)

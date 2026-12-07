@@ -351,3 +351,11 @@ Cost: a rule-based spelling can differ slightly from the caller's own. Swap: cha
 ## 41. The reply language changes slowly, by code
 
 One message is weak evidence: speech labels slip and short clauses carry shared words. The language is set from the caller's first message, changes at once only on an explicit request or a long message, and otherwise needs the same new language twice in a row. Text in another Indian script is mapped to Devanagari instead of being rejected, so Riya never tells a Hindi caller to "speak Hindi". Trade-off: a caller who genuinely switches mid-call with a very short sentence waits one extra message for the switch.
+
+## 42. Live-call round 2: IST per turn, time of day, phones, never the same dead end, urgent help first
+- **Date and time:** injected as a system note on every turn in India time (a worker lives for days). Slots 9:30 AM to 6:30 PM, every 30 minutes, seven days including Sundays; same-day slots only while at least 60 minutes ahead. Morning = 9:30-11:30, afternoon = 12:00-3:30, evening = 4:00-6:30 (night counts as evening). The caller's own day words override the model's date.
+- **Phones:** one tolerant parser (spaces, dashes, commas, +91/0, Devanagari digits, spoken digit words). Read back digit by digit in two groups.
+- **Safety and handover always route.** Burning smell, smoke, brakes, will not start and "someone who can help" force the safety tool or the handoff regardless of history (re-armed every 3 turns). A blocked reply is never the same fallback twice: the second time she asks for the mobile number for a callback.
+- **Urgent need first:** roadside assistance and same-day options lead; no "nearer centre" claim without the caller's area.
+- **Reverses decision 21 in part:** a rough on-road range is now allowed for a named model, built in code from the official starting price (about 12 to 20 percent above ex-showroom), spoken as approximate, dealer confirms the exact figure. Offers, discounts, EMIs and waiting periods are still never quoted.
+- **Booking reference:** she says confirmed, details by SMS and on screen, and offers once to read the reference.

@@ -102,3 +102,8 @@ Rule: Riya replies in the language the caller is speaking and changes only when 
   क्या", "5 star BNCAP म्हणजे काय" must be explained, and "which car for bad roads", "what cars do
   you have" and "cars under 6 lakh" must be answered with official facts, not refused. Cases tagged `regression` must pass before any deploy.
 - Real calls: every call transcript is saved with blocked sentences marked, for review.
+
+## Added 7 Dec (evening)
+- A blocked reply is never the same fallback twice in a row; safety words and handover requests are always routed (see `docs/RULES_NOT_TO_REGRESS.md`).
+- No claim that a centre is "nearer" unless the caller said where they live.
+- Digits the caller said in Devanagari count as grounded when Riya reads them back.

@@ -40,7 +40,9 @@ TOPICS = {
 HUMAN_REQUEST = re.compile(
     r"(talk|speak|connect|transfer|put me through|baat|बात|connect kar)\w*\b.{0,25}"
     r"(human|real person|a person|someone|agent|representative|executive|insaan|इंसान|व्यक्ति|एजेंट)"
-    r"|(human|real person|insaan|इंसान|एजेंट)\b.{0,20}(se baat|से बात|chahiye|चाहिए|please|now|abhi|अभी)",
+    r"|(human|real person|insaan|इंसान|एजेंट)\b.{0,20}(se baat|से बात|chahiye|चाहिए|please|now|abhi|अभी)"
+    r"|someone (who|that) (can|could|will|would)\b|(kisi|koi) (insaan|aadmi|person|se)\b.{0,15}(baat|bol)|"
+    r"कोणाशी बोल|किसी से बात|कोई (इंसान|व्यक्ति)|कोणीतरी.{0,15}(मदत|बोल)|कोई.{0,12}(मदद|बात) कर|(मदद|help) कर (सके|सकता|सकती)",
     re.I,
 )
 
@@ -156,8 +158,10 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         pick = nxt  # time is free and the caller already gave a number: no second "is this correct?" round
     elif state.handoff_wait and not state.handoff_done and any(norm_phone(r) for r in phone_runs(user_text)):
         pick = "transfer_to_human"  # the caller gave the number a callback was waiting for
-    elif level in ("emergency", "warning") and "safety" not in state.ts_forced:
+    elif level in ("emergency", "warning", "mild") and ("safety" not in state.ts_forced or state.user_turns - state.safety_turn >= 3):
+        # once per topic, not once per call: a long call can raise a new safety problem later
         state.ts_forced.add("safety")
+        state.safety_turn = state.user_turns
         state.emergency = level == "emergency" or state.emergency
         pick = "get_troubleshooting_steps"  # safe guidance first, then the offer of a person
     elif HUMAN_REQUEST.search(user_text) and not state.handoff_done:
