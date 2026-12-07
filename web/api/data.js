@@ -3,8 +3,13 @@
 // full records; these pages are public, so no full name or phone number ever leaves this function.
 // Needs two Vercel environment variables, the same values the agent uses: SHEETS_WEBAPP_URL, SHEETS_SECRET.
 
+export const config = { maxDuration: 30 };  // Vercel: allow the sheet read up to 30 s before the platform gives up
+
 let cache = { at: 0, body: null };
 const TTL_MS = 60 * 1000;
+// The sheet read is aborted after this long, so the page gets an answer (or the last good copy) instead of hanging
+const TIMEOUT_MS = Number(process.env.DATA_TIMEOUT_MS) || 15000;
+const ROW_LIMIT = 150;  // newest rows per tab: the transcripts tab is large and grows with every call
 
 const maskPhone = (p) => {
   const d = String(p || '').replace(/\D/g, '').slice(-10);
@@ -41,8 +46,8 @@ export function shape(tabs) {
       const o = { ...t };
       if (o.text) o.text = clean(o.text);
       if (o.note) o.note = clean(o.note);
-      if (o.args) o.args = clean(o.args);
-      if (o.output) o.output = clean(String(o.output)).slice(0, 1500);
+      if (o.args) o.args = clean(String(o.args)).slice(0, 400);
+      if (o.output) o.output = clean(String(o.output)).slice(0, 600);
       return o;
     });
     return { ended_at: r[0], call: r[1], duration_s: Number(r[2]) || 0, models: r[3], turns: turns, resolved: r[6], ended_by: r[7] };
@@ -53,16 +58,22 @@ export function shape(tabs) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
+  // Public, masked data: let the edge cache it briefly and serve a slightly old copy while it refreshes.
+  // ?fresh=1 (the Refresh button) skips that.
+  const fresh = /[?&]fresh=1/.test(req.url || '');
+  res.setHeader('Cache-Control', fresh ? 'no-store' : 's-maxage=45, stale-while-revalidate=600');
   const { SHEETS_WEBAPP_URL, SHEETS_SECRET } = process.env;
   if (!SHEETS_WEBAPP_URL || !SHEETS_SECRET) {
+    res.setHeader('Cache-Control', 'no-store');
     return res.status(200).json({ ok: false, error: 'setup', message: 'The page server does not have the Sheet settings yet (SHEETS_WEBAPP_URL and SHEETS_SECRET in Vercel).' });
   }
   const now = Date.now();
-  if (cache.body && now - cache.at < TTL_MS) return res.status(200).json(cache.body);
+  if (cache.body && now - cache.at < TTL_MS && !fresh) return res.status(200).json(cache.body);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
-    const u = SHEETS_WEBAPP_URL + '?action=dump&limit=300&secret=' + encodeURIComponent(SHEETS_SECRET);
-    const r = await fetch(u, { redirect: 'follow' });
+    const u = SHEETS_WEBAPP_URL + '?action=dump&limit=' + ROW_LIMIT + '&secret=' + encodeURIComponent(SHEETS_SECRET);
+    const r = await fetch(u, { redirect: 'follow', signal: ctl.signal });
     const j = await r.json();
     if (!j.ok) {
       const old = j.error === 'unknown action';
@@ -73,6 +84,16 @@ export default async function handler(req, res) {
     cache = { at: now, body: shape(j.tabs || {}) };
     return res.status(200).json(cache.body);
   } catch (e) {
-    return res.status(200).json({ ok: false, error: 'network', message: 'Could not reach the Sheet: ' + String(e.message || e) });
+    const timedOut = e && e.name === 'AbortError';
+    if (cache.body) {  // the last good copy is better than a blank page
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json({ ...cache.body, stale: true, stale_reason: timedOut ? 'The Sheet was slow, showing the last copy.' : 'The Sheet could not be reached, showing the last copy.' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ ok: false, error: timedOut ? 'timeout' : 'network', message: timedOut
+      ? 'The Sheet took too long to answer (over ' + Math.round(TIMEOUT_MS / 1000) + ' seconds). Try again in a minute.'
+      : 'Could not reach the Sheet: ' + String(e.message || e) });
+  } finally {
+    clearTimeout(timer);
   }
 }

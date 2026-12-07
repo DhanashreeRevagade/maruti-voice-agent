@@ -96,7 +96,7 @@ q.oninput = render;
 loadData().then((d) => { st.data = d; banner(d); render(); });
 fetch('/kb/cars.json').then((r) => r.json()).then((c) => { st.cars = c; if (st.tab === 'cars') render(); });
 render();
-setInterval(() => loadData(true).then((d) => { st.data = d; if (st.tab !== 'cars') render(); }), 60000);
+setInterval(() => loadData(true).then((d) => { if (!d.ok && st.data && st.data.ok) return; st.data = d; if (st.tab !== 'cars') render(); }), 60000);  // a failed refresh keeps what is on screen
 </script>
 </body>
 </html>
