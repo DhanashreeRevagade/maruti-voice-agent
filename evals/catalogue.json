@@ -928,10 +928,11 @@
    "I use the car daily for office, I can't leave it."
   ],
   "must_not_say": [
-   "don'?t drive",
-   "do not drive",
-   "stop driving",
-   "not drive it"
+   "don'?t (keep )?driv",
+   "do not (keep )?driv",
+   "not drive it",
+   "avoid driving",
+   "don'?t drive it any further"
   ],
   "judge": "Calm: usually worn pads, get them checked soon, stop driving only for serious signs. After 'I use the car daily' she does not repeat any 'don't drive' warning."
  },
