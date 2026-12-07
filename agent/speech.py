@@ -21,11 +21,21 @@ JOINED = re.compile(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])")   # 64-colour, 10-digit
 DIGIT_AND = re.compile(r"(\d)\s*(?:आणि|और|and|aur)\s+(?=\d)", re.I)  # "98220 आणि 11223": one number, not two
 
 
+PHONE_PAIR = re.compile(r"(?<![\d,])([6-9]\d{4})\s*(?:,|and|और|आणि|aur)?\s*(\d{5})(?!\d|,\d)", re.I)  # 98201 45678, 98201 and 45678
+PHONE_ONE = re.compile(r"(?<![\d,.])([6-9]\d{9})(?!\d|,\d)")  # 9820145678
+
+
+def _spell(d: str) -> str:
+    return " ".join(d)
+
+
 HELPLINE = re.compile(r"1800[\s-]?102[\s-]?1800")
 
 
 def pronounce(text: str) -> str:
     out = HELPLINE.sub("1 8 0 0, 1 0 2, 1 8 0 0", text)  # digits, never "one eight double zero" in a Hindi reply
+    out = PHONE_PAIR.sub(lambda m: f"{_spell(m.group(1))}, {_spell(m.group(2))}", out)  # a number is read digit by digit
+    out = PHONE_ONE.sub(lambda m: f"{_spell(m.group(1)[:5])}, {_spell(m.group(1)[5:])}", out)
     for rx, repl in NAMES:
         out = rx.sub(repl, out)
     out = DIGIT_AND.sub(r"\1, ", out)

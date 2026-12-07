@@ -40,7 +40,9 @@ TOPICS = {
 HUMAN_REQUEST = re.compile(
     r"(talk|speak|connect|transfer|put me through|baat|बात|connect kar)\w*\b.{0,25}"
     r"(human|real person|a person|someone|agent|representative|executive|insaan|इंसान|व्यक्ति|एजेंट)"
-    r"|(human|real person|insaan|इंसान|एजेंट)\b.{0,20}(se baat|से बात|chahiye|चाहिए|please|now|abhi|अभी)",
+    r"|(human|real person|insaan|इंसान|एजेंट)\b.{0,20}(se baat|से बात|chahiye|चाहिए|please|now|abhi|अभी)"
+    r"|someone (who|that) (can|could|will|would)\b|(kisi|koi) (insaan|aadmi|person|se)\b.{0,15}(baat|bol)|"
+    r"कोणाशी बोल|किसी से बात|कोई (इंसान|व्यक्ति)|कोणीतरी.{0,15}(मदत|बोल)|कोई.{0,12}(मदद|बात) कर|(मदद|help) कर (सके|सकता|सकती)",
     re.I,
 )
 
@@ -142,6 +144,18 @@ def drop_stale_pending(state: CallState, user_text: str) -> None:
         state.pending = None
 
 
+def _slot_question(state: CallState, user_text: str) -> bool:
+    """The caller names a day or a part of the day for a service or test drive and has named a centre:
+    the slot tool must run, the model must never list times from its own head."""
+    from .usecases import slots as _slots
+    if state.pending or not (_slots.part_of_day(user_text) or _slots.date_from_words(user_text)):
+        return False
+    if not (SERVICE_WORDS.search(user_text) or TEST_DRIVE_WORDS.search(user_text)) or is_affirmation(user_text):
+        return False
+    heard = " ".join(state.said[-6:]).lower()
+    return any(c.lower() in heard for cs in _slots.CENTRES.values() for c in cs)
+
+
 def forced_tool(state: CallState, user_text: str) -> str | None:
     """Name of the tool the model must call this turn, or None. At most once per user turn."""
     note_user_text(state, user_text)
@@ -156,8 +170,10 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
         pick = nxt  # time is free and the caller already gave a number: no second "is this correct?" round
     elif state.handoff_wait and not state.handoff_done and any(norm_phone(r) for r in phone_runs(user_text)):
         pick = "transfer_to_human"  # the caller gave the number a callback was waiting for
-    elif level in ("emergency", "warning") and "safety" not in state.ts_forced:
+    elif level in ("emergency", "warning", "mild") and ("safety" not in state.ts_forced or state.user_turns - state.safety_turn >= 3):
+        # once per topic, not once per call: a long call can raise a new safety problem later
         state.ts_forced.add("safety")
+        state.safety_turn = state.user_turns
         state.emergency = level == "emergency" or state.emergency
         pick = "get_troubleshooting_steps"  # safe guidance first, then the offer of a person
     elif HUMAN_REQUEST.search(user_text) and not state.handoff_done:
@@ -167,6 +183,8 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
     elif (getattr(state, "pending_change", None) and state.user_turns > state.pending_change_at_turn
           and is_affirmation(user_text, allow_cancel=True)):
         pick = "confirm_booking_change"
+    elif _slot_question(state, user_text):
+        pick = "check_service_slots" if SERVICE_WORDS.search(user_text) and not TEST_DRIVE_WORDS.search(user_text) else "check_test_drive_slots"
     else:
         topic = troubleshooting_topic(user_text)
         if topic and topic not in state.ts_forced and not BOOK_INTENT.search(user_text):

@@ -163,14 +163,17 @@ def test_slot_lookup_retries_then_uses_this_calls_recent_answer():
                 raise TimeoutError("sheet slow")
             return {"10:00"}
 
+    from agent.usecases import slots
+
+    d1, d2 = slots.open_dates()[0].isoformat(), slots.open_dates()[1].isoformat()  # not a fixed date: today's grid shrinks
     st = CallState(call_id="t", store=Flaky(), kb=KB)
-    first = asyncio.run(bf.free_times(st, "test_drive", "2026-12-07", "Kolkata - Park Street"))
+    first = asyncio.run(bf.free_times(st, "test_drive", d1, "Kolkata - Park Street"))
     assert "10:00" not in first and "11:00" in first
     st.store.fail = True
-    again = asyncio.run(bf.free_times(st, "test_drive", "2026-12-07", "Kolkata - Park Street"))
+    again = asyncio.run(bf.free_times(st, "test_drive", d1, "Kolkata - Park Street"))
     assert again == first and st.store.calls == 3  # two tries, then this call's earlier list
     try:
-        asyncio.run(bf.free_times(st, "test_drive", "2026-12-08", "Kolkata - Park Street"))
+        asyncio.run(bf.free_times(st, "test_drive", d2, "Kolkata - Park Street"))
         assert False, "no earlier answer for this date, so it must report the failure"
     except TimeoutError:
         pass

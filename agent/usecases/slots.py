@@ -33,8 +33,12 @@ CENTRES = {
     "Kochi": ["Edappally", "Vyttila"],
 }
 CITIES = list(CENTRES)
-# Every 30 minutes, 9:30 AM to 5:30 PM, Monday to Saturday
-TIMES = [f"{h:02d}:{m:02d}" for h in range(9, 18) for m in (0, 30) if "09:30" <= f"{h:02d}:{m:02d}" <= "17:30"]
+# SIMULATED schedule: every 30 minutes from 9:30 AM to 6:30 PM, seven days a week (mornings,
+# afternoons and evenings, weekends included)
+TIMES = [f"{h:02d}:{m:02d}" for h in range(9, 19) for m in (0, 30) if f"{h:02d}:{m:02d}" >= "09:30"]
+# Parts of the day a caller can ask for ("Saturday evening")
+PARTS = {"morning": ("09:30", "11:30"), "afternoon": ("12:00", "15:30"), "evening": ("16:00", "18:30")}
+SAME_DAY_LEAD_MIN = 60  # a slot today must start at least this long from now (India time)
 DAYS_AHEAD = 7
 # Current passenger line-up on marutisuzuki.com (Arena) and nexaexperience.com (NEXA), checked 5 Dec 2026
 TEST_DRIVE_MODELS = [
@@ -70,13 +74,74 @@ def today() -> date:
 
 
 def open_dates() -> list[date]:
-    """Next DAYS_AHEAD days excluding Sundays, starting tomorrow."""
-    out, d = [], today()
-    while len(out) < DAYS_AHEAD:
-        d += timedelta(days=1)
-        if d.weekday() != 6:
-            out.append(d)
-    return out
+    """The next DAYS_AHEAD days starting tomorrow, Sundays included."""
+    t = today()
+    return [t + timedelta(days=i) for i in range(1, DAYS_AHEAD + 1)]
+
+
+def today_times(now: datetime | None = None) -> list[str]:
+    """Slots still open today in India time: at least SAME_DAY_LEAD_MIN minutes from now."""
+    now = now or datetime.now(IST)
+    cut = now.hour * 60 + now.minute + SAME_DAY_LEAD_MIN
+    return [t for t in TIMES if int(t[:2]) * 60 + int(t[3:]) >= cut]
+
+
+def bookable_dates() -> list[date]:
+    """Today (while slots remain, India time) plus the next DAYS_AHEAD days."""
+    return ([today()] if today_times() else []) + open_dates()
+
+
+def times_for(d: date) -> list[str]:
+    """The slot grid of a date: today's grid loses the times that are past or too soon."""
+    return today_times() if d == today() else list(TIMES)
+
+
+def part_of_day(text: str) -> str | None:
+    """morning / afternoon / evening that the caller asked for, in English, Hindi, Marathi or
+    Hinglish. Night counts as evening (the last slot is 6:30 PM)."""
+    t = (text or "").lower()
+    if re.search(r"evening|night|\bshaam\b|\braat\b|शाम|रात|संध्याकाळ|सायंकाळ|रात्री", t):
+        return "evening"
+    if re.search(r"afternoon|\bdopahar\b|\bdupahar\b|दोपहर|दुपार", t):
+        return "afternoon"
+    if re.search(r"morning|\bsubah\b|\bsavere\b|सुबह|सवेरे|सकाळ", t):
+        return "morning"
+    return None
+
+
+def in_part(times: list[str], part: str | None) -> list[str]:
+    if part not in PARTS:
+        return list(times)
+    lo, hi = PARTS[part]
+    return [t for t in times if lo <= t <= hi]
+
+
+_WEEKDAYS = {
+    0: r"monday|\bsomvar\b|सोमवार", 1: r"tuesday|\bmangalvar\b|मंगळवार|मंगलवार", 2: r"wednesday|\bbudhvar\b|बुधवार",
+    3: r"thursday|\bguruvar\b|\bvrihaspativar\b|गुरुवार|गुरूवार|बृहस्पतिवार", 4: r"friday|\bshukravar\b|शुक्रवार",
+    5: r"saturday|\bshanivar\b|शनिवार|शनीवार", 6: r"sunday|\bravivar\b|रविवार",
+}
+
+
+def date_from_words(text: str, now: date | None = None) -> date | None:
+    """The date the caller's own words point at, in India time: today, tomorrow, a weekday name
+    (the next one, including today only for "today"), or "this weekend" (the coming Saturday).
+    None when the words name no day."""
+    t = (text or "").lower()
+    base = now or today()
+    if re.search(r"day after tomorrow|परसों|परवा|\bparso\b", t):
+        return base + timedelta(days=2)
+    if re.search(r"\btoday\b|\baaj\b|आज|\baaj ?hi\b", t):
+        return base
+    if re.search(r"tomorrow|\bkal\b|कल|उद्या|\budya\b", t):
+        return base + timedelta(days=1)
+    for wd, rx in _WEEKDAYS.items():
+        if re.search(rx, t):
+            ahead = (wd - base.weekday()) % 7 or 7
+            return base + timedelta(days=ahead)
+    if re.search(r"weekend|वीकेंड|वीकएंड|शनिवार-रविवार", t):
+        return base + timedelta(days=(5 - base.weekday()) % 7 or 7)
+    return None
 
 
 def norm_city(city: str) -> str | None:
@@ -113,7 +178,7 @@ def norm_date(value: str) -> date | None:
         d = date.fromisoformat(value.strip())
     except ValueError:
         return None
-    return d if d in open_dates() else None
+    return d if d in bookable_dates() else None
 
 
 def norm_time(value: str) -> str | None:
@@ -126,31 +191,71 @@ def norm_time(value: str) -> str | None:
         h += 12
     if ap == "am" and h == 12:
         h = 0
-    if ap is None and 1 <= h <= 5:  # "3 baje" almost always means 3 PM here
+    if ap is None and (1 <= h <= 7):  # "3 baje" or "6 baje" almost always means the afternoon or evening here
         h += 12
     t = f"{h:02d}:{mins:02d}"
     return t if t in TIMES else None
 
 
-def norm_phone(phone: str) -> str | None:
-    digits = re.sub(r"\D", "", phone)
-    if digits.startswith("91") and len(digits) == 12:
-        digits = digits[2:]
-    if len(digits) == 11 and digits.startswith("0"):
-        digits = digits[1:]
-    return digits if re.fullmatch(r"[6-9]\d{9}", digits) else None
-
-
-_DEV = {ord(c): str(i) for i, c in enumerate("०१२३४५६७८९")}
+_DIGIT_WORDS = {
+    # English, romanised Hindi and Marathi, Devanagari Hindi and Marathi
+    "zero": 0, "oh": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "shunya": 0, "shoonya": 0, "ek": 1, "do": 2, "don": 2, "teen": 3, "char": 4, "chaar": 4, "paanch": 5, "panch": 5,
+    "paach": 5, "chhe": 6, "chhah": 6, "che": 6, "saha": 6, "saat": 7, "sat": 7, "aath": 8, "ath": 8, "nau": 9, "nav": 9, "nine": 9,
+    "शून्य": 0, "जीरो": 0, "ज़ीरो": 0, "एक": 1, "दो": 2, "दोन": 2, "तीन": 3, "चार": 4, "पांच": 5, "पाँच": 5, "पाच": 5,
+    "छह": 6, "छः": 6, "छे": 6, "सहा": 6, "सात": 7, "आठ": 8, "नौ": 9, "नऊ": 9,
+}
+_REPEAT = {"double": 2, "triple": 3, "डबल": 2, "ट्रिपल": 3, "दुहेरी": 2}
+_SEP = re.compile(r"[\s,.;:।\-()/|_]+")
 
 
 def phone_runs(text: str) -> list[str]:
-    """Digit runs of 8+ digits in what the caller said (spoken in groups, Devanagari digits ok).
-    Dates (2026-12-07) and the helpline are not phone numbers."""
+    """Digit runs of 8+ digits in what the caller said: digits typed or spoken in any grouping
+    (spaces, dashes, commas, "98201 45 6 7 8"), Devanagari digits, and digits said as words
+    ("nine eight two zero", "double eight"). Dates (2026-12-07) and the helpline are not phone
+    numbers."""
     t = text.translate(_DEV)
     t = re.sub(r"\b\d{4}-\d{2}-\d{2}\b|1800[\s-]?\d{3}[\s-]?\d{4}", " ", t)
-    t = re.sub(r"(?<=\d)[\s\-.,](?=\d)", "", t)
-    return [r for r in re.findall(r"\d{8,}", t)]
+    runs, cur, num, repeat = [], "", "", 1  # cur: digits and digit words; num: typed digits only
+    def flush():
+        for r in (cur, num):
+            if len(r) >= 8 and r not in runs:
+                runs.append(r)
+    for tok in _SEP.split(t):
+        low = tok.lower().lstrip("+")
+        if low.isdigit():
+            cur += low * repeat
+            num += low
+            repeat = 1
+        elif low in _DIGIT_WORDS:
+            cur += str(_DIGIT_WORDS[low]) * repeat
+            repeat = 1
+            if len(num) >= 8 and num not in runs:
+                runs.append(num)
+            num = ""  # a word between numbers ends the typed-digits run
+        elif low in _REPEAT:
+            repeat = _REPEAT[low]
+        else:
+            flush()
+            cur, num, repeat = "", "", 1
+    flush()
+    return runs
+
+
+def norm_phone(phone: str) -> str | None:
+    """A valid Indian mobile number from digits in any grouping (+91 or 0 prefix dropped), or None."""
+    for cand in [re.sub(r"\D", "", phone.translate(_DEV))] + phone_runs(phone):
+        digits = cand
+        if digits.startswith("91") and len(digits) == 12:
+            digits = digits[2:]
+        if len(digits) == 11 and digits.startswith("0"):
+            digits = digits[1:]
+        if re.fullmatch(r"[6-9]\d{9}", digits):
+            return digits
+    return None
+
+
+_DEV = {ord(c): str(i) for i, c in enumerate("०१२३४५६७८९")}
 
 
 def pretty_time(t: str) -> str:

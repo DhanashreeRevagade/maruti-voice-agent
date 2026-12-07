@@ -4,6 +4,16 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 7 Dec 2026 (evening) - live-call feedback round 2: why the same problems came back
+
+Root causes (each now has a permanent regression test, see `docs/RULES_NOT_TO_REGRESS.md`):
+- **Stuck on one line.** (1) "AC smells like burning" was not a safety phrase (only the exact words "burning smell" were), so no safety advice was forced; (2) the claim guard compared Devanagari digits with Latin digits, so any reply repeating the caller's number was blocked as "no verified information", and the same fallback repeated; (3) safety forcing ran once per call. Now: wider burning-smell patterns in three languages, forcing re-arms after 3 turns, "someone who can help" counts as a handover request, and a blocked reply is never the same fallback twice in a row (second time she asks for the mobile number for a callback).
+- **Time of day and dates.** "Afternoon" was reported on 6 Dec but was never built or listed as open. The prompt also carried the date from when the worker started, so a long-running worker went stale. Now the date, time and bookable dates (India time) are injected every turn, the grid is 9:30 AM to 6:30 PM every 30 minutes on all seven days including Sundays, "this weekend" is the coming Saturday, and morning/afternoon/evening/night filter the slots offered. Today is bookable while slots remain (at least 60 minutes ahead).
+- **Phone numbers.** The parser accepts 10 digits with any spaces, dashes, commas, +91 or 0, Devanagari digits, spoken digit words and double/triple. A phone followed by a comma was not read digit by digit in speech; fixed. Read back as "9 8 2 0 1, 4 5 6 7 8".
+- **Urgent help first**: when the car will not start or the need is urgent (hospital), roadside assistance and same-day options come first; no centre is called "nearer" without knowing where the caller lives (enforced in the claim guard too).
+- **Gender:** a caller said Riya always treated them as female. The prompt already said not to, but the model still slipped, so a code step (`claims.neutral_caller`) now rewrites feminine verbs aimed at the caller ("आप चाहती हैं" to "आप चाहते हैं") and drops "madam" before anything is spoken; her own feminine forms are untouched.
+- Smaller: squeaky brakes get calm advice and are not repeated after "I use it daily"; "hi" gets an English greeting; a rough, labelled on-road range is given (DECISIONS 42); Sunday test drives; after a booking she offers once to read the booking reference.
+
 ## 7 Dec 2026 - steadier reply language, no "speak one of three languages" prompt
 
 - **What went wrong (found in a real call):** the speech service sometimes writes a Hindi or Marathi caller's words in another Indian script (Gurmukhi, Bengali ...). Riya treated that as an unsupported language and asked the caller to speak Hindi, English or Marathi. Separately, the reply language was re-decided from each single message, so one English clause or a romanised Marathi sentence flipped the whole reply.

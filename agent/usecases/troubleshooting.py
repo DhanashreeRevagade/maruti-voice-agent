@@ -18,17 +18,24 @@ Give at most 2 steps at a time, then check if it helped. If steps don't fix it, 
 service booking. If the tool says EMERGENCY, follow it exactly: safe steps and roadside help first, then ask for the mobile
 number; call transfer_to_human only once you have a number, and never ask "anything else". If the tool says
 WARNING, answer the issue first (get it inspected, avoid driving it) and then offer an urgent inspection
-booking or a specialist callback; never jump straight to a human.
+booking or a specialist callback; never jump straight to a human. If the tool says MILD, follow it: calm, one short
+suggestion to get it checked soon; never say "do not drive" for it. If the caller needs the car urgently today (a hospital
+visit, a flight), lead with roadside assistance 1800-102-1800 and same-day options before any pickup for a later day, and
+never claim a workshop is nearer or closer without knowing where the caller is.
 """
 
 # English, Hindi (Devanagari) and romanised Hindi words that signal a safety issue.
+# "smells like burning", "burning smell", "smell of burning", "jalne ki smell/badbu", "जळण्याचा वास"
+BURN_SMELL = (r"burn(t|ing)\b.{0,25}(smell|odou?r|stink)|(smell|odou?r|stink)\w*.{0,25}burn|jal(ne|ta|ti) (ki|ka|hui|hua)?.{0,12}(smell|badbu|bu|gandh)|"
+              r"जल(ने|ता|ती|ा|ी)\b.{0,15}(बू|गंध|स्मेल|smell)|जळ(ण्याचा|के|ल्याचा).{0,10}वास|जलने की (बू|गंध)")
+
 SAFETY_PATTERNS = [
     r"brake", r"braking", r"ब्रेक", r"airbag", r"एयरबैग", r"steering", r"स्टीयरिंग",
     r"warning light", r"red light", r"engine light", r"check engine", r"dashboard light",
     r"light (is )?(on|blinking|flashing)", r"बत्ती", r"लाइट जल", r"smoke", r"धुआ", r"dhua",
     r"fire", r"आग", r"\baag\b", r"burning smell", r"जलने की", r"fuel leak", r"petrol leak",
     r"leak", r"accident", r"एक्सीडेंट", r"crash", r"seat ?belt", r"tyre burst", r"tire burst",
-    r"वार्निंग",
+    r"वार्निंग", BURN_SMELL,
 ]
 
 # Urgent breakdown = the car is stuck NOW. Different from routine service: roadside help first.
@@ -88,9 +95,20 @@ PAST_OR_ADMIN = re.compile(
 EMERGENCY_RX = re.compile(
     r"(brakes?|ब्रेक).{0,40}(not (working|stopping|responding)|fail|gone|stopped working|नहीं (लग|काम)|रुक नहीं|नाही)|"
     r"no brakes?|pedal (goes|went|is) (down )?to the floor|steering.{0,25}(lock|stuck|jam|not (work|turn))|"
-    r"smoke|धुआ|dhua|\bfire\b|\bflames?\b|आग|\baag\b|burning smell|जलने की|fuel leak|petrol leak|"
+    r"smoke|धुआ|dhua|\bfire\b|\bflames?\b|आग|\baag\b|burning smell|जलने की|" + BURN_SMELL + r"|fuel leak|petrol leak|"
     r"(just|abhi|now) (had|met with|got (in|into)) (an? )?accident|accident (just|abhi) (hua|happened)|अभी.{0,10}एक्सीडेंट|"
     r"airbags? (deployed|opened|went off)", re.I)
+
+
+# Squeaky brakes alone are usually worn pads: a check soon, not "stop driving". Serious signs are not mild.
+BRAKE_SQUEAK = re.compile(r"squeak|squeal|screech|creak|चीं|चर्र|किर्र|आवाज़? (आ|कर)|आवाज येत", re.I)
+SERIOUS_BRAKE = re.compile(r"grind|spongy|soft|sink|floor|pull(s|ing)? (to|left|right)|vibrat|warning|light|smoke|smell|"
+                           r"not (stop|work|respond)|longer|दूर तक|नहीं (रुक|लग)|नाही|लाइट|बत्ती|ग्राइंड", re.I)
+# The caller needs the car soon (hospital, today, right now): roadside help and same-day options come first.
+URGENT_NEED = re.compile(
+    r"hospital|हॉस्पिटल|हॉस्पिटलला|रुग्णालय|दवाखान|अस्पताल|urgent|emergency|right now|\basap\b|immediately|"
+    r"\babhi\b|अभी|आत्ता|तुरंत|लगेच|today|this (morning|afternoon|evening)|आज|आजच|\baaj\b|दुपारी|दोपहर|"
+    r"airport|flight|exam|wedding|interview", re.I)
 
 
 def safety_level(text: str) -> str:
@@ -103,6 +121,8 @@ def safety_level(text: str) -> str:
         return "none"
     if EMERGENCY_RX.search(t):
         return "emergency"
+    if re.search(r"brake|braking|ब्रेक", t) and BRAKE_SQUEAK.search(t) and not SERIOUS_BRAKE.search(t):
+        return "mild"
     if re.search(r"accident|एक्सीडेंट|crash", t) and PAST_OR_ADMIN.search(t):
         return "question"
     if FEATURE_QUESTION.search(t) and not PROBLEM_WORDS.search(t):
@@ -130,7 +150,7 @@ async def get_troubleshooting_steps(
         customer_words: the customer's own description of the problem, as said
     """
     st = context.userdata
-    rank = {"none": 0, "question": 0, "warning": 1, "emergency": 2}
+    rank = {"none": 0, "question": 0, "mild": 0.5, "warning": 1, "emergency": 2}
     level = max(safety_level(customer_words), safety_level(issue), key=lambda x: rank[x])
     if level == "emergency":
         st.emergency = True
@@ -146,6 +166,15 @@ async def get_troubleshooting_steps(
             "is safe and switch on the hazard lights; if there is smoke or fire, get out and away from the car; call "
             "Maruti roadside assistance on 1800-102-1800. Then ask for the caller's mobile number so a specialist can "
             "call them. Do NOT say a call is arranged until transfer_to_human has succeeded. Do NOT ask 'anything else'.",
+        )
+    if level == "mild":
+        return R.text(
+            "MILD", R.SUCCESS,
+            "Squeaky brakes are usually worn pads or dust and not an emergency. In one or two calm sentences: it is "
+            "worth getting the brakes checked soon, and offer an inspection booking. Say to stop driving and call roadside "
+            "assistance on 1800-102-1800 ONLY if there is grinding, a soft or sinking pedal, the car pulling to one side, "
+            "longer stopping distance or a brake warning light. If the caller says they need the car every day, accept that: "
+            "do NOT repeat the advice not to drive; say to keep the drive gentle and book the check soon.",
         )
     if level == "warning":
         await R.emit(st, {"card": "safety", "status": R.SUCCESS, "source": R.SRC_GUIDE,
@@ -172,8 +201,13 @@ async def get_troubleshooting_steps(
         )
     await R.emit(st, {"card": "steps", "status": R.SUCCESS, "source": R.SRC_GUIDE,
                       "title": "Safe checks: " + key.replace("_", " "), "items": steps})
+    recent = " ".join([customer_words] + list(getattr(st, "said", [])[-3:]))
+    urgent = ("\n\nTHE CALLER NEEDS THE CAR SOON (urgent need today). Lead with this, before anything else: offer "
+              "roadside assistance on 1800-102-1800 right now, and mention same-day options. Do NOT offer a pickup for a "
+              "later day as the first step, and never say one workshop is nearer or closer (you do not know where they are)."
+              ) if key == "wont_start" or URGENT_NEED.search(recent) else ""
     return R.text("STEPS", R.SUCCESS, "Give 1-2 at a time, only these steps:\n"
-                  + "\n".join(f"{i+1}. {s}" for i, s in enumerate(steps)))
+                  + "\n".join(f"{i+1}. {s}" for i, s in enumerate(steps)) + urgent)
 
 
 TOOLS = [get_troubleshooting_steps]

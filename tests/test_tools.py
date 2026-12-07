@@ -62,7 +62,7 @@ def test_safety_detection():
 
 def test_time_and_phone_rules():
     assert slots.norm_time("3 pm") == "15:00" and slots.norm_time("3") == "15:00"
-    assert slots.norm_time("9 am") is None and slots.norm_time("18:00") is None
+    assert slots.norm_time("9 am") is None and slots.norm_time("19:00") is None  # slots now run to 18:30
     assert slots.norm_phone("+91 98765 43210") == "9876543210"
     assert slots.norm_phone("12345") is None
 
