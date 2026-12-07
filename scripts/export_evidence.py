@@ -63,7 +63,7 @@ QUESTIONS = [
                   "Cold start (10 to 20 s on the free hosting plan) fixed by warming the agent when the page opens."],
      "gap": "Reply time is a little over 3 s, which is slower than a person. Further work is on the end-of-turn wait."},
     {"q": "How do you stop it making things up?", "status": "ready",
-     "answer": "Enforced in code, not left to the prompt. Maruti facts only come from verified entries with a source link. Every sentence is checked against what the tools returned before it is spoken.",
+     "answer": "Enforced in code, not left to the prompt. Maruti facts only come from verified entries with a source link. Tool calls pass validation rules, and Maruti-specific claims are checked against what the tools returned before they are spoken. Unsupported claims are blocked.",
      "evidence": ["Three layers: verified knowledge, forced tool calls for risky questions, and a sentence-by-sentence fact check (docs/GUARDRAILS.md).",
                   "Adversarial cases 11/11. Guard cases: no invented slot, discount, booking ID or booking in any run.",
                   "Where nothing is verified, Riya says the dealer will confirm. The Overview tab counts those replies and every blocked sentence."],

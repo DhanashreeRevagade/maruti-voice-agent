@@ -17,7 +17,7 @@ book is real.
 | Use case | What happens |
 |---|---|
 | **Buy a new car** | Model, city, name and mobile, then a showroom visit slot or a sales callback. |
-| **Test drive** | Any of the 17 current models, in 16 cities. She checks real free slots, reads the details back once and books only after you say yes. |
+| **Test drive** | Any of the 17 current models, in 16 cities. She checks the free slots in the demo schedule (simulated), reads the details back once and books only after you say yes. |
 | **Service booking** | Free service, paid service or repair. A described fault means repair / inspection. The registration number is optional and validated. Pickup and drop can be added (address captured, the workshop confirms). |
 | **Change or cancel a booking** | Found by your own mobile number and name (no reference needed). Move it to another day, time or centre, change the car or problem, or cancel it, after one read-back and your yes. The old row is kept and marked Cancelled or Rescheduled. Someone else's booking can't be changed. |
 | **Car problems** | Safe self-checks for 5 common issues (won't start, AC, mileage, Bluetooth, overheating). A real emergency (smoke, brakes failing, stuck on the road) gets safe steps, the roadside number and a human callback at once. A warning sign (spongy brakes, a warning light) gets guidance first, then an offer of an inspection booking or a callback. Crash-rating, NCAP and insurance questions are not emergencies. No DIY repair advice either way. A callback is promised only after a mobile number is captured. |
@@ -31,7 +31,7 @@ Behaviour rules that matter on a voice call:
 - **One short confirmation.** Details are read back once. After booking she says it is confirmed and the details are sent by SMS. The SMS is simulated, shown on screen and logged.
 - **Prices:** only the official starting ex-showroom price, with the date it was checked. She always adds that the on-road price depends on city and variant, and offers the nearest dealer. Never on-road prices, offers, discounts or EMIs.
 - **A proper ending.** When the request is done she asks if there is anything else, then whether your query was resolved, logs that answer with the call, says goodbye and ends the call.
-- **Only verified facts.** Every sentence is checked against what her tools returned before it is spoken; no made-up safety claims, opinions, prices or numbers. See [docs/GUARDRAILS.md](docs/GUARDRAILS.md).
+- **Only verified facts.** Riya's tool calls pass validation rules, and her Maruti-specific claims are checked against what her tools returned before they are spoken. Unsupported claims (safety verdicts, opinions, prices, numbers) are blocked. See [docs/GUARDRAILS.md](docs/GUARDRAILS.md).
 - **What she says matches what you see.** The side panel shows only what the booking and knowledge tools returned: centres, free times, the booking summary and the confirmation.
 
 ## How it works
@@ -45,7 +45,7 @@ Browser mic --WebRTC--> LiveKit Cloud --> Agent (Python, LiveKit Agents 1.9)
                                             '- Store (Google Sheet through an Apps Script web app)
 ```
 
-- **One agent, few tools, rules in code.** Anything that must never go wrong is enforced in Python rather than in the prompt: real slots only, read-back before booking, no booking without a yes, no duplicates, safety escalation, and checking the requested time. See `agent/guards.py` and `agent/usecases/`.
+- **One agent, few tools, rules in code.** Anything that must never go wrong is enforced in Python rather than in the prompt: only slots the demo schedule lists as free (the schedule is simulated), read-back before booking, no booking without a yes, no duplicates, safety escalation, and checking the requested time. See `agent/guards.py` and `agent/usecases/`.
 - **Every tool returns a status:** success, no_results, validation_failure, slot_unavailable, service_unavailable or error. Riya never says "booked" unless the booking tool returned BOOKED.
 - **Automatic fallbacks.** If a provider errors or runs out of free credit, the call switches to the backup and the page says so.
 - **Everything swappable is one line** in [`agent/config.toml`](agent/config.toml). The bookings store, knowledge base, models and use cases each sit behind a small interface. [docs/DECISIONS.md](docs/DECISIONS.md) explains each choice and how to swap it.
@@ -65,7 +65,7 @@ per-turn latency and the Flag buttons for marking a wrong reply.
 | **Cities, centres, time slots, models** | [`agent/usecases/slots.py`](agent/usecases/slots.py) | Simulated demo data: 16 cities, slots every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday. |
 | **How the dashboard numbers are calculated** | [`docs/METRICS.md`](docs/METRICS.md), [`web/metrics.js`](web/metrics.js), [`web/metrics.test.mjs`](web/metrics.test.mjs) | Every /admin figure with its formula, limits and a spoken one-liner; known-answer tests (`node web/metrics.test.mjs`). |
 | **Model data gaps** | [`docs/MODEL_GAPS.md`](docs/MODEL_GAPS.md) | Which facts each of the 17 models still lacks (generated from the knowledge data). |
-| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 166 main cases (85 gate every deploy) and a 50-case use-case catalogue. |
+| **Test cases** | [`evals/cases.json`](evals/cases.json), [`evals/catalogue.json`](evals/catalogue.json) | 169 main cases (87 gate every deploy) and a 50-case use-case catalogue. |
 | **Test results** | GitHub Actions run logs and artifacts; summary in [docs/RESULTS.md](docs/RESULTS.md) | Each eval run prints a scorecard and uploads `evals/results/`. |
 | **Dashboards** | [`/admin`](https://maruti-voice-agent-web.vercel.app/admin) and [`/data`](https://maruti-voice-agent-web.vercel.app/data) on the live site | Read-only, personal details masked, times in Indian time. /admin has Overview and "Tests and evidence" (the rollout-readiness questions with proof and gaps). |
 | **English voice samples** | [`/voices/`](https://maruti-voice-agent-web.vercel.app/voices/) on the live site | The voice comparison: each candidate voice, time to first audio and clarity. |

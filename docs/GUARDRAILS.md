@@ -10,7 +10,7 @@ Riya the rules; the code checks that they are kept, and blocks or forces an acti
 |---|---|---|
 | 1. Verified knowledge for Maruti facts | Every fact about Maruti and its cars comes from one file of entries copied from Maruti's official websites, each with its source URL and the date it was checked. One exception: what each trim adds over the one below (LXi to ZXi+) comes from trusted review sites (Autocar India, CarDekho, ZigWheels and similar), always labelled "as listed by <site>, not by Maruti", and Maruti's own figure wins on any conflict (`agent/knowledge/trims.py`). General car knowledge (what ADAS or a 5-star rating means) may come from the model, and the file also has short general explainers marked "General car knowledge". | `agent/knowledge/maruti_faq.md` |
 | 2. Forced actions | For some messages, code decides which tool Riya must call this turn, so she cannot answer from memory. | `agent/guards.py` |
-| 3. Fact check before speaking | Every sentence Riya is about to say is checked against what her tools returned in this call. A sentence that fails is never spoken. | `agent/claims.py` |
+| 3. Fact check before speaking | Sentences with Maruti-specific claims, safety verdicts, opinions or numbers are checked against what her tools returned in this call. A sentence that fails the check is not spoken. | `agent/claims.py` |
 
 ## Layer 2: forced actions (`agent/guards.py`)
 

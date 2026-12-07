@@ -55,7 +55,7 @@ agent can do.
 - Bookings:
   - one read-back before any booking;
   - no duplicate bookings;
-  - real free slots only.
+  - only free slots from the demo schedule (simulated, not a dealer system).
 - Safety escalation in code.
 - Saying "I don't know" instead of guessing.
 - Full transcripts with tool calls.
@@ -142,7 +142,7 @@ The booking ID is created once and reused on retries, so a repeated confirm or r
 
 Enforced in code:
 - **Bookings:**
-  - real slots only;
+  - only free slots from the demo schedule (simulated);
   - phone, registration and state-code validation;
   - no confirm without a yes;
   - no duplicates.
@@ -167,10 +167,10 @@ Measured results are in [RESULTS.md](RESULTS.md).
 
 **Unit tests (116):** the hard rules, with no keys needed.
 
-**Main text-eval set (166 cases):**
+**Main text-eval set (169 cases):**
 - **Covers:** FAQs, bookings, troubleshooting, safety, hand-off, API failures, interruptions, ambiguity, duplicates, adversarial prompts and language behaviour, plus every mistake found in real calls.
 - **Checks:** hard checks (tools called or forbidden, booking state, arguments) plus an LLM judge.
-- **Deploy gate:** 85 cases are tagged `regression`, and every deploy is blocked unless their hard checks pass.
+- **Deploy gate:** 87 cases are tagged `regression`, and every deploy is blocked unless their hard checks pass.
 
 **Use-case catalogue (50 cases):**
 - **Covers:** test drive, service, troubleshooting, FAQ, voice and multilingual (Hinglish, Marathi, self-corrections, digits spoken as words), failure and security.
