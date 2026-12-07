@@ -2,6 +2,8 @@
 
 **Try it:** https://maruti-voice-agent-web.vercel.app
 
+**Live pages:** [call page](https://maruti-voice-agent-web.vercel.app), [admin dashboard](https://maruti-voice-agent-web.vercel.app/admin) (numbers, tests and evidence), [data view](https://maruti-voice-agent-web.vercel.app/data) (bookings, hand-offs and transcripts, personal details masked).
+
 Riya is a real-time voice agent for Maruti Suzuki customers in India. Open the page, press
 **Start call** and talk in Hindi, English, Hinglish or Marathi. She answers in your language,
 books test drives and services, helps with common car problems, answers questions from Maruti's
@@ -12,7 +14,22 @@ It is an independent project, built mostly on free tiers with some paid credits 
 Ltd. Centres, time slots, bookings, SMS confirmations and callbacks are simulated, and nothing you
 book is real.
 
-## What Riya does
+## What Riya can do
+
+- **Buy a new car:** model, city, name and mobile, then a showroom visit or a sales callback.
+- **Book a test drive** of any of the 17 current models, in 16 cities.
+- **Book a service** (free, paid or repair), with pickup and drop if you want it.
+- **Change or cancel a booking** using your own mobile number and name.
+- **Car problems:** safe checks for common issues, with safety triage and a human callback for emergencies.
+- **Facts about all 17 models** from Maruti's official pages: price range, engine, colours, interior, safety, variants.
+- **Compare two models, or two variants** (new), for example the top Swift against the top Baleno.
+- **Variant summaries:** how many variants, the price span and what the top ones add.
+- **Help choosing a car** from your budget, seats, fuel and use, matched to facts and never a ranking, with general fuel guidance.
+- **Questions** on warranty, service plans, pricing rules and contacts, answered only from the sourced knowledge base.
+- **Hand-over to a person** on request, when the caller is upset, or for anything outside these jobs.
+- **Languages:** Hindi, English, Hinglish and Marathi; she follows the caller's language.
+
+The details of each job:
 
 | Use case | What happens |
 |---|---|
@@ -21,6 +38,7 @@ book is real.
 | **Service booking** | Free service, paid service or repair. A described fault means repair / inspection. The registration number is optional and validated. Pickup and drop can be added (address captured, the workshop confirms). |
 | **Change or cancel a booking** | Found by your own mobile number and name (no reference needed). Move it to another day, time or centre, change the car or problem, or cancel it, after one read-back and your yes. The old row is kept and marked Cancelled or Rescheduled. Someone else's booking can't be changed. |
 | **Car problems** | Safe self-checks for 5 common issues (won't start, AC, mileage, Bluetooth, overheating). A real emergency (smoke, brakes failing, stuck on the road) gets safe steps, the roadside number and a human callback at once. A warning sign (spongy brakes, a warning light) gets guidance first, then an offer of an inspection booking or a callback. Crash-rating, NCAP and insurance questions are not emergencies. No DIY repair advice either way. A callback is promised only after a mobile number is captured. |
+| **Compare and choose** | Two models, or two variants (for example the top Swift against the top Baleno), from stated facts only: price gap, fuel, gearbox and the features the price page shows. A short variant summary for any model. Needs-based suggestions (budget, seats, fuel, use) ordered by a stated rule, never by Riya's opinion. |
 | **Questions** | Answered only from a knowledge base built from Maruti's official websites, with source and date on every entry. If the answer isn't there, she says so. |
 | **Human hand-off** | On request, when the caller is upset, or for anything outside these use cases. |
 
