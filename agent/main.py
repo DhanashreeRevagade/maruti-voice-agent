@@ -290,7 +290,7 @@ class MarutiAgent(Agent):
         verified information, the dealer can confirm" and logged in the transcript."""
         from livekit.agents import llm as L
 
-        from .claims import FALLBACK, ON_SCREEN, RECOVERY, RECOVERY_LOGGED, Grounding, check, split_ready
+        from .claims import FALLBACK, ON_SCREEN, RECOVERY, RECOVERY_LOGGED, Grounding, check, neutral_caller, split_ready
 
         tool_text, user_text = [], []
         for it in chat_ctx.items:
@@ -319,6 +319,7 @@ class MarutiAgent(Agent):
 
         def vet(sentence: str) -> str:
             nonlocal replaced, plain
+            sentence = neutral_caller(sentence)  # never address the caller as female (or male)
             if st.reply_lang == "en":  # English replies carry no Hindi courtesy word
                 sentence = re.sub(r"^(\s*)जी[,।]?\s*", r"\1", sentence)
                 sentence = re.sub(r"(?:maaf|माफ़?)\s*(?:कीजिए|कीजिये|kijiye|kijie)", "Sorry", sentence, flags=re.I)

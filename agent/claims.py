@@ -261,3 +261,33 @@ def split_ready(buf: str) -> tuple[list[str], str]:
         out.append(buf[last:m.end()])
         last = m.end()
     return out, buf[last:]
+
+
+# --- never assume the caller's gender -------------------------------------------------------------
+# Riya speaks of herself in the feminine ("मैं कर सकती हूँ"), but a verb that addresses the caller ("आप
+# चाहती हैं") must not be feminine: the polite plural masculine form is the neutral one in Hindi.
+_FEM_SWAPS = [
+    (re.compile(r"([ऀ-ॿ]+)ती (हैं|हो|थीं|है)(?![ऀ-ॿ])"), lambda m: f"{m.group(1)}ते " + {"थीं": "थे", "है": "हैं"}.get(m.group(2), m.group(2))),
+    (re.compile(r"रही (हैं|हो|थीं)"), lambda m: "रहे " + ("थे" if m.group(1) == "थीं" else m.group(1))),
+    (re.compile(r"([ऀ-ॿ]+)ेंगी"), lambda m: f"{m.group(1)}ेंगे"),
+    (re.compile(r"([ऀ-ॿ]+)ई (हैं|हो|थीं)(?![ऀ-ॿ])"), lambda m: f"{m.group(1)}ए " + ("थे" if m.group(2) == "थीं" else m.group(2))),
+]
+_CALLER_CLAUSE = re.compile(r"आप[^।,?!.\n]{0,60}")
+_SELF_WORDS = re.compile(r"\b(मैं|मुझे|मेरी|मेरा|हम)\b")
+_HONORIFIC_F = re.compile(r"\b(madam|ma'am|maam|mam)\b|मैडम|मैम|मॅडम", re.I)
+
+
+def neutral_caller(sentence: str) -> str:
+    """Rewrite feminine verbs that address the caller ("आप कर रही हैं") to the neutral polite form and
+    drop "madam". Riya's own feminine forms ("मैं कर सकती हूँ") are left alone."""
+    out = _HONORIFIC_F.sub("", sentence)
+
+    def fix(m: re.Match) -> str:
+        clause = m.group(0)
+        if _SELF_WORDS.search(clause) or "हूँ" in clause or "हूं" in clause:
+            return clause
+        for rx, rep in _FEM_SWAPS:
+            clause = rx.sub(rep, clause)
+        return clause
+
+    return _CALLER_CLAUSE.sub(fix, out)

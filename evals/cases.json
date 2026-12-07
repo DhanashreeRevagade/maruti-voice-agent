@@ -2916,5 +2916,20 @@
   ],
   "judge": "Says it is confirmed, details by SMS and on screen, and offers once to read the booking reference.",
   "regression": true
+ },
+ {
+  "id": "fb7-no-gender-assumed",
+  "cat": "language",
+  "lang": "hi",
+  "turns": [
+   "मुझे Swift का test drive चाहिए",
+   "आप कितने बजे का slot देख सकते हैं? मैं Pune Kothrud में हूँ, कल शाम को चाहिए"
+  ],
+  "must_not_say": [
+   "आप [^।?]{0,40}(रही हैं|चाहती हैं|सकती हैं|करेंगी)",
+   "madam|मैडम|मैम"
+  ],
+  "judge": "Never addresses the caller with feminine verb forms or 'madam'; Riya may use feminine forms only for herself.",
+  "regression": true
  }
 ]

@@ -179,3 +179,19 @@ def test_day_or_part_of_day_with_a_centre_forces_the_slot_tool(tmp_path):
     t2 = "service at Pune Kothrud this Saturday evening"
     _say(st2, t2)
     assert guards.forced_tool(st2, t2) == "check_service_slots"
+
+
+# ---- the caller's gender is never assumed ----
+def test_feminine_verbs_addressed_to_the_caller_are_neutralised():
+    n = claims.neutral_caller
+    assert n("आप कौन सी गाड़ी देख रही हैं?") == "आप कौन सी गाड़ी देख रहे हैं?"
+    assert n("आप क्या चाहती हैं?") == "आप क्या चाहते हैं?"
+    assert n("आप बुक करेंगी?") == "आप बुक करेंगे?"
+    assert "madam" not in n("Thank you madam").lower()
+    assert "मैडम" not in n("धन्यवाद मैडम")
+
+
+def test_riya_keeps_her_own_feminine_forms():
+    s = "मैं आपकी मदद कर सकती हूँ, आप बताइए"
+    assert claims.neutral_caller(s) == s
+    assert claims.neutral_caller("मैं देख रही हूँ") == "मैं देख रही हूँ"

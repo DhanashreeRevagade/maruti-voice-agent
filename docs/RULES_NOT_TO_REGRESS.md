@@ -16,3 +16,4 @@ Deploys are blocked if any of them fails. A newly reported problem is added here
 | "hi" is answered in English | `test_hi_is_answered_in_english`, `fb7-hi-is-english` |
 | Rough labelled on-road range; dealer confirms | `test_rough_on_road_price...`, `fb7-onroad-rough-mumbai` |
 | Booking: confirmed, SMS and screen, reference offered once | `fb7-booking-confirm-offers-reference` |
+| Never assume the caller's gender: no feminine verbs or 'madam' addressed to the caller (Riya's own feminine forms stay); `neutral_caller` rewrites any slip before it is spoken | `test_feminine_verbs_addressed...`, `test_riya_keeps_her_own...`, `fb7-no-gender-assumed` |
