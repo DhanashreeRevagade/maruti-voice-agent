@@ -334,3 +334,10 @@ def test_explicit_ask_switches_at_once():
     from agent import language
     s = _st("hi", locked=True)
     assert language.decide(s, "please speak in English") == "en"
+
+
+def test_english_reply_never_speaks_devanagari_mix():
+    import inspect
+    from agent import main
+    src = inspect.getsource(main)
+    assert 'st.reply_lang == "en" and re.search("[\\u0900-\\u097f]"' in src

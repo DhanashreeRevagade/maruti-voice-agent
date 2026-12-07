@@ -298,6 +298,12 @@ class MarutiAgent(Agent):
             if st.reply_lang == "en":  # English replies carry no Hindi courtesy word
                 sentence = re.sub(r"^(\s*)जी[,।]?\s*", r"\1", sentence)
                 sentence = re.sub(r"(?:maaf|माफ़?)\s*(?:कीजिए|कीजिये|kijiye|kijie)", "Sorry", sentence, flags=re.I)
+            if st.reply_lang == "en" and re.search("[\u0900-\u097f]", sentence):
+                # the model slipped Hindi words into an English sentence: never speak the mix
+                if replaced:
+                    return ""
+                replaced = True
+                return FALLBACK["en"] + " "
             why = check(sentence, g)
             if not why:
                 return sentence
