@@ -211,9 +211,9 @@ re-run (DECISIONS 35). Full detail: [GUARDRAILS.md](GUARDRAILS.md).
 
 ## 10. Cost per call (BUSINESS_CASE)
 A typical 3-minute call at list prices checked on 5 Dec 2026, before GST: speech to text Rs 1.47, brain
-Rs 0.42, voice Rs 3.00 (Bulbul v4 Flash), hosting Rs 2.55, **about Rs 7.44, or Rs 2.50 a minute**. Voice is the
-biggest part, so short replies save money as well as time. The dashboard estimate over real test calls is
-Rs 10.58 a call because those calls were longer.
+Rs 0.42, voice Rs 3.00 (Bulbul v4 Flash), **about Rs 4.89, or Rs 1.63 a minute, metered API cost only**. Hosting (LiveKit) and storage (the Sheet) run on free plans here and are not counted. Voice is the
+biggest part, so short replies save money as well as time. The earlier dashboard figure of Rs 10.58 a call over test calls included hosting and calls that averaged
+about 4.7 minutes; without hosting it was about Rs 6.5. The dashboard now shows metered cost only.
 - **Against humans:** an industry estimate of Rs 30 to 60 a call (not Maruti's number). The saving in the
   case is illustrative: it assumes 60% of booking and FAQ calls are fully handled, which is an assumption the
   pilot exists to measure.
@@ -223,7 +223,7 @@ Rs 10.58 a call because those calls were longer.
 - **The better measure is cost per resolved query**, not cost per call: total cost divided by the calls
   where the caller's request was completed or correctly handed to a person. A cheap call that fails and
   is repeated with a human costs more than it shows. The only resolution figure so far rests on 4 answers
-  (3 yes), which gives about Rs 9.9 per resolved query at Rs 7.44 a call (7.44 / 0.75), and is **too small
+  (3 yes), which gives about Rs 6.5 per resolved query at Rs 4.89 a call (4.89 / 0.75), and is **too small
   to rely on**. Compare it with the human figure per resolved call, not per call.
 
 ## 11. Tests, the gate, and how real calls become tests (DECISIONS 13, 19; IMPROVEMENT_LOOP)

@@ -50,7 +50,7 @@ traffic increased step by step, with the same gates watched weekly.
 | Hosting | LiveKit Cloud free plan, 5 calls at once, cold starts | Paid plan or self-hosted, warm pool sized to peak hour |
 | Models | Sarvam free credit, Gemini and Deepgram fallbacks | Volume pricing, rate limits agreed per peak hour, fallback kept for outages |
 | Knowledge | Hand-checked file from official pages | Content owner per section, refresh dates, source on every answer |
-| Cost | About Rs 7.50 per 3-minute call (estimate) | Measured per completed task in Phase 1 |
+| Cost | About Rs 4.89 per 3-minute call in metered API cost (estimate); hosting is extra at volume | Measured per completed task in Phase 1 |
 
 ## Privacy
 

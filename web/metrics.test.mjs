@@ -82,7 +82,7 @@ assert.deepEqual(a.bookings.byType, { 'Test drive': 2, Service: 1 });
 assert.equal(a.handoff.rows, 2); assert.equal(a.handoff.calls, 1); near(a.handoff.rate, 1 / 5);
 assert.equal(a.nTestBookingsExcluded, 1);
 near(a.suites.cases[0].rate, 0.8); assert.equal(Object.keys(a.suites).length, 2);
-// cost: one 180 s call = 3 min: stt 1.47, voice 2 chars... brain .42, hosting 2.55
+// cost: one 180 s call = 3 min: stt 1.47, voice 2 chars... brain .42, hosting free (0)
 const k = M.callCost({ duration_s: 180, turns: [{ role: 'assistant', text: 'a'.repeat(1500) }] });
-near(k.stt, 1.47); near(k.voice, 3.0); near(k.brain, 0.42); near(k.hosting, 2.55); near(k.total, 7.44);
+near(k.stt, 1.47); near(k.voice, 3.0); near(k.brain, 0.42); near(k.hosting, 0); near(k.total, 4.89);
 console.log('metrics: all checks passed');
