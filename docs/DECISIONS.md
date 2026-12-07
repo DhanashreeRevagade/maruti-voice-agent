@@ -348,10 +348,6 @@ Cost: a rule-based spelling can differ slightly from the caller's own. Swap: cha
 | Limits | `[limits]` | Tool steps per turn, max call length, timeouts. |
 | Slots, cities, centres, models | `agent/usecases/slots.py` | Lists at the top of the file. |
 
-## 40. All stored data is English, the transcript keeps the original
-
-Names, addresses and notes are transliterated to Latin letters where they are saved (`agent/translit.py`), so a name written in Devanagari is still searchable in the sheet. The call transcript keeps what was really said in `text` and adds `text_en` (an English version, made when the call ends) for any turn that is not plain English. The dashboards show `text_en` under the original; the language-switch figure still reads `text`. No Apps Script change is needed.
-
 ## 41. The reply language changes slowly, by code
 
 One message is weak evidence: speech labels slip and short clauses carry shared words. The language is set from the caller's first message, changes at once only on an explicit request or a long message, and otherwise needs the same new language twice in a row. Text in another Indian script is mapped to Devanagari instead of being rejected, so Riya never tells a Hindi caller to "speak Hindi". Trade-off: a caller who genuinely switches mid-call with a very short sentence waits one extra message for the switch.
