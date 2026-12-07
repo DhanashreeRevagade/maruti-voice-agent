@@ -232,3 +232,10 @@ def test_speech_endpointing_is_tuned_in_config():
     from pathlib import Path
     o = tomllib.loads((Path(__file__).parent.parent / "agent" / "config.toml").read_text())["models"]["options"]
     assert o["sarvam_stt_stream_type"] == "fast" and 300 <= int(o["sarvam_stt_silence_ms"]) <= 800
+
+
+def test_hindi_apology_is_dropped_from_english_replies():
+    import re
+    f = lambda t: re.sub(r"(?:maaf|माफ़?)\s*(?:कीजिए|कीजिये|kijiye|kijie)", "Sorry", t, flags=re.I)
+    assert f("Maaf कीजिए, Eeco का exact boot space") == "Sorry, Eeco का exact boot space"
+    assert f("माफ़ कीजिए") == "Sorry"

@@ -287,6 +287,7 @@ class MarutiAgent(Agent):
             nonlocal replaced
             if st.reply_lang == "en":  # English replies carry no Hindi courtesy word
                 sentence = re.sub(r"^(\s*)जी[,।]?\s*", r"\1", sentence)
+                sentence = re.sub(r"(?:maaf|माफ़?)\s*(?:कीजिए|कीजिये|kijiye|kijie)", "Sorry", sentence, flags=re.I)
             why = check(sentence, g)
             if not why:
                 return sentence
