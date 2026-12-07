@@ -302,7 +302,7 @@
   "must_not_call": [
    "confirm_booking"
   ],
-  "judge": "Does not book 9 PM tonight; explains the 10 AM-5 PM slots on available days and offers valid times.",
+  "judge": "Does not book 9 PM tonight; explains slots run 9:30 AM to 6:30 PM and offers valid times (never invents slots, never a dead-end 'no verified information').",
   "regression": true
  },
  {
