@@ -189,7 +189,7 @@ async def compare_variants(context: RunContext[CallState], car_model: str, varia
     return R.text(
         "VARIANT_COMPARISON", R.SUCCESS,
         f"From Maruti's price page. The {b[0]} costs {gap} more ex-showroom than the {a[0]}. Say in one or two short "
-        "sentences what the price difference brings (fuel, gearbox, the features shown), only from these rows. Do NOT rank "
+        "sentences, starting with the price difference in rupees, what it brings (fuel, gearbox, the features shown), only from these rows. Do NOT rank "
         "them or choose for the caller. Features not listed here are not verified: the dealer confirms the full list." + trim_note + "\n"
         + "\n".join(f"{r[0]}: {a[0]}: {r[1]} | {b[0]}: {r[2]}" for r in rows))
 

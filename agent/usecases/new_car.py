@@ -6,6 +6,8 @@ and exchange are optional and captured only if the caller mentions them. Only th
 Same rules as other bookings: read-back, yes, idempotent confirm. Bookings are SIMULATED.
 """
 
+import re
+
 from livekit.agents import RunContext, function_tool
 
 from . import results as R
@@ -40,6 +42,12 @@ async def check_new_car_visit_slots(
         centre: showroom from find_centres; empty = the city's first centre
         time: the time the customer asked for, HH:MM 24h (e.g. "2 baje" in the day = 14:00); empty if none
     """
+    last = (context.userdata.said[-1] if context.userdata.said else "").lower()
+    if re.search(r"call ?back|callback|कॉल ?बैक|फ़?ोन करे|call kare|call kar", last) and not re.search(
+            r"visit|showroom|शोरूम|विज़िट|विजिट", last):
+        return R.text("NO_SLOT_FOR_CALLBACK", R.VALIDATION_FAILURE,
+                      "A sales callback has no time slot. Do not check slots. Call prepare_new_car_booking now with "
+                      "contact_mode 'callback' and the name and number already given.")
     return await check_availability(context.userdata, "new_car", city, date, centre, time)
 
 
