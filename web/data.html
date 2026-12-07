@@ -23,9 +23,10 @@
   </div>
   <div class="bar"><input id="q" type="search" placeholder="Filter rows (car, city, status, call id...)"><span id="count" class="muted"></span></div>
   <section id="view"></section>
-  <p class="foot">Names show as initials and phone numbers as 73xxxxxx12 because this page is public. The full records stay in the Google Sheet. Data refreshes every minute.</p>
+  <p class="foot">Names show as initials and phone numbers as 73xxxxxx12 because this page is public. The full records stay in the Google Sheet. Data refreshes every minute and shows the latest 300 rows of each tab. Rows marked test row or not counted (sheet self-checks, empty calls) are shown here but left out of the /admin numbers.</p>
 </main>
 <script src="/console.js"></script>
+<script src="/metrics.js"></script>
 <script>
 const st = { tab: (location.hash || '#bookings').slice(1), data: null, cars: null };
 const view = document.getElementById('view'), q = document.getElementById('q');
@@ -46,15 +47,15 @@ function render() {
   if (st.tab === 'cars') return renderCars();
   if (!d || !d.ok) { view.innerHTML = '<div class="empty">' + esc(d ? d.message : 'Loading...') + '</div>'; document.getElementById('count').textContent = ''; return; }
   if (st.tab === 'bookings') {
-    view.innerHTML = table([['Booked at', 'booked_at', (r) => esc(when(r.booked_at))], ['Type', 'type'], ['Date', 'date'], ['Time', 'time'], ['Name', 'name'], ['Phone', 'phone'],
+    view.innerHTML = table([['Booked at', 'booked_at', (r) => esc(when(r.booked_at)) + (Metrics.isTestBooking(r) ? ' <span class="pill warn">test row</span>' : '')], ['Type', 'type'], ['Date', 'date'], ['Time', 'time'], ['Name', 'name'], ['Phone', 'phone'],
       ['Car', 'car'], ['City / workshop', 'place'], ['Details', 'details'], ['Status', 'status', (r) => pill(r.status)], ['Change note', 'note'], ['Call', 'call', callLink]],
       [...d.bookings].reverse());
   } else if (st.tab === 'handoffs') {
     view.innerHTML = table([['Requested at', 'at', (r) => esc(when(r.at))], ['Reason', 'reason'], ['Name', 'name'], ['Phone', 'phone'], ['Priority', 'priority'], ['Call', 'call', callLink]],
       [...d.handoffs].reverse());
   } else if (st.tab === 'calls') {
-    view.innerHTML = table([['Ended at', 'ended_at', (r) => esc(when(r.ended_at))], ['Call', 'call'], ['Length', 'duration_s', (r) => mins(r.duration_s)],
-      ['Turns', 'x', (r) => r.turns.filter((t) => t.role === 'user').length], ['Issue resolved', 'resolved'], ['Ended by', 'ended_by'],
+    view.innerHTML = table([['Ended at', 'ended_at', (r) => esc(when(r.ended_at)) + (Metrics.isTestCall(r) ? ' <span class="pill warn">not counted</span>' : '')], ['Call', 'call'], ['Length', 'duration_s', (r) => mins(r.duration_s)],
+      ['Caller turns', 'x', (r) => r.turns.filter((t) => t.role === 'user').length], ['Issue resolved', 'resolved'], ['Ended by', 'ended_by'],
       ['First thing the caller said', 'x', (r) => esc(((r.turns.find((t) => t.role === 'user') || {}).text || '').slice(0, 90))]],
       [...d.calls].reverse(), (r) => r.call);
     view.querySelectorAll('tr.click').forEach((tr) => tr.onclick = () => openCall(tr.dataset.k));

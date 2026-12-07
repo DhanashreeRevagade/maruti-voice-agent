@@ -7,9 +7,9 @@ step, and what would stop it. Numbers marked **(measured)** come from RESULTS.md
 
 | Ready | Not ready |
 |---|---|
-| Rules that must never break are in code: real slots only, read-back and a yes before booking, no duplicates, safety triage, verified facts only | Reply time: median 3.17 s, p90 6.04 s **(measured)**, against a 2.5 s pilot gate |
+| Rules that must never break are in code: real slots only, read-back and a yes before booking, no duplicates, safety triage, verified facts only | Reply time: median 3.13 s, p90 5.86 s **(measured)**, against a 2.5 s pilot gate |
 | 85 regression cases gate every deploy; every live mistake becomes a case | No recorded audio from real callers yet; speech tests used synthetic audio |
-| Full transcripts with tool calls and per-turn timing; /admin dashboard | Resolution measured on only 5 answers **(measured)** |
+| Full transcripts with tool calls and per-turn timing; /admin dashboard | Resolution measured on only 4 answers **(measured)** |
 | Automatic fallback to backup models | Bookings, centres, slots and SMS are simulated; Google Sheet is not a production store |
 
 ## Phases

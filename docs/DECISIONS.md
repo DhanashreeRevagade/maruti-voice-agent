@@ -308,16 +308,22 @@ Asked "is my data saved?", Riya answers from a knowledge entry: call transcripts
 are saved, and deletion is available on request. A pronunciation layer (`agent/speech.py`) fixes car
 names and digit read-backs in the voice step only, so what is logged stays as written.
 
-## 38. How reply time is measured and reported
+## 38. Median with p90 beside it, and where the speed work goes
 
-- **What:** each turn logs the time from the caller stopping to Riya starting to speak (`response_s`), plus
-  per-stage timings from LiveKit. /admin shows the median with p90 beside it, and the median of each stage.
-- **Why median and p90:** a handful of slow turns (sheet writes, tool chains) would distort an average. The
-  median is the typical turn; p90 is the bad turn a caller remembers.
-- **Caution:** the speech-to-text and end-of-turn timings both start when the caller stops, so they overlap
-  and must not be added up.
-- **Targets:** median under 2.5 s before a pilot, 1.5 s as the aim. Measured on 7 Dec: 3.17 s median, 6.04 s
-  p90. This is the main open gap, and it is stated as missed in RESULTS.md.
+Reply time is shown as the median, with the 90th percentile next to it. A few slow turns (a booking
+check that waits on the sheet, a noisy line) would drag an average up and hide how a normal turn feels;
+the median is the typical turn, and p90 shows the slow ones that callers remember. The target is
+median under 1.5 s. Measured on 7 Dec over 340 replies in 21 test calls: median 3.13 s, p90 5.86 s (the pilot gate is 2.5 s, see PILOT_PLAN.md). About 1.5 s is waiting for the
+speech service to finalise the caller's words, 0.7 s is the brain's first word and 0.35 s is the voice.
+Cut first: the speech-service silence setting (low risk). Kept off: early reply generation (it would
+run tools on unfinished sentences). Next candidates, each to be measured on its own: a short spoken
+acknowledgement while a tool runs, a smaller prompt, and a quicker start (greeting takes 3.4 to 3.9 s).
+
+## 39. Compare accepts what callers actually say
+
+Callers compare variants ("top manual of the Swift with the top manual of the Baleno"), not only models.
+The compare tool splits the model name from the variant text and uses the variant comparison, so the
+caller gets the answer once, without an apology first. Wrong arguments now produce a question back, not a refusal.
 
 ## How to swap each piece
 

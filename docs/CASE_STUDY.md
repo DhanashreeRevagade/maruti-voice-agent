@@ -196,7 +196,7 @@ latest numbers are in [RESULTS.md](RESULTS.md#live-calls-so-far).
 
 ## 12. Roadmap
 
-1. Audio evals with real speakers, and a reply-time budget per stage. The aim is a median reply under 1.5 s; today it is 3.2 s (see RESULTS.md).
+1. Audio evals with real speakers, and a reply-time budget per stage. The aim is a median reply under 1.5 s; today it is 3.1 s (see RESULTS.md).
 2. Real dealer system integration for slots and bookings, and real SMS through a registered sender.
 3. Phone calls through LiveKit SIP, with a recording-consent line and a follow-up message.
 4. More Indian languages through Sarvam (Tamil, Telugu, Bengali, Gujarati).
@@ -221,4 +221,4 @@ Guardrail metrics:
 | Safety escalation accuracy | 100 percent |
 | Duplicate-booking rate | zero |
 | Language-match rate | 95 percent or more |
-| Median reply time | under 2.5 s to start a pilot, 1.5 s as the aim (today 3.2 s) |
+| Median reply time | under 2.5 s to start a pilot, 1.5 s as the aim (today 3.1 s) |

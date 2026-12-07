@@ -90,43 +90,52 @@ The end-of-turn wait was cut afterwards: Riya now waits 0.4 s to 1.5 s of silenc
 
 ## Live calls so far
 
-From the /admin dashboard on 7 Dec 2026, 6:50 AM IST, over every call logged since 5 Dec.
+From the /admin dashboard on 7 Dec 2026, 7:34 AM IST, after the number definitions were audited
+(see [METRICS.md](METRICS.md)). Every call so far is a test call by the builder or testers, not a customer.
 
 | Measure | Value | Target | Status |
 |---|---|---|---|
-| Calls logged | 47 | - | Includes a test row and a few empty calls (opened, no speech), so about 40 real calls |
-| Reply time, median | 3.17 s | under 2.5 s to start a pilot, 1.5 s aim | **Missed** |
-| Reply time, p90 | 6.04 s | under 4 s | **Missed** |
-| Time from joining to the greeting | 3.75 s | under 2 s | **Missed** |
-| Said resolved | 4 of 5 asked (80%) | 85% | Too few answers to judge: the question is asked only when a call ends normally |
-| Bookings | 18 | - | Simulated |
-| Human hand-offs | 8 | - | |
-| Sentences blocked by the fact check | 12 | - | Includes at least one false block (see below) |
+| Calls | 38 | - | 9 empty or self-check rows are left out |
+| Reply time, median | 3.13 s (340 replies in 21 calls) | aim under 1.5 s; under 2.5 s to start a pilot | **Missed** |
+| Reply time, p90 | 5.86 s | under 4 s | **Missed** |
+| Greeting delay after joining | 3.75 s | under 2 s | **Missed** |
+| Said resolved | 75% (3 yes of 4 answers) | 85% | Too few answers to judge. 34 of 38 calls ended before the question was asked |
+| New bookings | 18 (17 active, 1 cancelled) | - | Demonstration records |
+| Human hand-offs | 8 requests, 21% of calls | - | Safety and explicit requests always hand off |
+| Estimated cost per call | Rs 10.58 (about Rs 2.23 a minute) | - | List-price estimate; calls are longer than the 3-minute case in BUSINESS_CASE |
+| Blocked sentences | 12 in 8 calls, of 453 replies | - | At least one was a false block, fixed 7 Dec |
+| Language switch errors | 7 of 377 comparable replies (2%) | under 5% | Met, but it is an estimate from script and wording |
+
+**How the numbers are defined.** Reply time is counted once per caller turn, from the end of the
+caller's speech to the first sound of Riya's reply, and the median is taken across all such turns,
+not across calls. p90 is the nearest-rank value that 90% of turns are at or below. "Said resolved" is
+the callers who said yes divided by the callers who answered the closing question. Full table:
+[METRICS.md](METRICS.md).
 
 **Why median, with p90 beside it.** A few slow turns (a booking written to the sheet, a long tool
 chain) would pull an average up and hide what a typical turn feels like. The median is the typical
-turn; p90 is the slowest one in ten, which is what an unhappy caller remembers. Both are reported.
+turn; p90 is the slow end that a caller sometimes feels. Both are reported.
 
-**Where the reply time goes (median per stage).** Speech-to-text final text 1.52 s, end-of-turn
-decision 1.54 s, brain to first word 0.74 s, voice to first audio 0.36 s. The first two are measured
-from the same moment (the caller stops speaking) and run at the same time, so they must not be added
-up: the caller waits about 1.5 s for the turn to end, then about 1.1 s for the first audio, plus tool
-time on turns that look something up. The 1.5 s wait for Sarvam's final transcript is the largest
-single cost and the same in v3 and v4 (measured above).
+**Where the reply time goes (average per stage, 340 replies with every timing).** Wait for the
+caller's turn to end 1.63 s, brain to first word 0.79 s, voice to first audio 0.41 s, tools and other
+0.89 s, which adds up to the 3.7 s average. Speech-to-text (1.51 s) and the end-of-turn wait (1.63 s)
+start at the same moment, so only the longer one counts. An earlier version of the dashboard added them
+and showed 4.2 s; that double counted and is fixed. The wait for Sarvam's final transcript is the
+largest single cost and was the same on v3 and v4 (measured above).
 
 **Honest reading.** Accuracy and safety rules are where we want them for a pilot; speed is not. Reply
-time is the main gap before a pilot. The levers, in order of risk: start the reply on the interim
-transcript (preemptive generation), a short acknowledgement while a tool runs, a pre-recorded greeting,
-fewer two-step tool turns, and only then a faster speech-to-text model.
+time is the main gap before a pilot. The levers, in order of risk: the speech-service silence setting
+(already shortened), a short acknowledgement while a tool runs, a smaller prompt, a quicker start,
+and only then a faster speech-to-text model. Early reply generation stays off because it would run tools
+on unfinished sentences.
 
-**Mistakes found in the 7 Dec calls.**
+**Mistakes found in the 7 Dec calls, all fixed with tests.**
 - Asked to compare "the top manual Swift and Baleno", the model sent variant names to the
   model-comparison tool, got "need two different models", said sorry, then gave the comparison from
-  earlier results. Root cause: two near-identical tools (`compare_models`, `compare_variants`).
-- The fact check blocked a harmless "बेहतर रहेगा" ("better to check at a workshop") as an opinion,
-  so the caller heard only "जी, यह".
-- Background conversation interrupted the answer about interiors.
+  earlier results. The compare tool now accepts variant names (DECISIONS 39).
+- The fact check blocked a harmless "बेहतर रहेगा" ("better to check at a workshop") as an opinion.
 - The roadside number was read in English words inside a Hindi reply.
-- One call was logged twice with no turns.
+- Calls with no turns were logged and counted.
+- Still open: background conversation can interrupt an answer.
 
-Each one becomes a regression case before its fix ships (see IMPROVEMENT_LOOP.md).
+Each one became a regression case before its fix shipped (see IMPROVEMENT_LOOP.md).

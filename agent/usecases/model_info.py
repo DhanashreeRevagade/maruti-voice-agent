@@ -194,20 +194,40 @@ async def compare_variants(context: RunContext[CallState], car_model: str, varia
         + "\n".join(f"{r[0]}: {a[0]}: {r[1]} | {b[0]}: {r[2]}" for r in rows))
 
 
+def _split_variant(kb, arg: str) -> tuple[str | None, str]:
+    """"Swift ZXi+ MT" -> ("Swift", "ZXi+ MT"). The model Riya passes is often a model plus a variant."""
+    import re
+
+    named = kb.named_models(arg) if kb and hasattr(kb, "named_models") else []
+    m = named[0] if named else _norm(arg)
+    if not m:
+        return None, ""
+    pat = r"[\s\-]*".join(re.escape(ch) for ch in re.sub(r"[\s\-]", "", m))
+    tail = re.sub(pat, " ", arg, count=1, flags=re.I).strip(" -,")
+    return m, re.sub(r"\s+", " ", tail)
+
+
 @function_tool
 async def compare_models(context: RunContext[CallState], car_model_a: str, car_model_b: str) -> str:
-    """Side-by-side verified facts for two Maruti models (facts only, never a ranking).
+    """Side-by-side verified facts for two Maruti models (facts only, never a ranking). Pass model names
+    only; to compare variants (ZXi+ vs ZXi, or a Swift variant with a Baleno variant) use compare_variants.
 
     Args:
         car_model_a: first model, e.g. Swift
         car_model_b: second model, e.g. Baleno
     """
     s = context.userdata
+    (ma, va), (mb, vb) = _split_variant(s.kb, car_model_a), _split_variant(s.kb, car_model_b)
+    if ma and mb and (va or vb or ma == mb) and (va or vb):
+        # the model named a variant (or two variants of one model): compare the variants, not an error
+        fn = getattr(compare_variants, "__wrapped__", None) or getattr(compare_variants, "_func", None) or compare_variants
+        return await fn(context, ma, va or "base", vb or "base", mb if mb != ma else "")
     a, b = _norm(car_model_a), _norm(car_model_b)
     bad = [x for x, y in ((car_model_a, a), (car_model_b, b)) if not y or y not in F.MODELS]
     if bad or a == b:
         return R.text("UNKNOWN_MODEL", R.VALIDATION_FAILURE,
-                      "Need two different current Maruti models. Current models: "
+                      "These are not two different current Maruti models. Do not say sorry or that you cannot compare: "
+                      "ask which two models, or which two variants of one model, the caller wants to compare. Current models: "
                       + ", ".join(slots.TEST_DRIVE_MODELS) + ".")
     s.last_model = b
     rows = F.comparison(a, b)
