@@ -242,7 +242,7 @@ Rs 10.58 a call because those calls were longer.
   caller's "was it resolved" answer, and who ended the call. Phone numbers are masked to the last 2 digits.
 - **English storage:** names, addresses and notes are written in Latin letters at the store boundary (names by
   rule, because translating a name changes it; notes are asked for in English). The transcript keeps the exact
-  words in `text` and adds `text_en`. **Why:** later database queries and reports to work whatever
+  words in `text` and adds `text_en`. **Why:** later database queries and reports must work whatever
   language the caller spoke. **Cost:** a rule-based spelling can differ a little from the caller's own.
 - **Privacy:** Riya answers honestly that transcripts and bookings are saved and that deletion is on request.
   A real rollout needs a consent line, a retention period and data kept in India (section 13).
