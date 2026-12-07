@@ -139,3 +139,6 @@ table.stack td, table.stack th { font-size:13.5px; }
 
 .controls + #out, .controls + #out > .hero { margin-top:14px; }
 .hero { margin-top:14px; }
+.note { background:#fff8eb; border:1px solid #fedf89; color:#7a4a0a; border-radius:12px; padding:10px 14px; font-size:13px; line-height:1.5; margin:4px 0 12px; }
+table.defs td { vertical-align:top; } table.defs td:first-child { white-space:nowrap; }
+@media (min-width:1000px) { .kpis6 { grid-template-columns:repeat(4,1fr); } }
