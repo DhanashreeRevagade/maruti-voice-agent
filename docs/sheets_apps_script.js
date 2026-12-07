@@ -106,9 +106,12 @@ function doGet(e) {
     const out = {};
     Object.keys(TAB_NAMES).forEach(k => {
       const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(TAB_NAMES[k]);
-      const v = sh ? sh.getDataRange().getValues() : [];
+      // read only the newest rows: the transcripts tab is large, and reading all of it made /data slow
       const limit = Number(p.limit || 300);
-      out[k] = { header: v.length ? v[0] : TABS[k], rows: v.slice(1).slice(-limit) };
+      const lastRow = sh ? sh.getLastRow() : 0, cols = sh ? sh.getLastColumn() : 0;
+      const first = Math.max(2, lastRow - limit + 1);
+      out[k] = { header: sh && lastRow ? sh.getRange(1, 1, 1, cols).getValues()[0] : TABS[k],
+                 rows: sh && lastRow >= 2 ? sh.getRange(first, 1, lastRow - first + 1, cols).getValues() : [] };
     });
     return json({ ok: true, tabs: out });
   }

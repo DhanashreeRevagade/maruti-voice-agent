@@ -233,7 +233,7 @@ const stamp = () => { const e = document.getElementById('asof'); if (e) e.textCo
 loadData().then((d) => { DATA = d; banner(d); stamp(); render(); });
 fetch('/kb/evidence.json').then((r) => r.json()).then((e) => { EV = e; if (VIEW === 'tests') render(); });
 fetch('/kb/cars.json').then((r) => r.json()).then((c) => { CARS = c; render(); });
-setInterval(() => loadData(true).then((d) => { DATA = d; stamp(); render(); }), 60000);
+setInterval(() => loadData(true).then((d) => { if (!d.ok && DATA && DATA.ok) return; DATA = d; stamp(); render(); }), 60000);  // a failed refresh keeps what is on screen
 </script>
 </body>
 </html>

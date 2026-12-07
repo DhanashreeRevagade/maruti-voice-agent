@@ -23,14 +23,21 @@ const istDay = (t) => { const d = toDate(t); return d ? new Date(d.getTime() + 1
 let _cache = null;
 async function loadData(fresh) {
   if (_cache && !fresh) return _cache;
-  try { _cache = await (await fetch('/api/data', { cache: 'no-store' })).json(); }
-  catch (e) { _cache = { ok: false, error: 'network', message: 'Could not load the data: ' + e.message }; }
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 35000);  // never hang: after 35 s say so and offer a retry
+  try {
+    const r = await fetch('/api/data', { cache: 'no-store', signal: ctl.signal });
+    _cache = await r.json();
+  } catch (e) {
+    _cache = { ok: false, error: 'network', message: e && e.name === 'AbortError'
+      ? 'The data took too long to load. Please press Refresh in a minute.' : 'Could not load the data: ' + e.message };
+  } finally { clearTimeout(timer); }
   return _cache;
 }
 function banner(d) {
   const b = document.getElementById('status');
   if (!b) return;
-  if (d && d.ok) { b.hidden = true; return; }
+  if (d && d.ok) { b.hidden = !d.stale; if (d.stale) b.innerHTML = '<b>' + esc(d.stale_reason || 'Showing the last copy.') + '</b>'; return; }
   b.hidden = false;
   const steps = d && d.error === 'setup'
     ? '<ol><li>Open vercel.com, the <b>maruti-voice-agent-web</b> project, <b>Settings</b>, <b>Environment Variables</b>.</li>' +
