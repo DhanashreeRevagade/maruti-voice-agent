@@ -74,7 +74,7 @@ function stackBar(parts) {
   const tot = parts.reduce((a, p) => a + p[1], 0) || 1;
   return '<div class="big">' + tot.toFixed(1) + ' s</div><div class="stack1" role="img" aria-label="Stacked bar of reply time stages">' + parts.map((p) => '<i style="flex:' + p[1] + ';background:' + p[2] + '" title="' + esc(p[0] + ': ' + p[1].toFixed(2) + ' s') + '"></i>').join('') + '</div>' +
     '<div class="legend">' + parts.map((p) => '<div><span class="sw" style="background:' + p[2] + '"></span>' + esc(p[0]) + '<b>' + p[1].toFixed(2) + ' s</b></div>').join('') + '</div>' +
-    '<p class="muted small">Stages are medians, so they do not add up exactly to the median reply time.</p>';
+    '<p class="muted small">Speech-to-text and the end-of-turn wait run at the same time, so the longer of the two is shown once. Stages are medians, so the total only approximates the median reply time.</p>';
 }
 function lineChart(runs) {
   if (!runs.length) return '<div class="muted">No runs logged yet. They appear after each deploy gate or test run. Earlier results: main suite 49/59, catalogue 40/50 (docs/RESULTS.md).</div>';
@@ -91,7 +91,7 @@ function render() { return VIEW === 'tests' ? renderTests() : renderOverview(); 
 function renderOverview() {
   const d = DATA; const out = document.getElementById('out');
   if (!d || !d.ok) { out.innerHTML = '<div class="empty">The dashboard needs the Sheet connection (see the steps above).</div>' + (CARS ? coverage() : ''); return; }
-  const calls = d.calls.filter((c) => inRange(c.ended_at));
+  const calls = d.calls.filter((c) => inRange(c.ended_at) && c.turns && c.turns.length);
   const bookings = d.bookings.filter((b) => inRange(b.booked_at));
   const handoffs = d.handoffs.filter((h) => inRange(h.at));
   const T = calls.flatMap((c) => c.turns.map((t) => ({ ...t, call: c.call })));
@@ -134,14 +134,17 @@ function renderOverview() {
   const resolvedPct = asked.length ? Math.round(100 * yes.length / asked.length) : null;
   const chip = (cls, t) => t ? '<span class="chip ' + cls + '">' + esc(t) + '</span>' : '';
   const kc = (label, value, sub, c) => '<div class="kcard"><div class="kl">' + esc(label) + '</div><div class="kv">' + value + '</div><div class="ks">' + sub + '</div></div>';
-  const stages = [['Speech to text', med(L('transcription_delay')), C.blue], ['End-of-turn wait', med(L('end_of_turn_delay')), C.orange], ['Brain, first word', med(L('llm_node_ttft')), C.aqua], ['Voice, first audio', med(L('tts_node_ttfb')), C.violet]].filter((x) => x[1] != null);
+  const sttM = med(L('transcription_delay')), eouM = med(L('end_of_turn_delay'));
+  // Speech-to-text and the end-of-turn wait both start when the caller stops talking, so they run side by side: count the longer one once.
+  const wait = (sttM == null && eouM == null) ? null : Math.max(sttM || 0, eouM || 0);
+  const stages = [[sttM != null && eouM != null && eouM > sttM ? 'Waiting for end of turn' : 'Speech to text', wait, C.blue], ['Brain, first word', med(L('llm_node_ttft')), C.aqua], ['Voice, first audio', med(L('tts_node_ttfb')), C.violet]].filter((x) => x[1] != null);
   const days = Object.entries(perDay).sort().slice(-14);
   const sortDesc = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n || 8);
 
   out.innerHTML =
     '<nav class="jump" aria-label="Sections"><a href="#sec-perf">Performance</a><a href="#sec-out">Outcomes</a><a href="#sec-lang">Language</a><a href="#sec-acc">Accuracy and safety</a><a href="#sec-cov">Coverage</a><a href="#sec-calls">Calls</a></nav>' +
     '<section class="kpis6" id="sec-perf">' +
-      kc('Calls', calls.length, d.calls.length + ' logged in total') +
+      kc('Calls', calls.length, d.calls.filter((c) => c.turns && c.turns.length).length + ' logged in total') +
       kc('Said resolved', resolvedPct == null ? '-' : resolvedPct + '%', chip(resolvedPct == null ? '' : resolvedPct >= 85 ? 'ok' : 'warn', 'target 85%') + ' ' + yes.length + ' of ' + asked.length + ' asked') +
       kc('Reply time, median', s(rt), chip(stat(rt, 1.5, 4), 'target under 1.5 s') + ' p90 ' + s(p9)) +
       kc('Time to first word', s(med(starts.map((t) => t.greeting_audio_s))), 'from joining to Riya\'s greeting') +
@@ -151,7 +154,7 @@ function renderOverview() {
 
     '<div class="grid g2">' +
     '<div class="card"><h3>Calls per day</h3><div class="sub">Indian time, last ' + days.length + ' days with calls</div>' + colChart(days.map(([k, v]) => [dayLabel(k), v])) + '</div>' +
-    '<div class="card"><h3>Where the reply time goes</h3><div class="sub">Median seconds per stage; the total is what the caller waits</div>' + stackBar(stages) + '</div>' +
+    '<div class="card"><h3>Where the reply time goes</h3><div class="sub">Median seconds per stage; the total is roughly what the caller waits</div>' + stackBar(stages) + '</div>' +
     '</div>' +
 
     '<h2 class="sec" id="sec-out">Outcomes</h2><div class="grid g3">' +
@@ -171,7 +174,7 @@ function renderOverview() {
     '<div class="card"><h3>Test pass rate</h3><div class="sub">Deploy gate and manual runs, newest on the right</div>' + lineChart(runs) +
       (runs.length ? '<p class="muted">Latest: ' + esc(runs[runs.length - 1].passed + '/' + runs[runs.length - 1].total) + ', gate ' + esc(runs[runs.length - 1].gate) + ', ' + esc(when(runs[runs.length - 1].at)) + '. Details in <a href="/data#runs">Data, Test runs</a> and the Tests tab.</p>' : '') + '</div>' +
     '<div class="card"><h3>Honesty and failures</h3><div class="sub">What stopped Riya from guessing, and what broke</div><div class="mini">' +
-      mk(guards.length, 'Blocked sentences') + mk(pct(idk.length, replies.length), '"Dealer will confirm" replies') + mk(flags.length, 'Flagged by reviewers') + mk(unanswered.length, 'Questions with no data') +
+      mk(guards.length, 'Blocked sentences') + mk(pct(idk.length, replies.length), '"Dealer will confirm" replies') + mk(flags.length, 'Flagged replies') + mk(unanswered.length, 'Questions with no data') +
       mk(fails.length, 'Tool errors', fails.length ? 'bad' : 'ok') + mk(pct(failCalls.size, calls.length), 'Calls with an error') + '</div></div>' +
     '</div>' +
     '<div class="grid g2" style="margin-top:16px">' +
@@ -197,7 +200,7 @@ function renderTests() {
   const d = DATA && DATA.ok ? DATA : null;
   const runs = d ? (d.runs || []) : [];
   const latest = {}; runs.forEach((r) => { latest[r.suite] = r; });
-  const calls = d ? d.calls : [];
+  const calls = d ? d.calls.filter((c) => c.turns && c.turns.length) : [];
   const T = calls.flatMap((c) => c.turns);
   const lat = T.filter((t) => t.latency && t.latency.response_s != null).map((t) => t.latency.response_s);
   const asked = calls.filter((c) => c.resolved && c.resolved !== 'not_asked');

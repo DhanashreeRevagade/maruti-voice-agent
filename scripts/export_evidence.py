@@ -60,6 +60,7 @@ QUESTIONS = [
      "evidence": ["First full live call: median reply 3.6 s, p90 6.9 s. Then the end-of-turn wait was cut from 3.0 s to 2.0 s.",
                   "Speech-to-text switched to Saaras v4 at the same ~1.4 s speed but 97% key words right (was 67%).",
                   "The first voice audio dropped from ~1.75 s to ~0.75 s after moving to Bulbul v4 Flash.",
+                  "7 Dec: speech-to-text now waits 600 ms of silence before finalising (end-of-turn waits stay 0.4 to 1.5 s), and preemptive generation stays off because it would run tools and fact checks on unfinished sentences. Reply speed is reported as median and p90.",
                   "Cold start (10 to 20 s on the free hosting plan) fixed by warming the agent when the page opens."],
      "gap": "Reply time is a little over 3 s, which is slower than a person. Further work is on the end-of-turn wait."},
     {"q": "How do you stop it making things up?", "status": "ready",
