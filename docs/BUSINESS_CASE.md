@@ -13,7 +13,7 @@ using list prices checked on 5 Dec 2026. Prices exclude GST. USD converted at Rs
 | Agent hosting (LiveKit Cloud, Ship/Scale overage) | 3 agent minutes | $0.01 / min | Rs 2.55 |
 | **Total** | | | **about Rs 9 per call (Rs 3 per minute)** |
 
-English replies already use Bulbul v4 Flash (Rs 2 / 1K chars); moving Hindi and Marathi to it too would bring a call to about Rs 7.50.
+All languages now use Bulbul v4 Flash (Rs 2 / 1K chars, since 6 Dec): the voice costs Rs 3.00 instead of Rs 4.50 and a typical 3-minute call comes to about Rs 7.44 (1.47 + 0.42 + 3.00 + 2.55). The Rs 9 figure in the table is the earlier Bulbul v3 price. The /admin page estimates the same way from each call's length and the characters Riya spoke.
 Voice output is the biggest cost, so short replies (which also feel faster) save money directly.
 
 ## Against a human agent
@@ -24,9 +24,9 @@ complaints or safety issues; it takes the repetitive volume (bookings, FAQs, sim
 rest to humans with the reason and phone number already captured.
 
 **Illustration:** if 1 lakh calls a month are bookings and FAQs, and the agent fully handles 60% of them:
-- 60,000 calls x Rs 9 = Rs 5.4 lakh a month for the agent
+- 60,000 calls x Rs 7.44 = about Rs 4.5 lakh a month for the agent
 - versus 60,000 x Rs 40 = Rs 24 lakh a month for humans
-- roughly Rs 18 lakh a month saved, plus 24x7 availability and zero hold time.
+- roughly Rs 19.5 lakh a month saved, plus 24x7 availability and zero hold time.
 
 ## What changes at scale
 - Volume pricing with Sarvam and prompt caching cut the LLM and speech costs further.

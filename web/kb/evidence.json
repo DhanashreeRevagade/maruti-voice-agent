@@ -2,12 +2,12 @@
  "updated": "2026-12-06",
  "suites": {
   "main": {
-   "total": 166,
-   "gate": 85,
+   "total": 169,
+   "gate": 87,
    "groups": [
     [
      "Car facts and advice",
-     68
+     69
     ],
     [
      "Bookings",
@@ -28,16 +28,20 @@
     [
      "Fixes from real calls",
      7
+    ],
+    [
+     "Other",
+     2
     ]
    ],
    "languages": [
     [
      "en",
-     104
+     105
     ],
     [
      "hi",
-     34
+     36
     ],
     [
      "hinglish",
@@ -100,7 +104,7 @@
    "status": "ready",
    "answer": "Every call logs its own timings, so speed is measured on real calls, not on a lab setup. The Overview tab shows the live medians.",
    "evidence": [
-    "First full live call: median reply 3.6 s, p90 6.9 s. Then the end-of-turn wait was cut from 3.0 s to 2.0 s.",
+    "First full live call: median reply 3.6 s, p90 6.9 s. The end-of-turn wait was then cut from 3.0 s to 2.0 s, and on 6 Dec to 0.4 to 1.5 s.",
     "Speech-to-text switched to Saaras v4 at the same ~1.4 s speed but 97% key words right (was 67%).",
     "The first voice audio dropped from ~1.75 s to ~0.75 s after moving to Bulbul v4 Flash.",
     "Cold start (10 to 20 s on the free hosting plan) fixed by warming the agent when the page opens."
@@ -187,10 +191,10 @@
   {
    "q": "What does it cost per call, and does it run on free tiers?",
    "status": "ready",
-   "answer": "About Rs 9 for a typical 3-minute call at list prices. The public demo runs on free tiers with automatic fallbacks.",
+   "answer": "About Rs 7.4 for a typical 3-minute call at list prices (Rs 9 before the voice moved to the cheaper Flash model). The public demo runs on free tiers with automatic fallbacks.",
    "evidence": [
-    "Rs 1.47 speech, Rs 0.42 brain, Rs 4.50 voice, Rs 2.55 hosting (docs/BUSINESS_CASE.md). Moving more voices to Flash would bring it to about Rs 7.50.",
-    "Illustration: 60,000 handled calls a month would cost about Rs 5.4 lakh against about Rs 24 lakh with people (industry estimate)."
+    "Rs 1.47 speech, Rs 0.42 brain, Rs 3.00 voice, Rs 2.55 hosting = Rs 7.44 (docs/BUSINESS_CASE.md). The 3-minute call and the Rs 85 per dollar rate are assumptions; the /admin Overview estimates cost from each real call.",
+    "Illustration: 60,000 handled calls a month would cost about Rs 4.5 lakh (60,000 x Rs 7.44) against about Rs 24 lakh with people (60,000 x Rs 40, an industry estimate)."
    ],
    "gap": "The human-cost figure is an industry estimate, not Maruti's number. Telephony adds roughly Rs 0.5 to 1 a minute."
   },
@@ -220,7 +224,7 @@
    "evidence": [
     "The SMS confirmation is simulated and slots are a demonstration grid, not the dealer system.",
     "Telephony (a real phone number) is not built. Testing used generated speech, not recordings of real callers.",
-    "On a fully booked day Riya asks for the car before checking the date."
+    "On a fully booked day Riya asked for the car before checking the date; this was an open item in docs/RESULTS.md on 5 Dec."
    ],
    "gap": ""
   }
