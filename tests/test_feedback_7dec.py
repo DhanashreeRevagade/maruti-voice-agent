@@ -168,3 +168,14 @@ def test_rough_on_road_price_is_given_and_labelled(tmp_path):
 def test_booking_confirmation_offers_the_reference_once():
     text = booking_flow.BOOKED if isinstance(getattr(booking_flow, "BOOKED", None), str) else ""
     assert "reference" in (text + open(booking_flow.__file__).read()).lower()
+
+
+def test_day_or_part_of_day_with_a_centre_forces_the_slot_tool(tmp_path):
+    st = ctx(tmp_path).userdata
+    t = "Book a test drive of Brezza at Pune Kothrud tomorrow afternoon please"
+    _say(st, t)
+    assert guards.forced_tool(st, t) == "check_test_drive_slots"
+    st2 = ctx(tmp_path).userdata
+    t2 = "service at Pune Kothrud this Saturday evening"
+    _say(st2, t2)
+    assert guards.forced_tool(st2, t2) == "check_service_slots"

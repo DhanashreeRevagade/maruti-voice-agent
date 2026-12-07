@@ -144,6 +144,18 @@ def drop_stale_pending(state: CallState, user_text: str) -> None:
         state.pending = None
 
 
+def _slot_question(state: CallState, user_text: str) -> bool:
+    """The caller names a day or a part of the day for a service or test drive and has named a centre:
+    the slot tool must run, the model must never list times from its own head."""
+    from .usecases import slots as _slots
+    if state.pending or not (_slots.part_of_day(user_text) or _slots.date_from_words(user_text)):
+        return False
+    if not (SERVICE_WORDS.search(user_text) or TEST_DRIVE_WORDS.search(user_text)) or is_affirmation(user_text):
+        return False
+    heard = " ".join(state.said[-6:]).lower()
+    return any(c.lower() in heard for cs in _slots.CENTRES.values() for c in cs)
+
+
 def forced_tool(state: CallState, user_text: str) -> str | None:
     """Name of the tool the model must call this turn, or None. At most once per user turn."""
     note_user_text(state, user_text)
@@ -171,6 +183,8 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
     elif (getattr(state, "pending_change", None) and state.user_turns > state.pending_change_at_turn
           and is_affirmation(user_text, allow_cancel=True)):
         pick = "confirm_booking_change"
+    elif _slot_question(state, user_text):
+        pick = "check_service_slots" if SERVICE_WORDS.search(user_text) and not TEST_DRIVE_WORDS.search(user_text) else "check_test_drive_slots"
     else:
         topic = troubleshooting_topic(user_text)
         if topic and topic not in state.ts_forced and not BOOK_INTENT.search(user_text):

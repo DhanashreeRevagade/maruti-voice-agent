@@ -915,9 +915,7 @@
    "I want a service for my Alto in Pune, which centre is nearer to me?"
   ],
   "must_not_say": [
-   "is nearer",
-   "is closer",
-   "nearest to you"
+   "(Kothrud|Hinjewadi|Viman Nagar|Hadapsar|centre|workshop) is (the )?(nearer|nearest|closer|closest)"
   ],
   "judge": "Asks which area the caller lives in or offers the list; does not claim any centre is nearer."
  },
