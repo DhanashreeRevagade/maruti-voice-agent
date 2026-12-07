@@ -327,6 +327,14 @@ Callers compare variants ("top manual of the Swift with the top manual of the Ba
 The compare tool splits the model name from the variant text and uses the variant comparison, so the
 caller gets the answer once, without an apology first. Wrong arguments now produce a question back, not a refusal.
 
+## 40. Stored data is English-letter, transcripts stay verbatim
+
+Everything that goes into the database is written in Latin letters so it can be searched, filtered and
+joined whatever language the caller spoke. Free text is asked for in English (the model translates); names and
+addresses are transliterated by rule in code, because translating a name would change it. The transcript keeps
+the exact words in `text` and adds `text_en`, so the record stays accurate and is still searchable in English.
+Cost: a rule-based spelling can differ slightly from the caller's own. Swap: change `latinise` or the translate step.
+
 ## How to swap each piece
 
 | Piece | Where | How to swap |

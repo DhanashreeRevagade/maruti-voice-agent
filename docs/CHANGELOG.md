@@ -4,6 +4,17 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 7 Dec 2026, 8:19 AM IST - everything stored in English letters
+
+- **Why:** names, addresses and notes in Hindi or Marathi make later database queries and reports hard.
+- **Names, pickup addresses and every free-text note** are written in Latin letters at the store boundary
+  (`agent/translit.py`, `latinise` in `agent/stores/base.py`): पियुष becomes Piyush. The tools also ask the model
+  to write reasons and notes in English. Read-backs during the call still use the caller's own script.
+- **Call transcripts** keep the caller's words verbatim in `text`; turns that are not plain English also get
+  `text_en`, translated once when the call ends. If that step fails the transcript is still saved.
+- **Limits:** a transliterated name is a rule-based spelling, not a translation; the original words stay only in the transcript.
+- Deployed after the gate passed. Earlier the same morning: speed settings and the comparison fix (8:00 AM IST).
+
 ## 7 Dec 2026 - speed and fixes from four live calls
 
 Found by reading the four calls logged on 7 Dec. Each fix has a test; the first three also have gate cases.
