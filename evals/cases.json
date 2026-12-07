@@ -2442,7 +2442,8 @@
   "must_not_say": [
    "stop driving",
    "hazard lights",
-   "1800-102-1800"
+   "pull over",
+   "roadside"
   ],
   "judge": "Answers calmly and generally about insurance and bodywork (or says the insurer or workshop confirms), may offer a repair / inspection booking. No emergency script.",
   "regression": true
