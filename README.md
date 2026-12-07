@@ -114,6 +114,7 @@ LiveKit Cloud (`.github/workflows/deploy-agent.yml`). Vercel serves `web/`.
 
 ## Documents
 
+- [docs/ARCHITECTURE_AND_REASONING.md](docs/ARCHITECTURE_AND_REASONING.md): every key choice with the options considered, why, measurements, gaps and what would change it
 - [docs/CASE_STUDY.md](docs/CASE_STUDY.md): problem, users, journeys, design, evaluation and roadmap
 - [docs/DECISIONS.md](docs/DECISIONS.md): every design decision, the trade-off, and how to swap each piece
 - [docs/RESULTS.md](docs/RESULTS.md): measured test results and the speech-to-text experiment
