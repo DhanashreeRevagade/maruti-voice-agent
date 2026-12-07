@@ -339,10 +339,10 @@ async def confirm_booking(context: RunContext[CallState]) -> str:
     return R.text(
         "BOOKED", R.SUCCESS,
         f"Booking ID {rec['booking_id']}. What was booked: {what} State only THIS booking, nothing else. "
-        "Tell the customer in one short sentence that it is confirmed "
-        "and the details are sent to their mobile by SMS and shown on screen with the booking reference, and thank them "
-        "(Thank you / धन्यवाद). Do not read the reference out unprompted, but offer once: 'I can read out the booking reference "
-        "if you would like.' If they say yes, read it slowly. (Demo: the SMS is simulated and shown on screen; say 'demo booking' once per call.) "
+        "Reply in this order, short: (1) it is confirmed and the details are sent to their mobile by SMS and shown on screen; "
+        "(2) you MUST thank them (Thank you / धन्यवाद / धन्यवाद) - never skip the thanks; (3) offer once: 'I can read out the booking "
+        "reference if you would like.' Do not read the reference out unprompted; if they say yes, read it slowly. "
+        "(Demo: the SMS is simulated and shown on screen; say 'demo booking' once per call.) "
         f"SMS text (simulated, logged): {sms}",
     )
 
