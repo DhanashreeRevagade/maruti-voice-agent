@@ -112,7 +112,10 @@ async def find_centres(context: RunContext[CallState], city: str) -> str:
         return R.text("INVALID_CITY", R.VALIDATION_FAILURE, f"Available cities: {', '.join(slots.CITIES)}.")
     await R.emit(s, {"card": "centres", "status": R.SUCCESS, "source": R.SRC_CENTRES,
                      "title": f"Centres in {c}", "items": list(slots.CENTRES[c])})
-    return R.text("CENTRES", R.SUCCESS, f"Demo centres in {c}: " + ", ".join(slots.CENTRES[c]) + ".")
+    named = centre_named_by_caller(s, c)
+    hint = (f" The caller already chose {named}: do NOT ask which centre again, continue the booking with {named}."
+            if named else "")
+    return R.text("CENTRES", R.SUCCESS, f"Demo centres in {c}: " + ", ".join(slots.CENTRES[c]) + "." + hint)
 
 
 async def check_availability(state: CallState, kind: str, city: str, date_iso: str, centre: str,
