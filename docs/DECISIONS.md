@@ -6,7 +6,7 @@ Each entry: the choice, why, what was given up, and what changes at the scale of
 - **Why:** A handful of narrow use cases share one conversation (a caller may ask a FAQ, then book a service). One agent keeps context in one place and avoids hand-off latency and lost context between agents. Follows Sarvam's guidance on building agents: one agent, few tools, details loaded on demand.
 - **Trade-off:** The system prompt grows a little with each use case (each module adds 3-4 lines).
 - **At scale:** If use cases grow past ~10, group them into 2-3 specialist agents (sales, service, support) behind a router.
-- **Where it stands (7 Dec):** 9 use cases and 20 tools, all offered on every turn. That is past "few". Live calls show the model sometimes picks a near neighbour (variant names sent to `compare_models`). Next: offer only the current use case's tools, or merge near-identical tools.
+- **Where it stands:** 9 use cases and 20 tools, all offered on every turn. That is past "few". Live calls show the model sometimes picks a near neighbour (variant names sent to `compare_models`). Next: offer only the current use case's tools, or merge near-identical tools.
 
 ## 2. Rules enforced in code, not in the prompt
 - **What:** Bookable slots, cities, models, phone format, registration format, "no confirm without a yes", max 3 bookings per call, no double booking, safety detection, call time limit (15 min), tool-step limit (4 per turn).
@@ -23,7 +23,7 @@ Each entry: the choice, why, what was given up, and what changes at the scale of
 ## 4. Sarvam for ears, brain and voice
 - **Why:** Built for Indian languages and code-mixed speech. Saaras "codemix" mode keeps Hinglish as spoken instead of forcing one script; Bulbul has Indian customer-care voices and speaks Hindi, English and Marathi; the 105B model handles Hindi natively.
 - **Speech-to-text model, measured:** the same Hinglish, Hindi and Marathi lines streamed through Sarvam: saaras:v4 (codemix) wrote 97% of the key words right (digits as 9876543210, "11:30", MH12AB1234) against 67% for saaras:v3-realtime, at the same ~1.4 s. Production uses saaras:v4 with car-name key terms. The test audio was synthetic; real-call accuracy is still to be measured.
-- **Trade-off:** Free credit is small (Rs 100, roughly 30 to 60 minutes of calls), so fallbacks are needed.
+- **Trade-off:** The free credit is small (Rs 100, roughly 30 to 60 minutes of calls), so fallbacks are needed even with some paid credits added for testing.
 - **At scale:** Negotiate volume pricing; consider self-hosting the open-weights model for cost control.
 
 ## 5. Automatic fallbacks so the public link keeps working
@@ -313,13 +313,13 @@ names and digit read-backs in the voice step only, so what is logged stays as wr
 Reply time is shown as the median, with the 90th percentile next to it. A few slow turns (a booking
 check that waits on the sheet, a noisy line) would drag an average up and hide how a normal turn feels;
 the median is the typical turn, and p90 shows the slow ones that callers remember. The target is
-median under 1.5 s. Measured on 7 Dec over 340 replies in 21 test calls: median 3.13 s, p90 5.86 s (the pilot gate is 2.5 s, see PILOT_PLAN.md). About 1.5 s is waiting for the
+median under 1.5 s. Measured over 340 replies in 21 test calls: median 3.13 s, p90 5.86 s (the pilot gate is 2.5 s, see PILOT_PLAN.md). About 1.5 s is waiting for the
 speech service to finalise the caller's words, 0.7 s is the brain's first word and 0.35 s is the voice.
 Cut first: the speech-service silence setting (low risk). Kept off: early reply generation (it would
 run tools on unfinished sentences). Next candidates, each to be measured on its own: a short spoken
 acknowledgement while a tool runs, a smaller prompt, and a quicker start (greeting takes 3.4 to 3.9 s).
 
-**Update 7 Dec, 8:00 AM IST.** Live now: speech-service end-of-speech silence 600 ms with fast streaming; endpointing 0.4 to 1.5 s unchanged; early reply generation still off. Before: median 3.17 s, p90 6.04 s (47 calls). After: expected about 2.4 s, **to be measured** from real calls on /admin. Not claimed until measured.
+**Update.** Live now: speech-service end-of-speech silence 600 ms with fast streaming; endpointing 0.4 to 1.5 s unchanged; early reply generation still off. Before: median 3.17 s, p90 6.04 s (47 calls). After: expected about 2.4 s, **to be measured** from real calls on /admin. Not claimed until measured.
 
 ## 39. Compare accepts what callers actually say
 

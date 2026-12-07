@@ -34,6 +34,5 @@ rest to humans with the reason and phone number already captured.
 - Telephony (a real phone number through SIP) adds roughly Rs 0.5 to 1 per minute.
 - Measure containment (calls finished without a human) and booking conversion; those decide the real ROI.
 
-## Free demo budget
-Sarvam gives Rs 100 of free credit, which at about Rs 3 per minute is roughly 30 to 40 minutes of calls.
-After that the demo switches automatically to Gemini and Deepgram free tiers, so the public link keeps working.
+## Demo funding
+The project started on free tiers. Sarvam's free credit (Rs 100) covers roughly 30 to 40 minutes of calls, and some paid credits were added for testing. If a provider's credit runs out, the demo switches automatically to Gemini and Deepgram free tiers, so the public link keeps working.

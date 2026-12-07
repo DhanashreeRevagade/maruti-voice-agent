@@ -8,7 +8,7 @@ books test drives and services, helps with common car problems, answers question
 official information, and hands you to a person when that is the right thing to do. You can
 interrupt her at any time, or tap and type instead of speaking.
 
-It is an independent project built on free tiers. It is not affiliated with Maruti Suzuki India
+It is an independent project, built mostly on free tiers with some paid credits for testing. It is not affiliated with Maruti Suzuki India
 Ltd. Centres, time slots, bookings, SMS confirmations and callbacks are simulated, and nothing you
 book is real.
 

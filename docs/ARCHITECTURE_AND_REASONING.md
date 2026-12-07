@@ -17,7 +17,7 @@ Marathi) for five jobs: buy a new car, book a test drive, book a service, fix a 
 answer questions. It hands over to a person when the situation is unsafe, urgent, or outside its limits.
 
 **Constraints that shaped everything.**
-- No budget: free tiers only, and the public link must not die when a trial credit runs out.
+- Mostly free tiers, with some paid credits for testing, and the public link must not die when a credit runs out.
 - Callers speak mixed languages and say numbers, times and plates in mixed forms.
 - A wrong fact, an unconfirmed booking or a missed safety issue is worse than a slow answer.
 - Every piece must be easy to swap and explain, so any choice can be re-tested and changed in minutes.
@@ -177,7 +177,7 @@ re-run (DECISIONS 35). Full detail: [GUARDRAILS.md](GUARDRAILS.md).
   first message. It changes at once only on an explicit ask ("please speak English") or a long message (8
   words or more). Otherwise the same new language must appear in two messages in a row. Short or shared
   words, and Marathi typed in English letters, never switch it.
-- **Why this changed (7 Dec):** a live call showed two bugs that predate that day. The speech service
+- **Why this changed:** a live call showed two bugs that predate that day. The speech service
   sometimes wrote Hindi in another Indian script (Gurmukhi) and Riya treated it as an unsupported language
   and asked the caller to pick one of three. And the language was re-decided from every single message, so
   one English clause flipped a Hindi call. Now other Indian scripts are converted letter for letter to
@@ -189,13 +189,13 @@ re-run (DECISIONS 35). Full detail: [GUARDRAILS.md](GUARDRAILS.md).
 ## 9. Latency, with the honest gaps (DECISIONS 38; METRICS; RESULTS)
 - **Reported as:** median with p90 beside it, once per caller turn from the end of speech to the first sound.
   An average would hide that a few slow turns (a sheet write, a noisy line) are what callers remember.
-- **Measured on 7 Dec before the speed change:** median 3.13 s, p90 5.86 s (340 replies, 21 calls); greeting
+- **Measured before the speed change:** median 3.13 s, p90 5.86 s (340 replies, 21 calls); greeting
   3.75 s after joining. The pilot gate is a median under 2.5 s and the aim is 1.5 s. **This is missed.**
 - **Where the time goes (average):** wait for the caller's turn to end 1.63 s, brain to first word 0.79 s,
   voice to first audio 0.41 s, tools and other 0.89 s. About 1.5 s is waiting for Sarvam's final transcript,
   the same on v3 and v4. (An earlier dashboard added two overlapping timings and showed 4.2 s. That double
   counted and is fixed.)
-- **Done:** the speech-service silence setting cut to 600 ms and fast streaming (7 Dec); endpointing
+- **Done:** the speech-service silence setting cut to 600 ms and fast streaming; endpointing
   0.4 to 1.5 s; the agent is warmed when the page opens. Expected median about 2.4 s, **to be measured from
   real calls before it is claimed**.
 - **Left on purpose:** early reply generation stays off, because it would run tools on unfinished sentences.
@@ -229,7 +229,7 @@ Rs 10.58 a call because those calls were longer.
   changes would be untraceable. Every change is a reviewed edit tied to a test.
 - **Honest limits:** the gate runs in text, so it does not exercise speech recognition or timing; the free
   judge is noisy (a quota error leaves only hard checks); and the Sarvam model is flaky on language, so a good
-  change can fail once on an unrelated case. On 7 Dec the gate needed six runs for one language fix, and
+  change can fail once on an unrelated case. Once the gate needed six runs for one language fix, and
   each failure was a different case that we fixed in code instead of re-running until green.
 - **Measured:** 49/59 on the main set (5 Dec, before the guards), then 40/50 first run on the catalogue and
   49/50 on hard checks after the fixes. See [RESULTS.md](RESULTS.md).
@@ -260,7 +260,7 @@ measure in Phase 0 than to discover with customers.
 ## 14. Honest gaps
 | Gap | Where it stands |
 |---|---|
-| Reply time | median 3.13 s measured; about 2.4 s expected after the 7 Dec change, not yet measured |
+| Reply time | median 3.13 s measured; about 2.4 s expected after the speed change, not yet measured |
 | Real-call speech accuracy | not measured; tests used synthetic audio |
 | Resolution rate | 4 answers so far, too few to judge |
 | Tool count | 20 tools offered every turn; the model sometimes picks a near neighbour |
