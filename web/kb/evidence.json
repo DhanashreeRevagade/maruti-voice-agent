@@ -114,7 +114,7 @@
   {
    "q": "How do you stop it making things up?",
    "status": "ready",
-   "answer": "Enforced in code, not left to the prompt. Maruti facts only come from verified entries with a source link. Every sentence is checked against what the tools returned before it is spoken.",
+   "answer": "Enforced in code, not left to the prompt. Maruti facts only come from verified entries with a source link. Tool calls pass validation rules, and Maruti-specific claims are checked against what the tools returned before they are spoken. Unsupported claims are blocked.",
    "evidence": [
     "Three layers: verified knowledge, forced tool calls for risky questions, and a sentence-by-sentence fact check (docs/GUARDRAILS.md).",
     "Adversarial cases 11/11. Guard cases: no invented slot, discount, booking ID or booking in any run.",

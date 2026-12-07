@@ -16,6 +16,20 @@ using list prices checked on 5 Dec 2026. Prices exclude GST. USD converted at Rs
 All languages now use Bulbul v4 Flash (Rs 2 / 1K chars, since 6 Dec): the voice costs Rs 3.00 instead of Rs 4.50 and a typical 3-minute call comes to about Rs 7.44 (1.47 + 0.42 + 3.00 + 2.55). With the earlier Bulbul v3 voice (Rs 4.50) a call was about Rs 9. The /admin page estimates the same way from each call's length and the characters Riya spoke.
 Voice output is the biggest cost, so short replies (which also feel faster) save money directly.
 
+## Assumptions
+
+A 3-minute call of about 12 turns, list prices before GST, Rs 85 to the dollar, about 1,500 characters
+spoken, about 40K input tokens (mostly the repeated prompt) and about 800 output tokens, three agent minutes
+of hosting. Real calls differ: the dashboard estimates each call from its own length and characters spoken
+(about Rs 10.58 on the test calls so far, which were longer).
+
+## Cost per resolved query (the better measure)
+
+Cost per call hides failures. Divide total cost by the calls where the caller's request was completed or
+correctly handed to a person (a resolved query), and compare that with the human cost per resolved call.
+The only resolution figure so far is 3 yes of 4 answers, which would give about Rs 9.9 per resolved query
+(7.44 / 0.75). That sample is too small to rely on. The pilot measures it properly (PILOT_PLAN.md).
+
 ## Against a human agent
 
 A typical Indian contact-centre call costs in the range of Rs 30 to Rs 60 once salary, seats, training and

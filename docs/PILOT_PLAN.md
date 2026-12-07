@@ -7,8 +7,8 @@ step, and what would stop it. Numbers marked **(measured)** come from RESULTS.md
 
 | Ready | Not ready |
 |---|---|
-| Rules that must never break are in code: real slots only, read-back and a yes before booking, no duplicates, safety triage, verified facts only | Reply time: median 3.13 s, p90 5.86 s **(measured)**, against a 2.5 s pilot gate |
-| 85 regression cases gate every deploy; every live mistake becomes a case | No recorded audio from real callers yet; speech tests used synthetic audio |
+| Rules that must never break are in code: only slots from the demo schedule (simulated), read-back and a yes before booking, no duplicates, safety triage, verified facts only | Reply time: median 3.13 s, p90 5.86 s **(measured)**, against a 2.5 s pilot gate |
+| 87 regression cases gate every deploy; every live mistake becomes a case | No recorded audio from real callers yet; speech tests used synthetic audio |
 | Full transcripts with tool calls and per-turn timing; /admin dashboard | Resolution measured on only 4 answers **(measured)** |
 | Automatic fallback to backup models | Bookings, centres, slots and SMS are simulated; Google Sheet is not a production store |
 
@@ -56,8 +56,7 @@ traffic increased step by step, with the same gates watched weekly.
 
 Transcripts, names and phone numbers are personal data under India's Digital Personal Data Protection
 Act 2023. Before Phase 1: a consent line at the start of every call, a stated purpose and retention period
-(for example 90 days for transcripts), deletion on request, access limited to named staff, and data kept
-in India. Today the demo masks phone numbers in transcripts and on the dashboards, and Riya says honestly
+(for example 90 days for transcripts), deletion on request, access limited to named staff, and a storage location that meets the law and the customer's rules (no promise that data stays in India has been made or tested). Today the demo masks phone numbers in transcripts and on the dashboards, and Riya says honestly
 that transcripts and bookings are saved.
 
 ## Main risks and the plan for each

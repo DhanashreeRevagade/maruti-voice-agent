@@ -92,6 +92,11 @@ Gemini. LiveKit's fallback adapter switches on an error, timeout or "out of cred
 notice. **Why:** Sarvam's free credit is Rs 100, shared across all models, roughly 30 to 60 minutes of calls.
 **Gap:** the backup models sound and behave a little differently, and fallback behaviour is less tested than
 the primary path.
+**Backups must pass the same checks.** The guards (forced tool calls, the fact check, language rules, booking
+rules) run in the agent code around the model, so they apply to whichever ear, brain or voice is active. What
+is not true yet is proof: the regression gate runs against the primary Sarvam stack only, so a backup's
+behaviour is **not measured** to the same standard. Before relying on a backup in a pilot, run the same
+regression set against it and treat a lower score as a reason to alert, not to stay silent.
 
 ## 4. LiveKit Agents and LiveKit Cloud (DECISIONS 6, 29)
 - **Options:** build the audio layer ourselves, or use LiveKit.
@@ -125,19 +130,19 @@ the primary path.
   It is one class with a few methods (`agent/stores/base.py`).
 
 ## 6. Rules enforced in code (DECISIONS 2, 3, 14, 25, 33 to 35)
-Principle: **a prompt is a suggestion, code is a guarantee.** The model can be talked into "just book 9 PM";
+Principle: **a prompt is a suggestion; a rule in code is enforced every time it applies.** The model can be talked into "just book 9 PM";
 the code cannot.
 
 | Rule | How it is enforced | Why it exists |
 |---|---|---|
-| Real free slots only, valid cities, models, phone and plate | tools validate against `slots.py` | the model must not invent options |
+| Only free slots from the demo schedule (simulated), valid cities, models, phone and plate | tools validate against `slots.py` | the model must not invent options |
 | No booking without a read-back and a yes | `confirm_booking` refuses unless the caller spoke after the read-back | a "yes" must be real |
 | No duplicates, max 3 bookings a call | idempotent IDs, status check | repeated words and retries are normal on calls |
 | Safety triaged, not one alarm | `safety_level`: emergency, warning, question, none; emergency words stay in code as a floor | the first rule sent crash-rating questions to a human; a wrong level costs a callback, a missed one can hurt |
 | A callback only with a number | `transfer_to_human` answers NEED_PHONE without one | Riya once promised a call with no number to call |
 | Caller chooses the centre; valid number | code fills a centre the caller named, never picks one; short or all-zero numbers are refused | the model often left the centre blank |
 | Forced tool calls at key moments | `guards.py`: safety forces the callback, a "yes" after read-back forces confirm, product questions force a knowledge search; one forced call per turn | the model sometimes said "done" without calling the tool |
-| Fact check on every sentence | `claims.py` blocks Maruti-specific claims, opinions and numbers with no verified source in this call | a test call had Riya call diesel "unsafe" and merge two prices into "about 6 lakh" |
+| Fact check on Maruti-specific claims | `claims.py` blocks Maruti-specific claims, safety verdicts, opinions and numbers with no verified source in this call; other sentences are not checked | a test call had Riya call diesel "unsafe" and merge two prices into "about 6 lakh" |
 | Limits | 15 minute call, 4 tool steps a turn, 8 s tool timeout | protects free credit and stops loops |
 
 **What is allowed from general knowledge (DECISIONS 27).** The first strict version made Riya refuse to
@@ -213,12 +218,19 @@ Rs 10.58 a call because those calls were longer.
   case is illustrative: it assumes 60% of booking and FAQ calls are fully handled, which is an assumption the
   pilot exists to measure.
 - **Not in the number:** telephony (about Rs 0.5 to 1 a minute), volume discounts, prompt caching.
+- **Assumptions behind it:** a 3-minute call of about 12 turns, list prices before GST, Rs 85 to the dollar,
+  about 1,500 characters spoken, about 40K input tokens (mostly the repeated prompt) and 800 output tokens.
+- **The better measure is cost per resolved query**, not cost per call: total cost divided by the calls
+  where the caller's request was completed or correctly handed to a person. A cheap call that fails and
+  is repeated with a human costs more than it shows. The only resolution figure so far rests on 4 answers
+  (3 yes), which gives about Rs 9.9 per resolved query at Rs 7.44 a call (7.44 / 0.75), and is **too small
+  to rely on**. Compare it with the human figure per resolved call, not per call.
 
 ## 11. Tests, the gate, and how real calls become tests (DECISIONS 13, 19; IMPROVEMENT_LOOP)
 - **Design:** hard checks (which tools were called, booking state, language match, forbidden claims) plus an
   LLM judge, across categories such as safety, failures, interruptions, ambiguity, duplicates and adversarial
   cases. Language match is measured in code, not by the judge, because one pass rate hides what matters.
-- **The suites:** 166 main cases (85 flagged `regression`), a 50-case use-case catalogue, and unit tests of
+- **The suites:** 169 main cases (87 flagged `regression`), a 50-case use-case catalogue, and unit tests of
   the hard rules (133 at the time of writing).
 - **The gate:** every push that changes the agent runs the unit tests and every regression case against the
   real models. If any hard check fails, nothing deploys. It has stopped deploys for real bugs: an early
@@ -244,8 +256,12 @@ Rs 10.58 a call because those calls were longer.
   rule, because translating a name changes it; notes are asked for in English). The transcript keeps the exact
   words in `text` and adds `text_en`. **Why:** later database queries and reports must work whatever
   language the caller spoke. **Cost:** a rule-based spelling can differ a little from the caller's own.
-- **Privacy:** Riya answers honestly that transcripts and bookings are saved and that deletion is on request.
-  A real rollout needs a consent line, a retention period and data kept in India (section 13).
+- **Privacy handling today:** access is limited to the sheet owner and whoever they share it with; the
+  dashboards mask phone numbers and names; Riya says honestly that transcripts and bookings are saved and
+  that deletion is on request. **Not yet defined:** a retention period and an automatic deletion routine.
+  **Not promised:** where the data is stored. The sheet is a Google service, so India-only storage is not
+  claimed.
+  A real rollout needs a consent line, a retention period, deletion and access control, and a storage location chosen to meet the law and the customer's rules (section 13). Nothing here promises India-only storage.
 
 ## 13. Rollout plan (PILOT_PLAN)
 Phase 0 internal (2 weeks, 200+ scripted calls, exit: median reply under 2.5 s, zero wrong facts, zero
