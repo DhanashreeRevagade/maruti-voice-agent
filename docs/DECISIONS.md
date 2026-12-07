@@ -319,6 +319,8 @@ Cut first: the speech-service silence setting (low risk). Kept off: early reply 
 run tools on unfinished sentences). Next candidates, each to be measured on its own: a short spoken
 acknowledgement while a tool runs, a smaller prompt, and a quicker start (greeting takes 3.4 to 3.9 s).
 
+**Update 7 Dec, 8:00 AM IST.** Live now: speech-service end-of-speech silence 600 ms with fast streaming; endpointing 0.4 to 1.5 s unchanged; early reply generation still off. Before: median 3.17 s, p90 6.04 s (47 calls). After: expected about 2.4 s, **to be measured** from real calls on /admin. Not claimed until measured.
+
 ## 39. Compare accepts what callers actually say
 
 Callers compare variants ("top manual of the Swift with the top manual of the Baleno"), not only models.
@@ -337,3 +339,7 @@ caller gets the answer once, without an apology first. Wrong arguments now produ
 | Use cases | `[usecases] enabled` | Add `agent/usecases/<name>.py` with NAME, INSTRUCTIONS, TOOLS. Remove from the list to switch off. |
 | Limits | `[limits]` | Tool steps per turn, max call length, timeouts. |
 | Slots, cities, centres, models | `agent/usecases/slots.py` | Lists at the top of the file. |
+
+## 40. All stored data is English, the transcript keeps the original
+
+Names, addresses and notes are transliterated to Latin letters where they are saved (`agent/translit.py`), so a name written in Devanagari is still searchable in the sheet. The call transcript keeps what was really said in `text` and adds `text_en` (an English version, made when the call ends) for any turn that is not plain English. The dashboards show `text_en` under the original; the language-switch figure still reads `text`. No Apps Script change is needed.

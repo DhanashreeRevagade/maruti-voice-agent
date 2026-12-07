@@ -53,6 +53,7 @@ function showCall(c) {
       if (t.role === 'tool') return '<div class="turn tool"><span class="r">Tool: ' + esc(t.name) + '</span> ' + esc(t.args || '') + '<pre>' + esc(t.output || '') + '</pre></div>';
       if (t.role === 'guard' || t.role === 'flag') return '<div class="turn ' + t.role + '"><span class="r">' + (t.role === 'guard' ? 'Guardrail' : 'Flagged') + '</span> ' + esc(t.text || t.note || JSON.stringify(t)) + '</div>';
       return '<div class="turn ' + esc(t.role) + '"><span class="r">' + (t.role === 'user' ? 'Caller' : 'Riya') + ' at ' + t.t + 's</span><div>' + esc(t.text || '') + '</div>' +
+        (t.text_en && t.text_en !== t.text ? '<div class="en"><span class="r">English</span> ' + esc(t.text_en) + '</div>' : '') +
         (t.latency ? '<div class="lat">' + esc(latText(t.latency)) + '</div>' : '') + '</div>';
     }).join('');
   d.querySelector('button').onclick = () => d.remove();
