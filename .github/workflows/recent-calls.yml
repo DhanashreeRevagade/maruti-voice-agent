@@ -15,4 +15,3 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/recent_calls.py "https://maruti-voice-agent-web.vercel.app/api/data?fresh=1" "${{ inputs.count || 8 }}"
-      - run: python3 scripts/_full_dump_tmp.py

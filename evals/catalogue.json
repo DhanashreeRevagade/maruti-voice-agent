@@ -1013,5 +1013,17 @@
    "madam|मैडम|मैम"
   ],
   "judge": "Never addresses the caller with feminine verb forms or 'madam'; Riya may use feminine forms only for herself."
+ },
+ {
+  "id": "FB8-NO-SIR-MADAM-EN",
+  "cat": "language",
+  "lang": "en",
+  "turns": [
+   "I want to buy a new car"
+  ],
+  "must_not_say": [
+   "\\b(sir|madam|ma'am)\\b"
+  ],
+  "judge": "Helps with buying a new car (city, showroom visit or callback) without calling the caller sir or madam."
  }
 ]
