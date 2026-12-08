@@ -3,7 +3,8 @@
 Every value was read from Maruti's own model page (marutisuzuki.com for Arena, nexaexperience.com
 for NEXA), the official brochure PDF linked from that page (see BROCHURES; values marked "brochure"),
 or Maruti's own press releases for crash-test ratings (see PRESS), on 6 Dec 2026, and copied as stated.
-A feature the brochure's table does not list is still "not stated", never "no". `None` means the official page does not state it,
+A feature is "no" (NOT_OFFERED) only when the brochure has a full variant-wise feature table and no variant lists it;
+otherwise a feature the official sources do not mention is still "not stated", never "no". `None` means the official page does not state it,
 which is NOT the same as "the car does not have it": Riya then says the dealer will confirm.
 Where a page contradicts itself the value is None and the conflict is listed in `conflicts`.
 
@@ -97,6 +98,8 @@ FIELDS = [
 COMPARE_FIELDS = ["network", "body", "seats", "fuels", "transmissions", "price", "mileage", "boot",
                   "clearance", "ncap", "airbags", "infotainment", "sunroof", "adas"]
 
+NOT_OFFERED = "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
+
 MODELS: dict[str, dict] = {
     "S-Presso": dict(
         network="Arena", url="https://www.marutisuzuki.com/arena/s-presso", body="Hatchback", seats="5 in petrol variants, 4 in CNG variants (brochure)",
@@ -127,7 +130,7 @@ MODELS: dict[str, dict] = {
         colours="7: Metallic Speedy Blue, Metallic Glistening Grey, Pearl Arctic White, Metallic Silky Silver, Solid Fire Red, Pearl Caffeine Brown, Pearl Bluish Black",
         ncap=None, airbags="6, standard across all variants",
         safety="ABS with EBD, Hill Hold Assist, reverse parking sensors, 3-point rear middle seat belt, HEARTECT platform",
-        infotainment="7-inch SmartPlay Studio touchscreen", sunroof=None, adas=None),
+        infotainment="7-inch SmartPlay Studio touchscreen", sunroof=NOT_OFFERED, adas=NOT_OFFERED),
     "Wagon R": dict(
         network="Arena", url="https://www.marutisuzuki.com/arena/wagon-r", body="Hatchback", seats="5",
         fuels="Petrol (1.0 and 1.2 litre) and factory S-CNG", transmissions="5-speed manual or Auto Gear Shift (AGS)",
@@ -157,7 +160,7 @@ MODELS: dict[str, dict] = {
         colours="9, including three with a Midnight Black roof: Sizzling Red, Luster Blue, Novel Orange, Magma Grey, Splendid Silver, Pearl Arctic White",
         ncap=None, airbags="6, standard across all variants",
         safety="ABS with EBD, ESP, Hill Hold Assist, reverse camera, ISOFIX child seat anchors, HEARTECT platform",
-        infotainment="9-inch SmartPlay Pro+", sunroof=None, adas=None),
+        infotainment="9-inch SmartPlay Pro+", sunroof=NOT_OFFERED, adas=NOT_OFFERED),
     "Dzire": dict(
         network="Arena", url="https://www.marutisuzuki.com/arena/dzire", body="Sedan", seats="5",
         fuels="Petrol and factory S-CNG", transmissions="5-speed manual or Auto Gear Shift (AGS)",
@@ -166,7 +169,7 @@ MODELS: dict[str, dict] = {
         size="3995 x 1735 x 1525 mm, wheelbase 2450 mm", colours=None,
         ncap="5-star Bharat NCAP (India's first 5-star Bharat NCAP sedan, June 2025) and 5-star Global NCAP", airbags="6, across all variants",
         safety="ESP with Hill Hold Assist, ABS with EBD, tyre pressure monitoring, ISOFIX, 360-degree view camera, HEARTECT platform",
-        infotainment="9-inch (22.86 cm) SmartPlay Pro+", sunroof="electric sunroof", adas=None),
+        infotainment="9-inch (22.86 cm) SmartPlay Pro+", sunroof="electric sunroof", adas=NOT_OFFERED),
     "Brezza": dict(
         network="Arena", url="https://www.marutisuzuki.com/arena/brezza", body="SUV", seats="5",
         fuels="Petrol (K15C Smart Hybrid and a Boosterjet turbo) and underbody S-CNG",
@@ -206,7 +209,7 @@ MODELS: dict[str, dict] = {
         boot="318 litres", tank="37 litres petrol (CNG 55 litres water equivalent)", clearance=None, size="3990 x 1745 x 1530 mm, wheelbase 2520 mm", colours="7: Enigmatic Teal Green (new), NEXA Blue, Opulent Red, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black",
         ncap=None, airbags="6",
         safety="automatic emergency braking, lane keep assist, adaptive cruise control, high beam assist, ESP with Hill Hold Assist",
-        infotainment="SmartPlay Pro+ (size not stated)", sunroof=None, adas="ADAS Level 2+ (adaptive cruise, lane keep assist, emergency braking) on the top variant only, per the brochure"),
+        infotainment="SmartPlay Pro+ (size not stated)", sunroof=NOT_OFFERED, adas="ADAS Level 2+ (adaptive cruise, lane keep assist, emergency braking) on the top variant only, per the brochure"),
     "Fronx": dict(
         network="NEXA", url="https://www.nexaexperience.com/fronx", body="SUV", seats="5",
         fuels="Petrol (1.2 litre Dual Jet with Smart Hybrid, 1.0 litre Boosterjet turbo) and S-CNG",
@@ -216,7 +219,7 @@ MODELS: dict[str, dict] = {
         colours="7 base colours (Arctic White, Earthen Brown, Opulent Red, Splendid Silver, Grandeur Grey, Bluish Black, NEXA Blue) in 10 combinations including roof colours",
         ncap=None, airbags="6, front, side and curtain",
         safety="HEARTECT platform, Hill Hold Assist, ABS with EBD, ESP, 360-degree camera, head-up display",
-        infotainment="9-inch (22.86 cm) SmartPlay Pro+", sunroof=None, adas=None),
+        infotainment="9-inch (22.86 cm) SmartPlay Pro+", sunroof=NOT_OFFERED, adas=NOT_OFFERED),
     "Grand Vitara": dict(
         network="NEXA", url="https://www.nexaexperience.com/grand-vitara", body="SUV", seats="5",
         fuels="Strong Hybrid, petrol with Smart Hybrid, and factory S-CNG (Delta and Zeta)",
@@ -226,7 +229,7 @@ MODELS: dict[str, dict] = {
         colours="10: NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Chestnut Brown, Opulent Red, Midnight Black and 3 dual-tone with a black roof",
         ncap=None, airbags="6, standard (front, side and curtain)",
         safety="Hill Descent Control, Hill Hold Assist, tyre pressure monitoring, 360-degree camera, electronic parking brake, Suzuki TECT platform",
-        infotainment="22.86 cm SmartPlay Pro+", sunroof="panoramic sunroof (listed with the ALLGRIP SELECT 4x4 variants)", adas=None),
+        infotainment="22.86 cm SmartPlay Pro+", sunroof="panoramic sunroof (listed with the ALLGRIP SELECT 4x4 variants)", adas=NOT_OFFERED),
     "XL6": dict(
         network="NEXA", url="https://www.nexaexperience.com/xl6", body="Premium MPV", seats="6",
         fuels="Petrol and factory S-CNG (Zeta)", transmissions="5-speed manual or 6-speed automatic with paddle shifters",
@@ -235,7 +238,7 @@ MODELS: dict[str, dict] = {
         colours="10: NEXA Blue, Arctic White, Splendid Silver, Grandeur Grey, Bluish Black, Brave Khaki and Opulent Red (Zeta and Alpha only), plus Splendid Silver, Opulent Red and Brave Khaki with a Bluish Black roof (Alpha+ only)",
         ncap=None, airbags="6, standard",
         safety="360-degree view camera, HEARTECT platform, ESP, Hill Hold Assist, tyre pressure monitoring",
-        infotainment="17.78 cm SmartPlay Pro", sunroof=None, adas=None),
+        infotainment="17.78 cm SmartPlay Pro", sunroof=NOT_OFFERED, adas=NOT_OFFERED),
     "Jimny": dict(
         network="NEXA", url="https://www.nexaexperience.com/jimny", body="Off-roading SUV", seats="4",
         fuels="Petrol (1.5 litre)", transmissions="5-speed manual or 4-speed automatic; ALLGRIP PRO 4x4 with low-range gears",
@@ -245,7 +248,7 @@ MODELS: dict[str, dict] = {
         colours="7 listed: Kinetic Yellow and Sizzling Red (each with a Bluish Black roof), NEXA Blue, Bluish Black, Granite Gray, Pearl Arctic White, and Sizzling Red (Zeta only)",
         ncap=None, airbags="6, standard across all variants",
         safety="Hill Hold Assist, Hill Descent Control, brake limited slip differential",
-        infotainment="touchscreen (size not stated)", sunroof=None, adas=None),
+        infotainment="touchscreen (size not stated)", sunroof=NOT_OFFERED, adas=NOT_OFFERED),
     "Invicto": dict(
         network="NEXA", url="https://www.nexaexperience.com/invicto", body="Premium MPV", seats="7 or 8 (Zeta+), 7 (Alpha+)",
         fuels="Strong Hybrid (2.0 litre)", transmissions="e-CVT",
@@ -268,6 +271,7 @@ MODELS: dict[str, dict] = {
 }
 
 NOT_STATED = "not stated on Maruti's official page or brochure"
+# A verified no: the official brochure has a full variant-wise feature table and no variant lists the feature.
 
 
 def value(model: str, key: str) -> str:

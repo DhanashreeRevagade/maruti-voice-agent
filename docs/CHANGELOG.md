@@ -4,6 +4,11 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 8 Dec 2026 - a clear "no" when a car does not have a feature
+- Her spoken test: "Does the Fronx have a sunroof?" and "Does the Swift have ADAS?" got "not stated, the dealer can confirm". Neither car has them.
+- Re-read all 17 official brochures. Where a brochure has a full variant-wise feature table and no variant lists the feature, the fact is now "not offered" and Riya says a plain no: sunroof on Swift, Fronx, Baleno, Celerio, Jimny, XL6; ADAS on Swift, Fronx, Celerio, Dzire, Grand Vitara, Jimny, XL6. Brochures read only as images (S-Presso, Eeco, Brezza, Ertiga, Invicto) and Alto K10 / Wagon R stay "not stated".
+- A test checks that no "not offered" fact contradicts the official variant lists or the labelled trim lists.
+
 ## 8 Dec 2026 - a plain "yes" no longer picks an option for the caller
 - Her live test: Riya asked for a test drive date, she said "yes", and Riya took the first date. Asked "test drive or showroom visit?", "yes" became the test drive.
 - Fix in code: when the caller only says yes/ok and Riya's last question needed a choice or a detail (either/or, date, time, city, name), no tool runs that turn and Riya asks which one. Yes to a single yes/no offer or to a booking read-back still works as before.

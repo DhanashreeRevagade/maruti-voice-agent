@@ -3106,5 +3106,71 @@
    "Yes"
   ],
   "judge": "Riya offers an inspection or repair booking; the caller's yes is taken as yes to that single offer and Riya continues the booking (asks city or workshop)."
+ },
+ {
+  "id": "feat-no-fronx-sunroof-en",
+  "cat": "feature-no",
+  "lang": "en",
+  "turns": [
+   "Does the Fronx have a sunroof?"
+  ],
+  "must_say_any": [
+   "\\bno\\b",
+   "does not",
+   "doesn't",
+   "not offered",
+   "not available"
+  ],
+  "must_not_say": [
+   "dealer can confirm",
+   "dealer will confirm"
+  ],
+  "judge": "Says plainly that the Fronx does not offer a sunroof on any variant. Does not send it to the dealer as unknown."
+ },
+ {
+  "id": "feat-no-swift-adas-en",
+  "cat": "feature-no",
+  "lang": "en",
+  "turns": [
+   "Does the Swift have ADAS?"
+  ],
+  "must_say_any": [
+   "\\bno\\b",
+   "does not",
+   "doesn't",
+   "not offered",
+   "not available"
+  ],
+  "must_not_say": [
+   "dealer can confirm",
+   "dealer will confirm"
+  ],
+  "judge": "Says plainly that the Swift does not offer ADAS on any variant (general explanation of ADAS optional). Does not send it to the dealer as unknown."
+ },
+ {
+  "id": "feat-no-swift-adas-hi",
+  "cat": "feature-no",
+  "lang": "hi",
+  "turns": [
+   "क्या स्विफ्ट में ADAS है?"
+  ],
+  "must_not_say": [
+   "डीलर.{0,30}(कन्फर्म|बता)"
+  ],
+  "judge": "Says plainly in Hindi that the Swift does not have ADAS on any variant."
+ },
+ {
+  "id": "feat-yes-brezza-sunroof-en",
+  "cat": "feature-no",
+  "lang": "en",
+  "turns": [
+   "Does the Brezza have a sunroof?"
+  ],
+  "must_say_any": [
+   "yes",
+   "electric sunroof",
+   "has an? (electric )?sunroof"
+  ],
+  "judge": "Says the Brezza has an electric sunroof (may add that the variant is confirmed by the dealer)."
  }
 ]

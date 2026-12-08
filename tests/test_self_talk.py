@@ -240,3 +240,38 @@ def test_yes_to_a_single_offer_still_counts():
     # an actual answer is not a bare yes
     assert not guards.bare_yes_to_choice("Yes, the test drive", "Test drive or showroom visit?")
     assert not guards.bare_yes_to_choice("10 December", "Which date?")
+
+
+# Her test 8 Dec: "Does the Fronx have a sunroof?" / "Does the Swift have ADAS?" got "the dealer can confirm".
+# Neither car has them, and the official brochure feature tables show it: the honest answer is a plain no.
+def test_verified_missing_features_are_a_plain_no():
+    from agent.knowledge import model_facts as mf
+
+    for model, key in [("Fronx", "sunroof"), ("Swift", "adas"), ("Swift", "sunroof"), ("Fronx", "adas")]:
+        assert mf.value(model, key).startswith("not offered"), (model, key)
+        assert key not in [k.lower() for k in mf.missing(model)]
+        assert "dealer" not in mf.value(model, key)
+    ans = mf.entry_answer("Fronx")
+    assert "Sunroof: not offered" in ans and "sunroof" not in ans.split("Not stated")[-1].lower()
+
+
+def test_not_offered_never_contradicts_official_variant_or_trim_lists():
+    import re as _re
+
+    from agent.knowledge import model_facts as mf
+    from agent.knowledge import trims, variants
+
+    words = {"sunroof": r"sunroof", "adas": r"\badas\b|adaptive cruise|lane keep"}
+    for model, m in mf.MODELS.items():
+        for key, rx in words.items():
+            if not str(m.get(key) or "").startswith("not offered"):
+                continue
+            rows = " ".join(str(r) for r in variants.V.get(model, []))
+            rows += " ".join(str(t) for t in trims.TRIMS.get(model, {}).get("trims", []))
+            assert not _re.search(rx, rows, _re.I), (model, key)
+
+
+def test_prompt_says_not_offered_is_a_plain_no():
+    from agent.usecases import model_info
+
+    assert "not offered" in model_info.INSTRUCTIONS and "verified no" in model_info.INSTRUCTIONS
