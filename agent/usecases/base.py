@@ -48,6 +48,7 @@ class CallState:
     cards_turn: int = -1  # user turn in which a result card was last shown on the page
     recent_agent_text: str = ""  # for the echo guard
     speaking_text: str = ""  # the reply Riya is speaking right now (echo guard)
+    heard_as: dict = field(default_factory=dict)  # caller text -> what the model reads (invented car names)
     agent_speaking: bool = False
     agent_stopped_at: float = 0.0
     reply_lang: str = "hi"  # sticky reply language, see language.py

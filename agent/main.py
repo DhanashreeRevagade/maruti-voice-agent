@@ -245,17 +245,30 @@ class MarutiAgent(Agent):
         # or ask before switching cars, instead of talking about a car the caller never mentioned.
         from .guards import phantom_model
 
+        # The transcript keeps the caller's words as heard; only what the model reads is corrected (llm_node).
         kb = getattr(st, "kb", None)
         if kb is not None and hasattr(kb, "named_models"):
-            earlier = " ".join(getattr(m, "text_content", "") or "" for m in turn_ctx.items
-                               if getattr(m, "type", "") == "message" and m.role in ("user", "assistant")
-                               and m is not new_message and getattr(m, "id", None) != getattr(new_message, "id", 0))
-            fix = phantom_model(text, kb.named_models, st.speaking_text or st.recent_agent_text[-200:], earlier)
+            before = [m for m in turn_ctx.items
+                      if getattr(m, "type", "") == "message" and m.role in ("user", "assistant")
+                      and m is not new_message and getattr(m, "id", None) != getattr(new_message, "id", 0)]
+            last_agent = next((m.text_content or "" for m in reversed(before) if m.role == "assistant"), "")
+            fix = phantom_model(text, kb.named_models, last_agent or st.recent_agent_text[-200:],
+                                " ".join(m.text_content or "" for m in before))
             if fix:
                 log.info("phantom model in caller turn %r -> %s", text[:60], fix[0])
-                new_message.content = [fix[1]]
+                st.heard_as[text.strip()] = fix[1]
+                if st.on_guard:
+                    st.on_guard({"role": "guard", "text": text.strip()[:300],
+                                 "note": "car name likely misheard: " + ("read as " + fix[1] if fix[0] == "strip" else "Riya asks to confirm")})
 
     def llm_node(self, chat_ctx, tools, model_settings):
+        # Caller turns whose car name was invented by speech-to-text are read as corrected, on every turn.
+        heard_as = getattr(self.session.userdata, "heard_as", None)
+        if heard_as:
+            chat_ctx = chat_ctx.copy()
+            for it in chat_ctx.items:
+                if getattr(it, "type", "") == "message" and it.role == "user" and (it.text_content or "").strip() in heard_as:
+                    it.content = [heard_as[(it.text_content or "").strip()]]
         # Language limit enforced in code: if the latest customer message is in a script we
         # don't serve, the model gets an explicit instruction for this turn only.
         last_user = next((m for m in reversed(chat_ctx.items)

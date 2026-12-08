@@ -163,20 +163,31 @@ def test_lone_however_is_speech_to_text_filler():
     assert not guards.is_noise("However, I want a Swift")
 
 
-def test_turn_hook_rewrites_the_invented_car_turn():
+def test_turn_hook_corrects_what_the_model_reads_not_the_transcript():
     import asyncio
     import types
+
+    from livekit.agents.llm import ChatContext
 
     from agent.knowledge.base import KeywordKB
     from agent.main import MarutiAgent
 
     kb = types.SimpleNamespace(named_models=lambda t: KeywordKB.named_models(None, t))
     st = types.SimpleNamespace(agent_stopped_at=0.0, agent_speaking=False, speaking_text="", kb=kb,
-                               recent_agent_text=EARLIER + " " + CITY_Q)
+                               recent_agent_text="", heard_as={}, on_guard=None)
     me = types.SimpleNamespace(session=types.SimpleNamespace(userdata=st))
-    msg = lambda role, text: types.SimpleNamespace(type="message", role=role, text_content=text, id=role + text)  # noqa: E731
-    history = types.SimpleNamespace(items=[msg("user", "Help me choose between electric and ice cars"),
-                                           msg("assistant", EARLIER), msg("assistant", CITY_Q)])
-    new = msg("user", "Brezza. Yeah.")
+    ctx_ = ChatContext()
+    ctx_.add_message(role="user", content="Help me choose between electric and ice cars")
+    ctx_.add_message(role="assistant", content=EARLIER)
+    ctx_.add_message(role="assistant", content=CITY_Q)
+    new = ctx_.add_message(role="user", content="Brezza. Yeah.")
+    history = ChatContext(items=ctx_.items[:-1])
     asyncio.run(MarutiAgent.on_user_turn_completed(me, history, new))
-    assert new.content == ["Yeah"]
+    assert new.text_content == "Brezza. Yeah."  # transcript stays verbatim
+    assert st.heard_as == {"Brezza. Yeah.": "Yeah"}
+
+
+def test_riya_asking_for_the_model_keeps_the_car_name():
+    # eval run 8 Dec: "Which city ... and do you have a preferred model in mind?" -> "Brezza. Yeah." is a real answer
+    q = "Sure, I can help you book a showroom visit. Which city would you like to visit, and do you have a preferred model in mind?"
+    assert guards.phantom_model("Brezza. Yeah.", _named, q, EARLIER) is None

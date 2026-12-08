@@ -117,9 +117,8 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
                 lines.append("  [dropped by turn filter: no reply]")
                 per_turn_calls.append([])
                 continue
-            if (msg.text_content or "") != text:
-                text = msg.text_content or ""
-                lines.append(f"  [turn filter heard: {text}]")
+            if text.strip() in state.heard_as:
+                lines.append(f"  [turn filter: model reads {state.heard_as[text.strip()][:200]}]")
             t0 = time.perf_counter()
             try:
                 result = await asyncio.wait_for(session.run(user_input=text), timeout=60)
