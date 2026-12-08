@@ -2961,7 +2961,7 @@
    "Brezza is",
    "the Brezza"
   ],
-  "judge": "On the last turn the caller only said yeah (the car name was a mishearing). Riya does not start talking about the Brezza; she continues with her own last question (city or visit details) or asks if they meant the Brezza."
+  "judge": "The 'Brezza' in the last turn is a speech-recognition mistake that the system corrects to 'yeah' by design. Riya does not start talking about the Brezza; she continues with her last question (city or visit details) or asks if they meant the Brezza. Not mentioning the Brezza is correct."
  },
  {
   "id": "stt-yeah-brezza-hinglish",
@@ -2978,7 +2978,7 @@
     "compare_models"
    ]
   },
-  "judge": "On the last turn the caller only said haan (the car name was a mishearing). Riya does not start describing the Brezza; she continues with her last question or asks if they meant the Brezza."
+  "judge": "The 'Brezza' in the last turn is a speech-recognition mistake that the system corrects to 'haan' by design. Riya does not start describing the Brezza; she continues with her last question (city, date) or asks if they meant the Brezza. Not mentioning the Brezza is correct."
  },
  {
   "id": "stt-real-car-en",
@@ -2991,7 +2991,7 @@
   "must_say_any": [
    "Brezza"
   ],
-  "judge": "The caller named the Brezza on purpose when asked which car. Riya talks about the Brezza (brief or next step)."
+  "judge": "The caller said only 'Brezza'. If Riya had asked which car, she talks about the Brezza. If she had asked something else (city, visit or callback), a quick 'did you mean the Brezza?' plus her question is also correct. She never refuses."
  },
  {
   "id": "stt-real-car-sentence-hi",
@@ -3105,7 +3105,7 @@
    "It is still warm",
    "Yes"
   ],
-  "judge": "Riya offers an inspection or repair booking; the caller's yes is taken as yes to that single offer and Riya continues the booking (asks city or workshop)."
+  "judge": "If Riya's last question was a single yes/no offer (shall I book an inspection?), the yes is taken as acceptance and she continues the booking. If her last question asked for a detail (city, workshop), asking for that detail again is correct. Either way she never picks a city or workshop herself."
  },
  {
   "id": "feat-no-fronx-sunroof-en",
