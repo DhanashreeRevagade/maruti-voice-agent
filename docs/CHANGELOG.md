@@ -4,6 +4,10 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 8 Dec 2026 - /data page shows again
+- Cause: one missing ")" in the calls table script of web/data.html (added with the 8 Dec /data speed fix). The browser refused the whole page script, so the page stayed empty while the data feed itself was healthy (HTTP 200, 59 calls, about 4.5 s fresh, 0.3 s cached). No rows needed to be removed.
+- Fix: the line is rewritten plainly. New check web/pages.test.mjs compiles every inline page script; it runs with the Python tests and in a new "Web pages check" workflow on every pull request that touches web/.
+
 ## 8 Dec 2026 - Riya no longer answers her own voice or the room
 
 In a live call, speech recognition turned single sounds ("Yes.", "Ah.", "Un.") into caller turns and Riya
