@@ -274,7 +274,7 @@ _FEM_SWAPS = [
 ]
 _CALLER_CLAUSE = re.compile(r"आप[^।,?!.\n]{0,60}")
 _SELF_WORDS = re.compile(r"\b(मैं|मुझे|मेरी|मेरा|हम)\b")
-_HONORIFIC_F = re.compile(r"\b(madam|ma'am|maam|mam)\b|मैडम|मैम|मॅडम", re.I)
+_HONORIFIC_F = re.compile(r",?\s*\b(?:sir\s*(?:or|/)\s*madam|madam\s*(?:or|/)\s*sir|sir|madam|ma'am|maam|mam)\b|\s*(?:सर|मैडम|मैम|मॅडम)(?![ऀ-ॿ])", re.I)
 
 
 def neutral_caller(sentence: str) -> str:

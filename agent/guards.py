@@ -148,7 +148,9 @@ def _slot_question(state: CallState, user_text: str) -> bool:
     """The caller names a day or a part of the day for a service or test drive and has named a centre:
     the slot tool must run, the model must never list times from its own head."""
     from .usecases import slots as _slots
-    if state.pending or not (_slots.part_of_day(user_text) or _slots.date_from_words(user_text)):
+    when = (_slots.part_of_day(user_text) or _slots.date_from_words(user_text)
+            or re.search(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}(?::\d{2})?\s*(?:baje|am|pm|a\.m\.|p\.m\.)|\d\s*बजे", user_text, re.I))
+    if state.pending or not when:
         return False
     if not (SERVICE_WORDS.search(user_text) or TEST_DRIVE_WORDS.search(user_text)) or is_affirmation(user_text):
         return False
@@ -161,6 +163,12 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
     note_user_text(state, user_text)
     drop_stale_pending(state, user_text)
     if state.forced_at_turn == state.user_turns:
+        # Same turn, next step: the forced slot check found the requested time free and the caller already gave
+        # a number, so the read-back (prepare tool) follows at once instead of re-asking details.
+        nxt = state.prepare_next
+        if nxt and not state.pending and any(norm_phone(r) for t in state.said for r in phone_runs(t)):
+            state.prepare_next = ""
+            return nxt
         return None
     state.last_user_text = user_text
     pick = None
@@ -200,6 +208,29 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
 
 def _words(text: str) -> list[str]:
     return [w for w in re.findall(r"[\w\u0900-\u097F]+", text.lower()) if len(w) > 1]
+
+
+# Sounds that speech recognition turns into a "word" from noise, a breath or Riya's own voice on the
+# speakers. They carry nothing to answer, so Riya never replies to them (the 8 Dec "talking to herself" call:
+# "Yes.", "Ah.", "Un." each got a full reply).
+NOISE_ONLY = re.compile(
+    r"^\W*(?:(?:a+h*|u+h*|u+m+|u+n+h?|hm+|m+h?m*|o+h|e+h|er+m?|huh|अ+ं*|आ+ं*|उ+ं*|ऊ+ं*|ह+म्+|हं+|हम्म+|ओह)\W*)+$", re.I)
+# A bare acknowledgement: fine as an answer to a question, but never a new turn on its own while Riya is talking
+BACKCHANNEL = re.compile(
+    r"^\W*(?:yes|yeah|yep|ok(?:ay)?|right|sure|hmm+|haan?|ha|ji|जी|हाँ|हां|हा|ओके|ठीक|achha|अच्छा|हो)\W*$", re.I)
+
+
+def is_noise(user_text: str) -> bool:
+    return bool(NOISE_ONLY.match(user_text or "")) or not _words(user_text or "") and not re.search(r"\d", user_text or "")
+
+
+def is_stray_backchannel(user_text: str, agent_speaking: bool, since_stop: float, last_agent_text: str) -> bool:
+    """A bare "yes"/"ok" heard while Riya is still talking (or right after) that answers no question of hers.
+    Usually her own voice or the room; a real "yes" to her question comes after her question mark."""
+    if not BACKCHANNEL.match(user_text or ""):
+        return False
+    asked = (last_agent_text or "").rstrip().endswith(("?", "।?")) or "?" in (last_agent_text or "")[-120:]
+    return (agent_speaking or since_stop < 1.5) and not asked
 
 
 def is_echo(user_text: str, recent_agent_text: str) -> bool:

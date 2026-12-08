@@ -17,3 +17,6 @@ Deploys are blocked if any of them fails. A newly reported problem is added here
 | Rough labelled on-road range; dealer confirms | `test_rough_on_road_price...`, `fb7-onroad-rough-mumbai` |
 | Booking: confirmed, SMS and screen, reference offered once | `fb7-booking-confirm-offers-reference` |
 | Never assume the caller's gender: no feminine verbs or 'madam' addressed to the caller (Riya's own feminine forms stay); `neutral_caller` rewrites any slip before it is spoken | `test_feminine_verbs_addressed...`, `test_riya_keeps_her_own...`, `fb7-no-gender-assumed` |
+| Riya never replies to herself: noise-only words (ah, un, hmm) are never turns; a bare yes/ok while she talks without asking anything is dropped; one-word sounds cannot interrupt her (min 2 words); the echo check compares with the sentence she is saying now, up to 4 s after she stops | `tests/test_self_talk.py`, Actions workflow "Recent calls" (self-talk flags per call) |
+| Never "sir" or "madam" | `test_sir_or_madam_is_never_said`, `fb8-no-sir-madam-en` |
+| A booking request with city, centre, date and time always checks the slot grid first | `test_full_booking_details_force_the_slot_check`, `cat-book-despite-fault` |

@@ -61,7 +61,7 @@ export default async function handler(req, res) {
   // Public, masked data: let the edge cache it briefly and serve a slightly old copy while it refreshes.
   // ?fresh=1 (the Refresh button) skips that.
   const fresh = /[?&]fresh=1/.test(req.url || '');
-  res.setHeader('Cache-Control', fresh ? 'no-store' : 's-maxage=45, stale-while-revalidate=600');
+  res.setHeader('Cache-Control', fresh ? 'no-store' : 's-maxage=45, stale-while-revalidate=86400, stale-if-error=86400');
   const { SHEETS_WEBAPP_URL, SHEETS_SECRET } = process.env;
   if (!SHEETS_WEBAPP_URL || !SHEETS_SECRET) {
     res.setHeader('Cache-Control', 'no-store');

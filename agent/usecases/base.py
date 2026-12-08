@@ -47,6 +47,7 @@ class CallState:
     brief: str = ""  # short spoken summary of the last model facts retrieved
     cards_turn: int = -1  # user turn in which a result card was last shown on the page
     recent_agent_text: str = ""  # for the echo guard
+    speaking_text: str = ""  # the reply Riya is speaking right now (echo guard)
     agent_speaking: bool = False
     agent_stopped_at: float = 0.0
     reply_lang: str = "hi"  # sticky reply language, see language.py

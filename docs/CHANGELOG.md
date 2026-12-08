@@ -4,6 +4,21 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 8 Dec 2026 - Riya no longer answers her own voice or the room
+
+In a live call, speech recognition turned single sounds ("Yes.", "Ah.", "Un.") into caller turns and Riya
+answered each one, so the call carried on without the person. Causes: the echo check ignored anything under
+3 words, it compared only with Riya's finished replies (not the sentence she was speaking), and its window
+(2 s after she stops) was shorter than the speech-to-text delay plus the end-of-turn wait. Now noise-only
+words are never answered, a bare "yes"/"ok" heard while she talks without having asked anything is dropped,
+one-word sounds cannot interrupt her, and the echo check uses the sentence being spoken with a 4 s window.
+Also: "sir or madam" is removed before speaking, and a booking request that already names the centre, date
+and time always checks slots first (the deploy gate case that blocked the 7 Dec fixes). New Actions workflow
+"Recent calls" prints the newest calls from the masked feed with a self-talk flag per call.
+
+/data and /admin keep the last good copy in the browser and show it, with its time, when the Sheet read is
+slow or fails (instead of an error); the edge cache may also serve the last good copy for up to a day on errors.
+
 ## 7 Dec 2026 (evening) - live-call feedback round 2: why the same problems came back
 
 Root causes (each now has a permanent regression test, see `docs/RULES_NOT_TO_REGRESS.md`):

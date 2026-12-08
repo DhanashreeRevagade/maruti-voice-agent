@@ -218,12 +218,25 @@ class MarutiAgent(Agent):
 
         from .guards import is_echo
 
+        from .guards import is_noise, is_stray_backchannel
+
         st = self.session.userdata
-        # Only while Riya is talking or within 2 s after: genuine replies that reuse her words
+        text = new_message.text_content or ""
+        since_stop = time.time() - st.agent_stopped_at
+        # A noise-only "word" (ah, un, hmm) is never answered: replying to it is Riya talking to herself.
+        if is_noise(text):
+            log.info("dropped noise turn: %s", text[:40])
+            raise StopResponse()
+        if is_stray_backchannel(text, st.agent_speaking, since_stop, st.speaking_text or st.recent_agent_text[-200:]):
+            log.info("dropped stray backchannel: %s", text[:40])
+            raise StopResponse()
+        # Echo of Riya's own voice: compared with what she is saying now as well as her last replies.
+        # The window is 4 s after she stops, because the speech-to-text result arrives about 1-1.5 s after
+        # the sound and the end-of-turn wait adds up to 1.5 s more. Genuine replies that reuse her words
         # ("yes, book the Swift test drive") come later and are never dropped.
-        just_spoke = st.agent_speaking or (time.time() - st.agent_stopped_at) < 2.0
-        if just_spoke and is_echo(new_message.text_content or "", st.recent_agent_text):
-            log.info("dropped echo turn: %s", (new_message.text_content or "")[:80])
+        just_spoke = st.agent_speaking or since_stop < 4.0
+        if just_spoke and is_echo(text, f"{st.recent_agent_text} {st.speaking_text}"):
+            log.info("dropped echo turn: %s", text[:80])
             raise StopResponse()
 
     def llm_node(self, chat_ctx, tools, model_settings):
@@ -282,7 +295,16 @@ class MarutiAgent(Agent):
     def tts_node(self, text, model_settings):
         from .speech import pronounced
 
-        return Agent.default.tts_node(self, pronounced(text), model_settings)
+        st = self.session.userdata
+
+        async def tracked(stream):
+            # what Riya is saying right now, for the echo guard (her finished replies arrive only later)
+            st.speaking_text = ""
+            async for chunk in stream:
+                st.speaking_text = (st.speaking_text + chunk)[-600:]
+                yield chunk
+
+        return Agent.default.tts_node(self, pronounced(tracked(text)), model_settings)
 
     async def _checked(self, stream, chat_ctx, st):
         """Claim guard (agent/claims.py): every sentence is checked against this call's tool
@@ -484,6 +506,8 @@ async def entrypoint(ctx: JobContext) -> None:
             "interruption": {
                 "enabled": True,
                 "min_duration": 0.7,
+                # a one-word sound ("yes", "ah") never cuts Riya off: it was usually her own voice or the room
+                "min_words": 2,
                 "resume_false_interruption": True,
                 "false_interruption_timeout": 1.5,
             },
