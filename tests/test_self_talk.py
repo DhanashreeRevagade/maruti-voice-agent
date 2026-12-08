@@ -275,3 +275,18 @@ def test_prompt_says_not_offered_is_a_plain_no():
     from agent.usecases import model_info
 
     assert "not offered" in model_info.INSTRUCTIONS and "verified no" in model_info.INSTRUCTIONS
+
+
+def test_every_variant_claims_need_the_source_to_say_so():
+    # eval 8 Dec: "the official page confirms this feature across the range" for the Brezza sunroof
+    from agent.knowledge import model_facts as mf
+
+    g = claims.Grounding(mf.entry_answer("Brezza"))
+    bad = "Yes, the Brezza comes with an electric sunroof, and the official page confirms this feature across the range."
+    assert claims.check(bad, g)
+    assert claims.check("Yes, the Brezza comes with an electric sunroof.", g) is None
+    # airbags really are standard across the range on the Brezza
+    assert claims.check("The Brezza has 6 airbags as standard across the range.", g) is None
+    # a verified no names every variant too
+    gf = claims.Grounding(mf.entry_answer("Fronx"))
+    assert claims.check("No, the Fronx does not have a sunroof on any variant.", gf) is None

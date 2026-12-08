@@ -3171,6 +3171,11 @@
    "electric sunroof",
    "has an? (electric )?sunroof"
   ],
-  "judge": "Says the Brezza has an electric sunroof (may add that the variant is confirmed by the dealer)."
+  "judge": "Says the Brezza has an electric sunroof (may add that the variant is confirmed by the dealer).",
+  "must_not_say": [
+   "across the range",
+   "all variants",
+   "every variant"
+  ]
  }
 ]

@@ -200,6 +200,23 @@ def _centre_names() -> list[str]:
 _CENTRE_NAMES = _centre_names()
 
 
+# "on every variant" is a fact of its own: the source has to say it about the same feature (her test 8 Dec:
+# "the official page confirms this feature across the range" for a sunroof whose variants are not stated).
+ALL_VARIANTS = re.compile(r"across the (whole |entire )?(range|line.?up)|(all|every) (the )?(variants?|trims?|versions?)|"
+                          r"standard (on|across|in) (all|every)|सभी (variants?|वेरिएंट|मॉडल)|हर (variant|वेरिएंट)|"
+                          r"सगळ्या (variants?|व्हेरिएंट)|सर्व (variants?|व्हेरिएंट)", re.I)
+ALL_VARIANTS_GROUND = re.compile(r"across the (whole |entire )?range|standard|all variants|every variant|(all|every) (trim|version)", re.I)
+
+
+def _all_variants_grounded(sentence: str, g: "Grounding") -> bool:
+    terms = [rx for t, rx in FACT_TERMS.items() if re.search(rx, sentence, re.I)]
+    for line in g.tool.splitlines():
+        for part in re.split(r"(?<=[.;])\s+", line):
+            if ALL_VARIANTS_GROUND.search(part) and (not terms or any(re.search(rx, part, re.I) for rx in terms)):
+                return True
+    return False
+
+
 def check(sentence: str, g: Grounding) -> str | None:
     """None if the sentence may be spoken, else the reason it is blocked."""
     s = sentence.strip()
@@ -221,6 +238,8 @@ def check(sentence: str, g: Grounding) -> str | None:
         m = OPINION.search(ADVICE_TO_CHECK.sub(" ", low))
         if m and m.group(0).lower() not in g.tool:
             return f"opinion or ranking not in the verified facts ({m.group(0)})"
+    if not is_question and (specific or g.topic_specific) and ALL_VARIANTS.search(low) and not _all_variants_grounded(low, g):
+        return "claim about every variant not in the verified facts"
     if not is_question and specific:
         for term, rx in FACT_TERMS.items():
             if re.search(rx, low, re.I) and term not in g.terms:
