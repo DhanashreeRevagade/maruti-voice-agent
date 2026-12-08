@@ -1,0 +1,28 @@
+# Probes the live /data page and its API from outside: timings, size, and the page's console errors.
+name: Data page probe
+on:
+  push:
+    branches: [probe/data-recheck]
+    paths: ['.github/workflows/data-probe.yml']
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: API timings
+        run: |
+          for u in "api/data" "api/data?fresh=1" "api/data"; do
+            curl -s -o /tmp/out.json -w "$u -> HTTP %{http_code} in %{time_total}s, %{size_download} bytes\n" "https://maruti-voice-agent-web.vercel.app/$u"
+            python3 -c "import json;d=json.load(open('/tmp/out.json'));print({k:(len(v) if isinstance(v,list) else v) for k,v in d.items() if k!='message'}, d.get('message','')[:200])"
+          done
+      - name: Page in headless Chrome
+        run: |
+          timeout 90 google-chrome --headless=new --no-sandbox --enable-logging=stderr --v=0 --virtual-time-budget=45000 --dump-dom "https://maruti-voice-agent-web.vercel.app/data" > /tmp/dom.html 2> /tmp/err.txt || true
+          grep -i "console\|uncaught\|error" /tmp/err.txt | grep -v "dbus\|gpu\|GCM\|Fontconfig" | head -40
+          python3 - <<'PY'
+          import re
+          h=open('/tmp/dom.html').read()
+          print("DOM bytes", len(h))
+          m=re.search(r'id="status"[^>]*>(.*?)</div>', h, re.S); print("status:", (m.group(1)[:300] if m else None))
+          print("rows:", h.count('<tr'))
+          PY
