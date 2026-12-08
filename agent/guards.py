@@ -42,6 +42,9 @@ HUMAN_REQUEST = re.compile(
     r"(human|real person|a person|someone|agent|representative|executive|insaan|इंसान|व्यक्ति|एजेंट)"
     r"|(human|real person|insaan|इंसान|एजेंट)\b.{0,20}(se baat|से बात|chahiye|चाहिए|please|now|abhi|अभी)"
     r"|someone (who|that) (can|could|will|would)\b|(kisi|koi) (insaan|aadmi|person|se)\b.{0,15}(baat|bol)|"
+    r"\b(have|get|ask|need|want) (someone|somebody|a person|an? (agent|executive|specialist))\b.{0,12}\bcall\b|"
+    r"\bcall me back\b(?!.{0,40}\b(buy|new|price|variant|showroom|purchase)\b)|"
+    r"mujhe call (karo|kariye|kijiye)|मुझे (कॉल|फोन) (करो|करें|कीजिए)|मला (कॉल|फोन) कर|"
     r"कोणाशी बोल|किसी से बात|कोई (इंसान|व्यक्ति)|कोणीतरी.{0,15}(मदत|बोल)|कोई.{0,12}(मदद|बात) कर|(मदद|help) कर (सके|सकता|सकती)",
     re.I,
 )

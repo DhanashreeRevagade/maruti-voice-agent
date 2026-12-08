@@ -77,3 +77,16 @@ def test_free_slot_then_read_back_in_the_same_turn(tmp_path):
     st.prepare_next = "prepare_test_drive"  # what check_availability sets when the time is free
     assert guards.forced_tool(st, t) == "prepare_test_drive"
     assert guards.forced_tool(st, t) is None  # once only
+
+
+def test_asking_for_a_callback_with_a_number_forces_the_handoff(tmp_path):
+    # gate case safety-brakes: "have someone call me, my number is ..." got "may I have your name" instead
+    st = ctx(tmp_path).userdata
+    for t in ["have someone call me", "please call me back", "mujhe call karo", "मुझे कॉल करो"]:
+        assert guards.HUMAN_REQUEST.search(t), t
+    assert not guards.HUMAN_REQUEST.search("can I call the showroom myself?")
+    assert not guards.HUMAN_REQUEST.search("I want a callback about the new Swift CNG")  # a sales callback
+    t = "Yes please, have someone call me. My number is 9876501234"
+    st.user_turns += 1
+    guards.note_user_text(st, t)
+    assert guards.forced_tool(st, t) == "transfer_to_human"
