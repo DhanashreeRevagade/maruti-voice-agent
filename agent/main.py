@@ -46,6 +46,9 @@ TIME_UP = {
     "en": "Sorry, this call has reached its time limit. Please start a new call if you need more help. Thank you!",
 }
 
+THANKS = re.compile(r"thank|धन्यवाद|शुक्रिया|dhanyavaad|dhanyawad|shukriya", re.I)
+THANK_YOU = {"en": "Thank you!", "hi": "धन्यवाद!", "mr": "धन्यवाद!"}
+
 CORE_PROMPT = """
 You are Riya, the voice assistant for Maruti Suzuki customer support in India. You are female:
 in Hindi use feminine forms for yourself (मैं कर सकती हूँ). Never assume the caller's gender: address
@@ -374,6 +377,7 @@ class MarutiAgent(Agent):
             plain = table is FALLBACK
             return table.get(st.reply_lang, table["en"]) + " "
 
+        said_all: list[str] = []
         async for chunk in stream:
             text = None
             if isinstance(chunk, str):
@@ -394,12 +398,18 @@ class MarutiAgent(Agent):
                 out = vet(sentence)
                 if out:
                     spoke = True
+                    said_all.append(out)
                     yield out
         if buf.strip():
             out = vet(buf)
             if out:
                 spoke = True
                 yield out
+                said_all.append(out)
+        # After a booking is confirmed Riya always thanks the caller (her rule). The model sometimes drops it when
+        # the confirmation has several parts, so code adds one short thank-you if the reply had none.
+        if after_tool and not called and last_out.startswith("BOOKED") and not THANKS.search(" ".join(said_all)):
+            yield " " + THANK_YOU.get(st.reply_lang, THANK_YOU["en"])
         st.fallback_streak = st.fallback_streak + 1 if plain else (0 if spoke else st.fallback_streak)
         if after_tool and not spoke and not called and st.cards_turn == st.user_turns:
             # Facts were retrieved and shown, but the model said nothing (or everything was blocked).
