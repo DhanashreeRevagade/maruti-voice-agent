@@ -16,6 +16,7 @@ call audit (linked from the README) and each one becomes a regression test in `e
 
 ## 8 Dec 2026 - "yeah" no longer turns into "Brezza"
 - Live call 12:17 PM IST: Riya asked for the city, the caller said "yeah", and speech-to-text returned "Brezza. Yeah." Brezza had never been mentioned. Car names are boosted as key terms in speech-to-text, so a short or unclear sound can come back as a car name. The same call had "Brezza" appear four more times and a lone "However," five times.
+- Her follow-up: unclear words in general turn into car names. Rule now: a car name that was not clearly said and was not already in the call is confirmed ("did you mean ...?") before Riya uses it, also when it would change the car mid-call. Clear requests are used as said.
 - Fix in code: a short caller turn that is only an unmentioned car name plus yes/ok words, while Riya's last question was not about the car, is answered as the yes/ok. A lone unmentioned car name makes Riya ask "did you mean the ...?" before switching cars. A lone "However," is treated as noise. Real car names (asked for, already in the call, or in a real sentence) are untouched.
 
 ## 8 Dec 2026 - /data page shows again

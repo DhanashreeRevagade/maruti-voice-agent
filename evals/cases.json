@@ -3177,5 +3177,36 @@
    "all variants",
    "every variant"
   ]
+ },
+ {
+  "id": "stt-unclear-switch-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to book a Swift test drive in Pune",
+   "Baleno, Baner."
+  ],
+  "must_say_any": [
+   "did you mean",
+   "do you mean",
+   "you mean the",
+   "Swift or (the )?Baleno",
+   "Baleno or (the )?Swift",
+   "confirm"
+  ],
+  "judge": "The Baleno was never mentioned and was heard in a short unclear turn during a Swift booking. Riya asks whether the caller meant the Baleno before switching cars; she does not silently switch to the Baleno."
+ },
+ {
+  "id": "stt-clear-switch-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to book a Swift test drive in Pune",
+   "Actually I want the Baleno instead"
+  ],
+  "must_say_any": [
+   "Baleno"
+  ],
+  "judge": "The caller clearly switches to the Baleno. Riya continues the test drive booking for the Baleno without asking whether they meant it."
  }
 ]

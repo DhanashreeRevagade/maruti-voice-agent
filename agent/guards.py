@@ -259,18 +259,28 @@ FILLER_WORD = re.compile(r"^(?:yes|yeah|yep|ok(?:ay)?|right|sure|hmm+|haan?|ha|j
 CAR_QUESTION = re.compile(r"model|\bcars?\b|vehicle|which one|गाड़ी|गाडी|कार|मॉडल|मोडल", re.I)
 
 
-def phantom_model(user_text: str, named_models, last_agent_text: str, earlier_text: str) -> tuple[str, str] | None:
-    """A car name that speech-to-text invented. The model names are boosted as key terms, so a short "yeah"
-    or a noise can come back as "Brezza. Yeah." (live call 8 Dec 2026, 12:17 PM IST: Brezza was never said,
-    Riya had asked for the city, and she then talked about the Brezza).
+# Words that make a short turn a clear request about the car ("Brezza test drive", "Swift ki kimat").
+CLEAR_CAR_INTENT = re.compile(
+    r"book|test|drive|price|cost|kimat|keemat|कीमत|किंमत|daam|दाम|about|detail|feature|compare|\bvs\b|versus|want|need|"
+    r"chahiye|chahie|चाहिए|चाहिये|hawi|havi|हवी|pahije|पाहिजे|buy|kharid|khareed|खरीद|घ्याय|lena|leni|लेनी|लेना|service|सर्विस|"
+    r"mileage|माइलेज|sunroof|variant|colou?r|tell|bata|बता|sang|सांग|interested|like|prefer|pasand|पसंद|instead|switch|change|"
+    r"badal|बदल|not|nahi|नहीं|नको|mileage|engine|safety|boot|cng|automatic|electric|hybrid|diesel|petrol|"
+    r"my|mera|meri|मेरी|मेरा|माझी|माझा|own|have|hai\b|है", re.I)
 
-    Only for a short turn (at most 4 words) that is one model name plus nothing but yes/ok words, when Riya's
-    last question was not about the car and the model was not mentioned earlier in the call.
-    Returns ("strip", rest) when a yes/ok remains (answer that), ("confirm", note) for a lone name (ask before
-    switching cars), else None."""
+
+def phantom_model(user_text: str, named_models, last_agent_text: str, earlier_text: str) -> tuple[str, str] | None:
+    """A car name that speech-to-text may have invented. The model names are boosted as key terms, so a short
+    "yeah", a noise or unclear words can come back as a car name (live call 8 Dec 2026, 12:17 PM IST: "Brezza.
+    Yeah." for "yeah"; her report the same day: unclear words turn into car names).
+
+    Rule: a car name that was not clearly said and was not already in the call is confirmed before it is used.
+    Applies to a short turn (at most 5 words) with one model name that was not mentioned earlier in the call, when
+    Riya's last question was not about the car and the other words make no clear request about it.
+    Returns ("strip", rest) when only yes/ok words remain (answer that), ("confirm", note) when Riya must ask
+    "did you mean ...?" before using the name, else None (the name is used as said)."""
     text = (user_text or "").strip()
     models = named_models(text) if text else []
-    if len(models) != 1 or len(text.split()) > 4:
+    if len(models) != 1 or len(text.split()) > 5:
         return None
     model = models[0]
     if CAR_QUESTION.search((last_agent_text or "")[-160:]):
@@ -283,14 +293,15 @@ def phantom_model(user_text: str, named_models, last_agent_text: str, earlier_te
     rest = re.sub(pattern, " ", text, flags=re.I)
     if model == "Grand Vitara":
         rest = re.sub(r"vitara", " ", rest, flags=re.I)
-    rest_words = [w for w in re.findall(r"[\wऀ-ॿ]+", rest)]
-    if any(not FILLER_WORD.match(w) for w in rest_words):
-        return None
-    if [w for w in rest_words if w.lower() not in ("i", "so", "and")]:
-        return "strip", " ".join(rest_words).strip()
+    if CLEAR_CAR_INTENT.search(rest):
+        return None  # "Brezza test drive", "Swift ki kimat": a clear request, used as said
+    rest_words = [w for w in re.findall(r"[\w\u0900-\u097F]+", rest)]
+    yes_words = [w for w in rest_words if FILLER_WORD.match(w) and w.lower() not in ("i", "so", "and")]
+    if rest_words and len(yes_words) == len([w for w in rest_words if w.lower() not in ("i", "so", "and")]) and yes_words:
+        return "strip", " ".join(yes_words).strip()
     return "confirm", (f"{text} [speech recognition is unsure: the caller may not have said {model}. It was not "
-                       f"mentioned before and was not asked about. Do not switch to {model}; briefly ask whether "
-                       f"they meant the {model}, then continue with your last question.]")
+                       f"mentioned before and was not asked about. Do not use or switch to {model} yet; briefly ask "
+                       f"whether they meant the {model}, then continue with your last question.]")
 
 
 YES_ONLY_WORD = re.compile(r"^(?:yes|yeah|yep|ya|ok(?:ay)?|right|sure|please|fine|haan?|ha|ji|hm+|जी|हाँ|हां|हा|हो|ओके|ठीक|है|achha|अच्छा|thik|theek|hai|chalega|चलेगा|bilkul|बिल्कुल|हो|होय|चालेल)$", re.I)

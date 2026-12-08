@@ -143,7 +143,7 @@ def test_invented_car_name_with_yeah_is_answered_as_yeah():
 
 def test_lone_unmentioned_car_name_is_confirmed_not_switched():
     kind, note = guards.phantom_model("Brezza.", _named, "Namaste! How can I help you today?", "")
-    assert kind == "confirm" and "do not switch" in note.lower()
+    assert kind == "confirm" and "did you mean" not in note and "do not use" in note.lower()
 
 
 def test_real_car_names_are_left_alone():
@@ -298,3 +298,23 @@ def test_every_variant_claim_in_a_follow_up_sentence_is_checked_too():
     g = claims.Grounding(mf.entry_answer("Brezza"))
     assert claims.check("Yes, the Brezza comes with an electric sunroof.", g) is None
     assert claims.check("It is available across the range, though the page does not say which variants.", g)
+
+
+# Her report 8 Dec: "if our words aren't clear, it assumes the car names". A car name that was not clearly said and
+# was not already in the call is confirmed before it is used.
+def test_unclear_short_turn_with_a_new_car_name_is_confirmed():
+    for heard in ["Brezza the um", "Baleno okay the", "uh Fronx then", "Ertiga. Hello?", "Dzire sorry what"]:
+        fix = guards.phantom_model(heard, _named, CITY_Q, EARLIER)
+        assert fix and fix[0] == "confirm", heard
+
+
+def test_car_switch_mid_call_by_a_short_unclear_turn_is_confirmed():
+    swift_call = "I want a Swift test drive in Pune. Sure, which centre in Pune would you like?"
+    fix = guards.phantom_model("Baleno, Baner.", _named, "Which centre in Pune would you like?", swift_call)
+    assert fix and fix[0] == "confirm"
+
+
+def test_clear_requests_with_a_car_name_are_used_as_said():
+    for said in ["Brezza test drive please", "Swift ki kimat batao", "I want the Baleno instead", "Fronx mileage?",
+                 "मुझे Ertiga चाहिए", "Not Swift, Dzire"]:
+        assert guards.phantom_model(said, _named, CITY_Q, EARLIER) is None, said
