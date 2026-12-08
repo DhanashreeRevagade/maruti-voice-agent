@@ -1,6 +1,9 @@
 # Prints the newest calls from the live site's masked data feed, with a self-talk check (scripts/recent_calls.py).
 name: Recent calls
 on:
+  push:
+    branches: [fix/self-talk-diagnosis]
+    paths: ['.github/workflows/recent-calls.yml']
   workflow_dispatch:
     inputs:
       count:
@@ -11,4 +14,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scripts/recent_calls.py "https://maruti-voice-agent-web.vercel.app/api/data?fresh=1" "${{ inputs.count }}"
+      - run: python3 scripts/recent_calls.py "https://maruti-voice-agent-web.vercel.app/api/data?fresh=1" "${{ inputs.count || 8 }}"
