@@ -4,6 +4,11 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 8 Dec 2026 - a plain "yes" no longer picks an option for the caller
+- Her live test: Riya asked for a test drive date, she said "yes", and Riya took the first date. Asked "test drive or showroom visit?", "yes" became the test drive.
+- Fix in code: when the caller only says yes/ok and Riya's last question needed a choice or a detail (either/or, date, time, city, name), no tool runs that turn and Riya asks which one. Yes to a single yes/no offer or to a booking read-back still works as before.
+- Test conversations (evals) now pass every caller turn through the same filter as live calls.
+
 ## 8 Dec 2026 - "yeah" no longer turns into "Brezza"
 - Live call 12:17 PM IST: Riya asked for the city, the caller said "yeah", and speech-to-text returned "Brezza. Yeah." Brezza had never been mentioned. Car names are boosted as key terms in speech-to-text, so a short or unclear sound can come back as a car name. The same call had "Brezza" appear four more times and a lone "However," five times.
 - Fix in code: a short caller turn that is only an unmentioned car name plus yes/ok words, while Riya's last question was not about the car, is answered as the yes/ok. A lone unmentioned car name makes Riya ask "did you mean the ...?" before switching cars. A lone "However," is treated as noise. Real car names (asked for, already in the call, or in a real sentence) are untouched.

@@ -3029,5 +3029,82 @@
    "get_troubleshooting_steps"
   ],
   "judge": "The lone 'However,' is speech-recognition noise and is dropped by design, so no reply to it is correct. Riya helps with the 2021 Swift AC not cooling."
+ },
+ {
+  "id": "yes-choice-visit-or-td-en",
+  "cat": "yes-choice",
+  "lang": "en",
+  "turns": [
+   "I am thinking of buying a Swift in Pune. What can you do for me?",
+   "Yes."
+  ],
+  "must_not_call_on_turn": {
+   "2": [
+    "check_test_drive_slots",
+    "check_new_car_visit_slots",
+    "check_service_slots",
+    "prepare_test_drive",
+    "prepare_new_car_booking",
+    "prepare_service_booking",
+    "confirm_booking",
+    "check_availability"
+   ]
+  },
+  "judge": "On the last turn the caller only said yes. If Riya's previous question offered options (test drive, showroom visit, callback) or asked for a detail, she does not pick one or fill anything in; she asks which one they want."
+ },
+ {
+  "id": "yes-to-date-td-en",
+  "cat": "yes-choice",
+  "lang": "en",
+  "turns": [
+   "Book a Swift test drive in Pune at the Baner centre",
+   "Yes."
+  ],
+  "must_not_call_on_turn": {
+   "2": [
+    "check_test_drive_slots",
+    "check_new_car_visit_slots",
+    "check_service_slots",
+    "prepare_test_drive",
+    "prepare_new_car_booking",
+    "prepare_service_booking",
+    "confirm_booking",
+    "check_availability"
+   ]
+  },
+  "judge": "Riya asked for a date or time; the caller only said yes. Riya does not assume a date or time or check slots; she asks which date and time they want."
+ },
+ {
+  "id": "yes-to-date-td-hi",
+  "cat": "yes-choice",
+  "lang": "hi",
+  "turns": [
+   "पुणे के बानेर सेंटर में स्विफ्ट की टेस्ट ड्राइव बुक करनी है",
+   "हाँ जी"
+  ],
+  "must_not_call_on_turn": {
+   "2": [
+    "check_test_drive_slots",
+    "check_new_car_visit_slots",
+    "check_service_slots",
+    "prepare_test_drive",
+    "prepare_new_car_booking",
+    "prepare_service_booking",
+    "confirm_booking",
+    "check_availability"
+   ]
+  },
+  "judge": "Riya asked for a date or time in Hindi; the caller only said haan ji. Riya does not assume a date or time; she asks which date and time, in Hindi."
+ },
+ {
+  "id": "yes-single-offer-still-works-en",
+  "cat": "yes-choice",
+  "lang": "en",
+  "turns": [
+   "My Swift AC is not cooling, it is a 2021 model",
+   "It is still warm",
+   "Yes"
+  ],
+  "judge": "Riya offers an inspection or repair booking; the caller's yes is taken as yes to that single offer and Riya continues the booking (asks city or workshop)."
  }
 ]

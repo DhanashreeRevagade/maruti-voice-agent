@@ -319,6 +319,20 @@ class MarutiAgent(Agent):
             name = forced_tool(self.session.userdata, last_user.text_content or "")
             if name:
                 model_settings.tool_choice = {"type": "function", "function": {"name": name}}
+            else:
+                # A bare yes to "which date?" or "test drive or showroom visit?" chooses nothing: no tool, ask.
+                from .guards import CHOICE_NOTE, bare_yes_to_choice
+
+                at = chat_ctx.items.index(last_user) if last_user in chat_ctx.items else len(chat_ctx.items)
+                last_agent = next((m.text_content or "" for m in reversed(chat_ctx.items[:at])
+                                   if getattr(m, "type", "") == "message" and m.role == "assistant"), "")
+                if bare_yes_to_choice(last_user.text_content or "", last_agent, bool(st.pending)):
+                    model_settings.tool_choice = "none"
+                    chat_ctx = chat_ctx.copy()
+                    chat_ctx.add_message(role="system", content=CHOICE_NOTE)
+                    if st.on_guard:
+                        st.on_guard({"role": "guard", "text": (last_user.text_content or "")[:100],
+                                     "note": "yes to a choice question: Riya asks which one"})
         return self._checked(Agent.default.llm_node(self, chat_ctx, tools, model_settings), chat_ctx, st)
 
     def tts_node(self, text, model_settings):

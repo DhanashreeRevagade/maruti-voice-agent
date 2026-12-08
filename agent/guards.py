@@ -293,6 +293,37 @@ def phantom_model(user_text: str, named_models, last_agent_text: str, earlier_te
                        f"they meant the {model}, then continue with your last question.]")
 
 
+YES_ONLY_WORD = re.compile(r"^(?:yes|yeah|yep|ya|ok(?:ay)?|right|sure|please|fine|haan?|ha|ji|hm+|जी|हाँ|हां|हा|हो|ओके|ठीक|है|achha|अच्छा|thik|theek|hai|chalega|चलेगा|bilkul|बिल्कुल|हो|होय|चालेल)$", re.I)
+EITHER_OR = re.compile(r"\bor\b|\bya\b|(?<![\u0900-\u097F])(?:या|किंवा)(?![\u0900-\u097F])", re.I)
+YES_NO_OR = re.compile(r"\bor (?:would|do|should|shall|is|if|not|no|anything|something|another|a different|change)\b|"
+                       r"या (?:नहीं|कुछ और|कोई और|दूसरा|बदल)|किंवा (?:नाही|दुसर)", re.I)
+OPEN_Q = re.compile(r"\b(?:which|what|when|where|kaun|kaunsa|kis|kab|kahan|kya time)\b|कौन|किस|कब|कहाँ|कहां|कोणत|कधी|कुठे|"
+                    r"\b(?:date|time|day|city|centre|center|name|number|model)\b|तारीख|दिन|समय|टाइम|शहर|नाम|नाव|नंबर|वेळ|मॉडल", re.I)
+
+
+def bare_yes_to_choice(user_text: str, last_agent_text: str, pending: bool = False) -> bool:
+    """A plain yes/ok to a question that needs a choice or a detail (either/or, date, time, city, name).
+    It picks nothing: Riya must ask which one (her live test 8 Dec: "yes" to "which date?" booked the first
+    date; "yes" to "test drive or showroom visit?" chose the test drive). A yes to a single yes/no offer,
+    or to a booking read-back, still counts."""
+    words = re.findall(r"[\w\u0900-\u097F]+", user_text or "")
+    if pending or not words or len(words) > 4 or not all(YES_ONLY_WORD.match(w) for w in words):
+        return False
+    text = (last_agent_text or "").strip()
+    if "?" not in text:
+        return False
+    head = text[:text.rindex("?")]
+    q = re.split(r"[.!?।]\s+", head)[-1]
+    if YES_NO_OR.search(q):
+        return False  # "Is 10 AM okay, or would you like another time?" - yes means 10 AM
+    return bool(EITHER_OR.search(q) or OPEN_Q.search(q))
+
+
+CHOICE_NOTE = ("The caller only said yes/ok. Riya's last question needed a choice or a detail, so this yes chooses "
+               "nothing: do not pick an option, date, time, city or any detail for them and do not call a tool. "
+               "Briefly ask which one they want, repeating the options if there were any.")
+
+
 def is_echo(user_text: str, recent_agent_text: str) -> bool:
     """True when the caller's 'speech' is mostly words Riya just said (her voice from the speakers)."""
     u = _words(user_text)

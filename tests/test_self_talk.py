@@ -209,3 +209,34 @@ def test_bare_car_name_gets_the_verified_brief():
     guards.forced_tool(st2, "I want to book a test drive in Pune")
     st2.user_turns = 2
     assert guards.forced_tool(st2, "Brezza") != "get_model_details"
+
+
+# Her live test 8 Dec: "yes" to a date question booked the first date; "yes" to "test drive or showroom visit?"
+# chose the test drive. A bare yes chooses nothing.
+def test_bare_yes_to_either_or_or_open_question_chooses_nothing():
+    asks = [
+        "Would you like to book a test drive or visit the showroom?",
+        "Which date would you like for the test drive?",
+        "The free dates are 9 Dec and 10 Dec. Which one works for you?",
+        "What time suits you?",
+        "Which city are you in?",
+        "आप test drive बुक करना चाहेंगे या showroom visit?",
+        "किस तारीख को आना चाहेंगे?",
+        "Would you prefer morning or evening?",
+        "Do you want a showroom visit or a sales callback?",
+    ]
+    for q in asks:
+        for yes in ["Yes.", "yes please", "ok", "haan ji", "हाँ", "Okay, okay."]:
+            assert guards.bare_yes_to_choice(yes, q), (yes, q)
+
+
+def test_yes_to_a_single_offer_still_counts():
+    for q in ["Shall I book a test drive for you?", "Would you like me to check the slots?",
+              "Is 10 AM okay, or would you like another time?", "Swift, 9 Dec at 11 AM, Pune Baner. Shall I confirm?",
+              "क्या मैं बुक कर दूँ?"]:
+        assert not guards.bare_yes_to_choice("Yes", q), q
+    # a booking read-back waiting for yes
+    assert not guards.bare_yes_to_choice("Yes", "Which one? Shall I confirm?", pending=True)
+    # an actual answer is not a bare yes
+    assert not guards.bare_yes_to_choice("Yes, the test drive", "Test drive or showroom visit?")
+    assert not guards.bare_yes_to_choice("10 December", "Which date?")
