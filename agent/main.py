@@ -402,8 +402,8 @@ class MarutiAgent(Agent):
             log.warning("claim guard blocked: %s | %s", why, sentence.strip()[:200])
             if st.on_guard:
                 st.on_guard({"role": "guard", "text": sentence.strip()[:300], "note": why})
-            if replaced:
-                return ""
+            if replaced or why.startswith("claim about every variant"):
+                return ""  # an extra "on every variant" sentence is simply left out; the rest stands
             replaced = True
             if stuck or safety_turn:
                 # never the same fallback twice in a row; a stuck caller gets a person

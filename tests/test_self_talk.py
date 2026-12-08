@@ -290,3 +290,11 @@ def test_every_variant_claims_need_the_source_to_say_so():
     # a verified no names every variant too
     gf = claims.Grounding(mf.entry_answer("Fronx"))
     assert claims.check("No, the Fronx does not have a sunroof on any variant.", gf) is None
+
+
+def test_every_variant_claim_in_a_follow_up_sentence_is_checked_too():
+    from agent.knowledge import model_facts as mf
+
+    g = claims.Grounding(mf.entry_answer("Brezza"))
+    assert claims.check("Yes, the Brezza comes with an electric sunroof.", g) is None
+    assert claims.check("It is available across the range, though the page does not say which variants.", g)
