@@ -324,3 +324,10 @@ def test_a_statement_about_the_callers_own_car_is_clear():
     # eval 8 Dec: "It is a 2021 Swift" (after AC trouble) got "did you mean a Swift?"
     for said in ["It is a 2021 Swift", "It's a Swift", "2019 Baleno", "मेरी Swift है"]:
         assert guards.phantom_model(said, _named, "Does the air feel cooler now, or is it still warm?", "AC not cooling") is None, said
+
+
+def test_info_requests_in_marathi_and_hindi_are_clear():
+    # gate 8 Dec: "मला Brezza बद्दल माहिती द्या" (tell me about the Brezza) got "did you mean the Brezza?"
+    greet = "नमस्ते! मैं Riya, Maruti Suzuki से। आज मैं आपकी क्या मदद कर सकती हूँ?"
+    for said in ["मला Brezza बद्दल माहिती द्या", "Brezza के बारे में बताइए", "Brezza ki jankari do", "Swift dikhao"]:
+        assert guards.phantom_model(said, _named, greet, "") is None, said

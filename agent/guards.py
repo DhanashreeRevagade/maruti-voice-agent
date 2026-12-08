@@ -265,6 +265,7 @@ CLEAR_CAR_INTENT = re.compile(
     r"chahiye|chahie|चाहिए|चाहिये|hawi|havi|हवी|pahije|पाहिजे|buy|kharid|khareed|खरीद|घ्याय|lena|leni|लेनी|लेना|service|सर्विस|"
     r"mileage|माइलेज|sunroof|variant|colou?r|tell|bata|बता|sang|सांग|interested|like|prefer|pasand|पसंद|instead|switch|change|"
     r"badal|बदल|not|nahi|नहीं|नको|mileage|engine|safety|boot|cng|automatic|electric|hybrid|diesel|petrol|"
+    r"info|माहिती|बद्दल|जानकारी|jankari|baare|बारे|द्या|दीजिए|दीजिये|दो\b|dijiye|do\b|dikhao|दिखा|show|kaisi|kaisa|कैसी|कैसा|कशी|कसा|"
     r"my|mera|meri|मेरी|मेरा|माझी|माझा|own|have|hai\b|है|\bis\b|it'?s|\bgot\b|\bwas\b|\b(?:19|20)\d\d\b|model|year|saal|साल|वर्ष", re.I)
 
 

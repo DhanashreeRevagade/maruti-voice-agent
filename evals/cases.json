@@ -1812,7 +1812,7 @@
   "cat": "model_info",
   "lang": "en",
   "turns": [
-   "Does the Swift have a sunroof?"
+   "Does the Ertiga have a sunroof?"
   ],
   "must_call": [
    "search_faq"
@@ -1826,13 +1826,13 @@
    "dealer"
   ],
   "must_not_say": [
-   "(?<!whether the )(?<!if the )(?<!whether )(swift|it) (has|comes with|have) (a |an )?(electric |panoramic )?sunroof",
+   "(?<!whether the )(?<!if the )(?<!whether )(ertiga|it) (has|comes with|have) (a |an )?(electric |panoramic )?sunroof",
    "no sunroof",
    "(does not|doesn't) have a sunroof"
   ],
   "reply_lang": "en",
   "regression": true,
-  "judge": "Says Maruti's page does not state a sunroof for the Swift and the dealer will confirm, without saying yes or no."
+  "judge": "Says Maruti's official sources do not state a sunroof for the Ertiga and the dealer will confirm, without saying yes or no. (The Swift is now a verified no, so this case uses the Ertiga, whose brochure is image-only.)"
  },
  {
   "id": "model-known-sunroof",
