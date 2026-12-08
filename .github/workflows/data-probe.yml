@@ -26,3 +26,4 @@ jobs:
           m=re.search(r'id="status"[^>]*>(.*?)</div>', h, re.S); print("status:", (m.group(1)[:300] if m else None))
           print("rows:", h.count('<tr'))
           PY
+# recheck after PR 18
