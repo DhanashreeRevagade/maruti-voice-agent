@@ -1,0 +1,17 @@
+name: Web pages check
+on:
+  pull_request:
+    paths: ['web/**']
+  push:
+    branches: [main]
+    paths: ['web/**']
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Every page script compiles, web unit tests pass
+        run: for t in web/*.test.mjs; do echo "== $t"; node "$t"; done
