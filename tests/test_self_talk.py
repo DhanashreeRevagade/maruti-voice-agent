@@ -63,3 +63,17 @@ def test_real_turns_from_the_8_dec_calls():
         dropped = guards.is_noise(text) or guards.is_stray_backchannel(text, speaking, since, last) or (
             (speaking or since < 4.0) and guards.is_echo(text, last))
         assert dropped != answer, text
+
+
+def test_free_slot_then_read_back_in_the_same_turn(tmp_path):
+    # gate case cat-self-correction-prepare: after the forced slot check said 11:30 is free, the model asked for
+    # the name again instead of reading back; the prepare tool is now forced in the same turn
+    st = ctx(tmp_path).userdata
+    d = slots.open_dates()[1].isoformat()
+    t = f"Booking 11 baje ki kar do, actually nahi, 11:30. Swift test drive Pune Kothrud {d}, Asha 9876543210"
+    st.user_turns += 1
+    guards.note_user_text(st, t)
+    assert guards.forced_tool(st, t) == "check_test_drive_slots"
+    st.prepare_next = "prepare_test_drive"  # what check_availability sets when the time is free
+    assert guards.forced_tool(st, t) == "prepare_test_drive"
+    assert guards.forced_tool(st, t) is None  # once only

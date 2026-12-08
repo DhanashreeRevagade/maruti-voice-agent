@@ -163,6 +163,12 @@ def forced_tool(state: CallState, user_text: str) -> str | None:
     note_user_text(state, user_text)
     drop_stale_pending(state, user_text)
     if state.forced_at_turn == state.user_turns:
+        # Same turn, next step: the forced slot check found the requested time free and the caller already gave
+        # a number, so the read-back (prepare tool) follows at once instead of re-asking details.
+        nxt = state.prepare_next
+        if nxt and not state.pending and any(norm_phone(r) for t in state.said for r in phone_runs(t)):
+            state.prepare_next = ""
+            return nxt
         return None
     state.last_user_text = user_text
     pick = None
