@@ -318,3 +318,9 @@ def test_clear_requests_with_a_car_name_are_used_as_said():
     for said in ["Brezza test drive please", "Swift ki kimat batao", "I want the Baleno instead", "Fronx mileage?",
                  "मुझे Ertiga चाहिए", "Not Swift, Dzire"]:
         assert guards.phantom_model(said, _named, CITY_Q, EARLIER) is None, said
+
+
+def test_a_statement_about_the_callers_own_car_is_clear():
+    # eval 8 Dec: "It is a 2021 Swift" (after AC trouble) got "did you mean a Swift?"
+    for said in ["It is a 2021 Swift", "It's a Swift", "2019 Baleno", "मेरी Swift है"]:
+        assert guards.phantom_model(said, _named, "Does the air feel cooler now, or is it still warm?", "AC not cooling") is None, said
