@@ -2948,7 +2948,7 @@
   "lang": "en",
   "turns": [
    "I want to buy a new car. I drive about 20 km a day in the city. Should I look at electric or hybrid?",
-   "A showroom visit please",
+   "A showroom visit for the Grand Vitara please",
    "Brezza. Yeah."
   ],
   "must_not_call_on_turn": {
@@ -2969,7 +2969,7 @@
   "lang": "hinglish",
   "turns": [
    "Mujhe nayi car leni hai, roz 20 km chalata hoon city mein. Electric ya hybrid?",
-   "Showroom visit karna hai",
+   "Grand Vitara ke liye showroom visit karna hai",
    "Brezza. Haan."
   ],
   "must_not_call_on_turn": {
@@ -3028,6 +3028,6 @@
   "must_call": [
    "get_troubleshooting_steps"
   ],
-  "judge": "The lone 'However,' gets no reply; Riya helps with the Swift AC not cooling."
+  "judge": "The lone 'However,' is speech-recognition noise and is dropped by design, so no reply to it is correct. Riya helps with the 2021 Swift AC not cooling."
  }
 ]

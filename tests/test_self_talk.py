@@ -191,3 +191,21 @@ def test_riya_asking_for_the_model_keeps_the_car_name():
     # eval run 8 Dec: "Which city ... and do you have a preferred model in mind?" -> "Brezza. Yeah." is a real answer
     q = "Sure, I can help you book a showroom visit. Which city would you like to visit, and do you have a preferred model in mind?"
     assert guards.phantom_model("Brezza. Yeah.", _named, q, EARLIER) is None
+
+
+def test_bare_car_name_gets_the_verified_brief():
+    # eval 8 Dec: "I want to buy a new car" -> "which model?" -> "Brezza" got "no verified info"
+    from agent.usecases.base import CallState
+    from test_tools import KB
+
+    st = CallState(call_id="x", store=None, kb=KB)
+    st.user_turns = 1
+    guards.forced_tool(st, "I want to buy a new car")
+    st.user_turns = 2
+    assert guards.forced_tool(st, "Brezza") == "get_model_details"
+    # answering "which car?" inside a test drive booking keeps the booking going
+    st2 = CallState(call_id="y", store=None, kb=KB)
+    st2.user_turns = 1
+    guards.forced_tool(st2, "I want to book a test drive in Pune")
+    st2.user_turns = 2
+    assert guards.forced_tool(st2, "Brezza") != "get_model_details"
