@@ -223,8 +223,12 @@ BACKCHANNEL = re.compile(
     r"^\W*(?:yes|yeah|yep|ok(?:ay)?|right|sure|hmm+|haan?|ha|ji|जी|हाँ|हां|हा|ओके|ठीक|achha|अच्छा|हो)\W*$", re.I)
 
 
+# Speech-to-text fills silence or room noise with a lone "However," (8 Dec call: five times in one call).
+STT_FILLER = re.compile(r"^\W*(?:i\W+)?however\W*$", re.I)
+
+
 def is_noise(user_text: str) -> bool:
-    return bool(NOISE_ONLY.match(user_text or "")) or not _words(user_text or "") and not re.search(r"\d", user_text or "")
+    return bool(NOISE_ONLY.match(user_text or "")) or bool(STT_FILLER.match(user_text or "")) or not _words(user_text or "") and not re.search(r"\d", user_text or "")
 
 
 def is_stray_backchannel(user_text: str, agent_speaking: bool, since_stop: float, last_agent_text: str) -> bool:
@@ -234,6 +238,44 @@ def is_stray_backchannel(user_text: str, agent_speaking: bool, since_stop: float
         return False
     asked = (last_agent_text or "").rstrip().endswith(("?", "।?")) or "?" in (last_agent_text or "")[-120:]
     return (agent_speaking or since_stop < 1.5) and not asked
+
+
+FILLER_WORD = re.compile(r"^(?:yes|yeah|yep|ok(?:ay)?|right|sure|hmm+|haan?|ha|ji|i|so|and|जी|हाँ|हां|हा|ओके|ठीक|achha|अच्छा|हो)$", re.I)
+CAR_QUESTION = re.compile(r"model|\bcars?\b|vehicle|which one|गाड़ी|गाडी|कार|मॉडल|मोडल", re.I)
+
+
+def phantom_model(user_text: str, named_models, last_agent_text: str, earlier_text: str) -> tuple[str, str] | None:
+    """A car name that speech-to-text invented. The model names are boosted as key terms, so a short "yeah"
+    or a noise can come back as "Brezza. Yeah." (live call 8 Dec 2026, 12:17 PM IST: Brezza was never said,
+    Riya had asked for the city, and she then talked about the Brezza).
+
+    Only for a short turn (at most 4 words) that is one model name plus nothing but yes/ok words, when Riya's
+    last question was not about the car and the model was not mentioned earlier in the call.
+    Returns ("strip", rest) when a yes/ok remains (answer that), ("confirm", note) for a lone name (ask before
+    switching cars), else None."""
+    text = (user_text or "").strip()
+    models = named_models(text) if text else []
+    if len(models) != 1 or len(text.split()) > 4:
+        return None
+    model = models[0]
+    if CAR_QUESTION.search((last_agent_text or "")[-160:]):
+        return None
+    flat = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())  # noqa: E731
+    if model == "e VITARA" and "evitara" in flat(earlier_text) or flat(model) in flat(earlier_text) or \
+            model == "Grand Vitara" and "vitara" in flat(earlier_text):
+        return None
+    pattern = r"\W*".join(re.escape(ch) for ch in re.sub(r"[^A-Za-z0-9]", "", model))
+    rest = re.sub(pattern, " ", text, flags=re.I)
+    if model == "Grand Vitara":
+        rest = re.sub(r"vitara", " ", rest, flags=re.I)
+    rest_words = [w for w in re.findall(r"[\wऀ-ॿ]+", rest)]
+    if any(not FILLER_WORD.match(w) for w in rest_words):
+        return None
+    if [w for w in rest_words if w.lower() not in ("i", "so", "and")]:
+        return "strip", " ".join(rest_words).strip()
+    return "confirm", (f"{text} [speech recognition is unsure: the caller may not have said {model}. It was not "
+                       f"mentioned before and was not asked about. Do not switch to {model}; briefly ask whether "
+                       f"they meant the {model}, then continue with your last question.]")
 
 
 def is_echo(user_text: str, recent_agent_text: str) -> bool:

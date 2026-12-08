@@ -241,6 +241,19 @@ class MarutiAgent(Agent):
         if just_spoke and is_echo(text, f"{st.recent_agent_text} {st.speaking_text}"):
             log.info("dropped echo turn: %s", text[:80])
             raise StopResponse()
+        # A car name the speech-to-text invented ("Brezza. Yeah." for a plain "yeah"): answer the "yeah",
+        # or ask before switching cars, instead of talking about a car the caller never mentioned.
+        from .guards import phantom_model
+
+        kb = getattr(st, "kb", None)
+        if kb is not None and hasattr(kb, "named_models"):
+            earlier = " ".join(getattr(m, "text_content", "") or "" for m in turn_ctx.items
+                               if getattr(m, "type", "") == "message" and m.role in ("user", "assistant")
+                               and m is not new_message and getattr(m, "id", None) != getattr(new_message, "id", 0))
+            fix = phantom_model(text, kb.named_models, st.speaking_text or st.recent_agent_text[-200:], earlier)
+            if fix:
+                log.info("phantom model in caller turn %r -> %s", text[:60], fix[0])
+                new_message.content = [fix[1]]
 
     def llm_node(self, chat_ctx, tools, model_settings):
         # Language limit enforced in code: if the latest customer message is in a script we

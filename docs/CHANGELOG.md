@@ -4,6 +4,10 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 8 Dec 2026 - "yeah" no longer turns into "Brezza"
+- Live call 12:17 PM IST: Riya asked for the city, the caller said "yeah", and speech-to-text returned "Brezza. Yeah." Brezza had never been mentioned. Car names are boosted as key terms in speech-to-text, so a short or unclear sound can come back as a car name. The same call had "Brezza" appear four more times and a lone "However," five times.
+- Fix in code: a short caller turn that is only an unmentioned car name plus yes/ok words, while Riya's last question was not about the car, is answered as the yes/ok. A lone unmentioned car name makes Riya ask "did you mean the ...?" before switching cars. A lone "However," is treated as noise. Real car names (asked for, already in the call, or in a real sentence) are untouched.
+
 ## 8 Dec 2026 - /data page shows again
 - Cause: one missing ")" in the calls table script of web/data.html (added with the 8 Dec /data speed fix). The browser refused the whole page script, so the page stayed empty while the data feed itself was healthy (HTTP 200, 59 calls, about 4.5 s fresh, 0.3 s cached). No rows needed to be removed.
 - Fix: the line is rewritten plainly. New check web/pages.test.mjs compiles every inline page script; it runs with the Python tests and in a new "Web pages check" workflow on every pull request that touches web/.

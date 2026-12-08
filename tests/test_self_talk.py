@@ -122,3 +122,61 @@ def test_thanks_is_added_after_a_booking_if_the_model_forgot(tmp_path):
     assert "Thank you" in out
     out = _run_checked(st, "BOOKED (status: success). Booking ID TD-1.", ["Thank you, it is confirmed."])
     assert out.count("Thank") == 1
+
+
+# Live call 8 Dec 2026, 12:17 PM IST: Riya asked for the city, the caller said "yeah", speech-to-text returned
+# "Brezza. Yeah." (car names are boosted key terms) and Riya talked about the Brezza, never mentioned before.
+CITY_Q = "Okay, I am here to help. Which city would you like for the visit?"
+EARLIER = ("Help me choose between electric and ice cars. With 20 km daily running, the e VITARA electric or a "
+           "strong hybrid like the Grand Vitara would suit you well. Would you like a showroom visit or a sales callback?")
+
+
+def _named(t):
+    from agent.knowledge.base import KeywordKB
+    return KeywordKB.named_models(None, t)
+
+
+def test_invented_car_name_with_yeah_is_answered_as_yeah():
+    assert guards.phantom_model("Brezza. Yeah.", _named, CITY_Q, EARLIER) == ("strip", "Yeah")
+    assert guards.phantom_model("Brezza. I", _named, CITY_Q, EARLIER) is not None
+
+
+def test_lone_unmentioned_car_name_is_confirmed_not_switched():
+    kind, note = guards.phantom_model("Brezza.", _named, "Namaste! How can I help you today?", "")
+    assert kind == "confirm" and "do not switch" in note.lower()
+
+
+def test_real_car_names_are_left_alone():
+    # the car was asked about
+    assert guards.phantom_model("Brezza.", _named, "Which car are you interested in?", "") is None
+    # the car was already part of the call
+    assert guards.phantom_model("Grand Vitara, yes", _named, CITY_Q, EARLIER) is None
+    assert guards.phantom_model("Brezza.", _named, CITY_Q, "Tell me about the Brezza") is None
+    # a real sentence about a car
+    assert guards.phantom_model("I want the Brezza", _named, CITY_Q, EARLIER) is None
+    assert guards.phantom_model("Swift test drive in Pune tomorrow", _named, CITY_Q, EARLIER) is None
+
+
+def test_lone_however_is_speech_to_text_filler():
+    for t in ["However,", "I However,", "however"]:
+        assert guards.is_noise(t), t
+    assert not guards.is_noise("However, I want a Swift")
+
+
+def test_turn_hook_rewrites_the_invented_car_turn():
+    import asyncio
+    import types
+
+    from agent.knowledge.base import KeywordKB
+    from agent.main import MarutiAgent
+
+    kb = types.SimpleNamespace(named_models=lambda t: KeywordKB.named_models(None, t))
+    st = types.SimpleNamespace(agent_stopped_at=0.0, agent_speaking=False, speaking_text="", kb=kb,
+                               recent_agent_text=EARLIER + " " + CITY_Q)
+    me = types.SimpleNamespace(session=types.SimpleNamespace(userdata=st))
+    msg = lambda role, text: types.SimpleNamespace(type="message", role=role, text_content=text, id=role + text)  # noqa: E731
+    history = types.SimpleNamespace(items=[msg("user", "Help me choose between electric and ice cars"),
+                                           msg("assistant", EARLIER), msg("assistant", CITY_Q)])
+    new = msg("user", "Brezza. Yeah.")
+    asyncio.run(MarutiAgent.on_user_turn_completed(me, history, new))
+    assert new.content == ["Yeah"]
