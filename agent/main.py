@@ -241,8 +241,34 @@ class MarutiAgent(Agent):
         if just_spoke and is_echo(text, f"{st.recent_agent_text} {st.speaking_text}"):
             log.info("dropped echo turn: %s", text[:80])
             raise StopResponse()
+        # A car name the speech-to-text invented ("Brezza. Yeah." for a plain "yeah"): answer the "yeah",
+        # or ask before switching cars, instead of talking about a car the caller never mentioned.
+        from .guards import phantom_model
+
+        # The transcript keeps the caller's words as heard; only what the model reads is corrected (llm_node).
+        kb = getattr(st, "kb", None)
+        if kb is not None and hasattr(kb, "named_models"):
+            before = [m for m in turn_ctx.items
+                      if getattr(m, "type", "") == "message" and m.role in ("user", "assistant")
+                      and m is not new_message and getattr(m, "id", None) != getattr(new_message, "id", 0)]
+            last_agent = next((m.text_content or "" for m in reversed(before) if m.role == "assistant"), "")
+            fix = phantom_model(text, kb.named_models, last_agent or st.recent_agent_text[-200:],
+                                " ".join(m.text_content or "" for m in before))
+            if fix:
+                log.info("phantom model in caller turn %r -> %s", text[:60], fix[0])
+                st.heard_as[text.strip()] = fix[1]
+                if st.on_guard:
+                    st.on_guard({"role": "guard", "text": text.strip()[:300],
+                                 "note": "car name likely misheard: " + ("read as " + fix[1] if fix[0] == "strip" else "Riya asks to confirm")})
 
     def llm_node(self, chat_ctx, tools, model_settings):
+        # Caller turns whose car name was invented by speech-to-text are read as corrected, on every turn.
+        heard_as = getattr(self.session.userdata, "heard_as", None)
+        if heard_as:
+            chat_ctx = chat_ctx.copy()
+            for it in chat_ctx.items:
+                if getattr(it, "type", "") == "message" and it.role == "user" and (it.text_content or "").strip() in heard_as:
+                    it.content = [heard_as[(it.text_content or "").strip()]]
         # Language limit enforced in code: if the latest customer message is in a script we
         # don't serve, the model gets an explicit instruction for this turn only.
         last_user = next((m for m in reversed(chat_ctx.items)
@@ -290,9 +316,27 @@ class MarutiAgent(Agent):
         if last_user:
             from .guards import forced_tool
 
-            name = forced_tool(self.session.userdata, last_user.text_content or "")
+            name = None
+            if "[speech recognition is unsure:" in (last_user.text_content or ""):
+                model_settings.tool_choice = "none"  # an unclear car name: Riya only asks "did you mean ...?"
+            else:
+                name = forced_tool(self.session.userdata, last_user.text_content or "")
             if name:
                 model_settings.tool_choice = {"type": "function", "function": {"name": name}}
+            if not name and model_settings.tool_choice != "none":
+                # A bare yes to "which date?" or "test drive or showroom visit?" chooses nothing: no tool, ask.
+                from .guards import CHOICE_NOTE, bare_yes_to_choice
+
+                at = chat_ctx.items.index(last_user) if last_user in chat_ctx.items else len(chat_ctx.items)
+                last_agent = next((m.text_content or "" for m in reversed(chat_ctx.items[:at])
+                                   if getattr(m, "type", "") == "message" and m.role == "assistant"), "")
+                if bare_yes_to_choice(last_user.text_content or "", last_agent, bool(st.pending)):
+                    model_settings.tool_choice = "none"
+                    chat_ctx = chat_ctx.copy()
+                    chat_ctx.add_message(role="system", content=CHOICE_NOTE)
+                    if st.on_guard:
+                        st.on_guard({"role": "guard", "text": (last_user.text_content or "")[:100],
+                                     "note": "yes to a choice question: Riya asks which one"})
         return self._checked(Agent.default.llm_node(self, chat_ctx, tools, model_settings), chat_ctx, st)
 
     def tts_node(self, text, model_settings):
@@ -362,8 +406,8 @@ class MarutiAgent(Agent):
             log.warning("claim guard blocked: %s | %s", why, sentence.strip()[:200])
             if st.on_guard:
                 st.on_guard({"role": "guard", "text": sentence.strip()[:300], "note": why})
-            if replaced:
-                return ""
+            if replaced or why.startswith("claim about every variant"):
+                return ""  # an extra "on every variant" sentence is simply left out; the rest stands
             replaced = True
             if stuck or safety_turn:
                 # never the same fallback twice in a row; a stuck caller gets a person

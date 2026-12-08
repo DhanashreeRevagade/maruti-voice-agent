@@ -445,11 +445,11 @@
     ],
     [
      "Sunroof",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -478,9 +478,7 @@
    ],
    "missing": [
     "Ground clearance",
-    "Crash test rating",
-    "Sunroof",
-    "ADAS"
+    "Crash test rating"
    ],
    "conflicts": [
     "power (68.5 PS vs 66 bhp)"
@@ -1026,11 +1024,11 @@
     ],
     [
      "Sunroof",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -1058,9 +1056,7 @@
     ]
    ],
    "missing": [
-    "Crash test rating",
-    "Sunroof",
-    "ADAS"
+    "Crash test rating"
    ],
    "conflicts": [
     "starting price in page metadata"
@@ -1285,7 +1281,7 @@
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -1314,7 +1310,6 @@
    ],
    "missing": [
     "Colours",
-    "ADAS",
     "Colour names"
    ],
    "conflicts": [
@@ -2172,7 +2167,7 @@
     ],
     [
      "Sunroof",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "ADAS",
@@ -2205,8 +2200,7 @@
    ],
    "missing": [
     "Ground clearance",
-    "Crash test rating",
-    "Sunroof"
+    "Crash test rating"
    ],
    "conflicts": [],
    "variants": [
@@ -2411,11 +2405,11 @@
     ],
     [
      "Sunroof",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -2443,9 +2437,7 @@
     ]
    ],
    "missing": [
-    "Crash test rating",
-    "Sunroof",
-    "ADAS"
+    "Crash test rating"
    ],
    "conflicts": [
     "variant count (13 vs 14)"
@@ -2648,7 +2640,7 @@
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -2676,8 +2668,7 @@
     ]
    ],
    "missing": [
-    "Crash test rating",
-    "ADAS"
+    "Crash test rating"
    ],
    "conflicts": [],
    "variants": [
@@ -2961,11 +2952,11 @@
     ],
     [
      "Sunroof",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -2993,9 +2984,7 @@
     ]
    ],
    "missing": [
-    "Crash test rating",
-    "Sunroof",
-    "ADAS"
+    "Crash test rating"
    ],
    "conflicts": [],
    "variants": [
@@ -3147,11 +3136,11 @@
     ],
     [
      "Sunroof",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "ADAS",
-     ""
+     "not offered: no variant in the official brochure's feature list has it (checked 8 Dec 2026)"
     ],
     [
      "Price range",
@@ -3179,9 +3168,7 @@
     ]
    ],
    "missing": [
-    "Crash test rating",
-    "Sunroof",
-    "ADAS"
+    "Crash test rating"
    ],
    "conflicts": [],
    "variants": [

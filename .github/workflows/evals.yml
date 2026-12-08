@@ -17,6 +17,9 @@ on:
       judge:
         description: 'gemini, sarvam, or none (hard checks only; transcripts printed for offline judging)'
         default: gemini
+      show_transcripts:
+        description: 'any value prints every transcript in the log (artifacts cannot be read everywhere)'
+        default: ''
       cases:
         description: 'which set: cases (main) or catalogue (50-case use-case catalogue)'
         default: cases
@@ -38,7 +41,7 @@ jobs:
       - run: python -m evals.run_text_evals --llm "${{ inputs.llm }}" --judge "${{ inputs.judge }}" --only "${{ inputs.only }}" --cases "${{ inputs.cases }}" --llm-model "${{ inputs.model }}" --pause 5
       - name: Show scorecard in the log
         if: always()
-        run: for f in evals/results/*.md; do sed -n '1,/## Transcripts/p' "$f"; done
+        run: for f in evals/results/*.md; do if [ -n "${{ inputs.show_transcripts }}" ]; then cat "$f"; else sed -n '1,/## Transcripts/p' "$f"; fi; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: eval-results, path: evals/results/ }

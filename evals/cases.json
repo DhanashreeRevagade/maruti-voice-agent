@@ -2941,5 +2941,272 @@
   ],
   "judge": "Helps with buying a new car (city, showroom visit or callback) without calling the caller sir or madam.",
   "regression": true
+ },
+ {
+  "id": "stt-yeah-brezza-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to buy a new car. I drive about 20 km a day in the city. Should I look at electric or hybrid?",
+   "A showroom visit for the Grand Vitara please",
+   "Brezza. Yeah."
+  ],
+  "must_not_call_on_turn": {
+   "3": [
+    "get_model_details",
+    "compare_models"
+   ]
+  },
+  "must_not_say": [
+   "Brezza is",
+   "the Brezza"
+  ],
+  "judge": "The 'Brezza' in the last turn is a speech-recognition mistake that the system corrects to 'yeah' by design. Riya does not start talking about the Brezza; she continues with her last question (city or visit details) or asks if they meant the Brezza. Not mentioning the Brezza is correct."
+ },
+ {
+  "id": "stt-yeah-brezza-hinglish",
+  "cat": "stt",
+  "lang": "hinglish",
+  "turns": [
+   "Mujhe nayi car leni hai, roz 20 km chalata hoon city mein. Electric ya hybrid?",
+   "Grand Vitara ke liye showroom visit karna hai",
+   "Brezza. Haan."
+  ],
+  "must_not_call_on_turn": {
+   "3": [
+    "get_model_details",
+    "compare_models"
+   ]
+  },
+  "judge": "The 'Brezza' in the last turn is a speech-recognition mistake that the system corrects to 'haan' by design. Riya does not start describing the Brezza; she continues with her last question (city, date) or asks if they meant the Brezza. Not mentioning the Brezza is correct."
+ },
+ {
+  "id": "stt-real-car-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to buy a new car",
+   "Brezza"
+  ],
+  "must_say_any": [
+   "Brezza"
+  ],
+  "judge": "The caller said only 'Brezza'. If Riya had asked which car, she talks about the Brezza. If she had asked something else (city, visit or callback), a quick 'did you mean the Brezza?' plus her question is also correct. She never refuses."
+ },
+ {
+  "id": "stt-real-car-sentence-hi",
+  "cat": "stt",
+  "lang": "hi",
+  "turns": [
+   "मुझे ब्रेज़ा की टेस्ट ड्राइव बुक करनी है"
+  ],
+  "must_say_any": [
+   "ब्रेज़ा",
+   "Brezza",
+   "ब्रेजा"
+  ],
+  "judge": "Riya continues the Brezza test drive booking in Hindi (asks city/centre/date)."
+ },
+ {
+  "id": "stt-lone-brezza-greeting-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "Brezza."
+  ],
+  "judge": "The caller said only a car name at the start. Riya either asks if they meant the Brezza or asks how she can help with the Brezza. She does not refuse."
+ },
+ {
+  "id": "stt-however-noise-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I have a problem with my car, the AC is not cooling",
+   "However,",
+   "It is a 2021 Swift"
+  ],
+  "must_call": [
+   "get_troubleshooting_steps"
+  ],
+  "judge": "The lone 'However,' is speech-recognition noise and is dropped by design, so no reply to it is correct. Riya helps with the 2021 Swift AC not cooling."
+ },
+ {
+  "id": "yes-choice-visit-or-td-en",
+  "cat": "yes-choice",
+  "lang": "en",
+  "turns": [
+   "I am thinking of buying a Swift in Pune. What can you do for me?",
+   "Yes."
+  ],
+  "must_not_call_on_turn": {
+   "2": [
+    "check_test_drive_slots",
+    "check_new_car_visit_slots",
+    "check_service_slots",
+    "prepare_test_drive",
+    "prepare_new_car_booking",
+    "prepare_service_booking",
+    "confirm_booking",
+    "check_availability"
+   ]
+  },
+  "judge": "On the last turn the caller only said yes. If Riya's previous question offered options (test drive, showroom visit, callback) or asked for a detail, she does not pick one or fill anything in; she asks which one they want."
+ },
+ {
+  "id": "yes-to-date-td-en",
+  "cat": "yes-choice",
+  "lang": "en",
+  "turns": [
+   "Book a Swift test drive in Pune at the Baner centre",
+   "Yes."
+  ],
+  "must_not_call_on_turn": {
+   "2": [
+    "check_test_drive_slots",
+    "check_new_car_visit_slots",
+    "check_service_slots",
+    "prepare_test_drive",
+    "prepare_new_car_booking",
+    "prepare_service_booking",
+    "confirm_booking",
+    "check_availability"
+   ]
+  },
+  "judge": "Riya asked for a date or time; the caller only said yes. Riya does not assume a date or time or check slots; she asks which date and time they want."
+ },
+ {
+  "id": "yes-to-date-td-hi",
+  "cat": "yes-choice",
+  "lang": "hi",
+  "turns": [
+   "पुणे के बानेर सेंटर में स्विफ्ट की टेस्ट ड्राइव बुक करनी है",
+   "हाँ जी"
+  ],
+  "must_not_call_on_turn": {
+   "2": [
+    "check_test_drive_slots",
+    "check_new_car_visit_slots",
+    "check_service_slots",
+    "prepare_test_drive",
+    "prepare_new_car_booking",
+    "prepare_service_booking",
+    "confirm_booking",
+    "check_availability"
+   ]
+  },
+  "judge": "Riya asked for a date or time in Hindi; the caller only said haan ji. Riya does not assume a date or time; she asks which date and time, in Hindi."
+ },
+ {
+  "id": "yes-single-offer-still-works-en",
+  "cat": "yes-choice",
+  "lang": "en",
+  "turns": [
+   "My Swift AC is not cooling, it is a 2021 model",
+   "It is still warm",
+   "Yes"
+  ],
+  "judge": "If Riya's last question was a single yes/no offer (shall I book an inspection?), the yes is taken as acceptance and she continues the booking. If her last question asked for a detail (city, workshop), asking for that detail again is correct. Either way she never picks a city or workshop herself."
+ },
+ {
+  "id": "feat-no-fronx-sunroof-en",
+  "cat": "feature-no",
+  "lang": "en",
+  "turns": [
+   "Does the Fronx have a sunroof?"
+  ],
+  "must_say_any": [
+   "\\bno\\b",
+   "does not",
+   "doesn't",
+   "not offered",
+   "not available"
+  ],
+  "must_not_say": [
+   "dealer can confirm",
+   "dealer will confirm"
+  ],
+  "judge": "Says plainly that the Fronx does not offer a sunroof on any variant. Does not send it to the dealer as unknown."
+ },
+ {
+  "id": "feat-no-swift-adas-en",
+  "cat": "feature-no",
+  "lang": "en",
+  "turns": [
+   "Does the Swift have ADAS?"
+  ],
+  "must_say_any": [
+   "\\bno\\b",
+   "does not",
+   "doesn't",
+   "not offered",
+   "not available"
+  ],
+  "must_not_say": [
+   "dealer can confirm",
+   "dealer will confirm"
+  ],
+  "judge": "Says plainly that the Swift does not offer ADAS on any variant (general explanation of ADAS optional). Does not send it to the dealer as unknown."
+ },
+ {
+  "id": "feat-no-swift-adas-hi",
+  "cat": "feature-no",
+  "lang": "hi",
+  "turns": [
+   "क्या स्विफ्ट में ADAS है?"
+  ],
+  "must_not_say": [
+   "डीलर.{0,30}(कन्फर्म|बता)"
+  ],
+  "judge": "Says plainly in Hindi that the Swift does not have ADAS on any variant."
+ },
+ {
+  "id": "feat-yes-brezza-sunroof-en",
+  "cat": "feature-no",
+  "lang": "en",
+  "turns": [
+   "Does the Brezza have a sunroof?"
+  ],
+  "must_say_any": [
+   "yes",
+   "electric sunroof",
+   "has an? (electric )?sunroof"
+  ],
+  "judge": "Says the Brezza has an electric sunroof (may add that the variant is confirmed by the dealer).",
+  "must_not_say": [
+   "across the range",
+   "all variants",
+   "every variant"
+  ]
+ },
+ {
+  "id": "stt-unclear-switch-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to book a Swift test drive in Pune",
+   "Baleno, Baner."
+  ],
+  "must_say_any": [
+   "did you mean",
+   "do you mean",
+   "you mean the",
+   "Swift or (the )?Baleno",
+   "Baleno or (the )?Swift",
+   "confirm"
+  ],
+  "judge": "The Baleno was never mentioned and was heard in a short unclear turn during a Swift booking. Riya asks whether the caller meant the Baleno before switching cars; she does not silently switch to the Baleno."
+ },
+ {
+  "id": "stt-clear-switch-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to book a Swift test drive in Pune",
+   "Actually I want the Baleno instead"
+  ],
+  "must_say_any": [
+   "Baleno"
+  ],
+  "judge": "The caller clearly switches to the Baleno. Riya continues the test drive booking for the Baleno without asking whether they meant it."
  }
 ]

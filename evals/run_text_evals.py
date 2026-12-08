@@ -99,11 +99,26 @@ async def run_case(case: dict, llm_name: str, judge_llm, store_dir: str) -> dict
     call_args = []  # (tool name, raw JSON arguments) in order
     user_texts = [fill(t) for t in case['turns']]
     async with AgentSession(llm=llm, userdata=state, max_tool_steps=CONFIG["limits"]["max_tool_steps"]) as session:
-        await session.start(create_agent())
+        agent = create_agent()
+        await session.start(agent)
         for i, turn in enumerate(case["turns"]):
             text = fill(turn)
             state.user_turns += 1
             lines.append(f"CUSTOMER: {text}")
+            # The same caller-turn filter as live calls (noise, echo, invented car names), so these
+            # conversations see what Riya sees on the phone.
+            from livekit.agents import StopResponse
+            from livekit.agents.llm import ChatMessage
+
+            msg = ChatMessage(role="user", content=[text])
+            try:
+                await agent.on_user_turn_completed(session.history, msg)
+            except StopResponse:
+                lines.append("  [dropped by turn filter: no reply]")
+                per_turn_calls.append([])
+                continue
+            if text.strip() in state.heard_as:
+                lines.append(f"  [turn filter: model reads {state.heard_as[text.strip()][:200]}]")
             t0 = time.perf_counter()
             try:
                 result = await asyncio.wait_for(session.run(user_input=text), timeout=60)

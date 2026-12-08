@@ -93,6 +93,15 @@ NEEDS_Q = re.compile(r"lakh|लाख|budget|बजट|road|सड़क|रस�
                      r"hybrid|हाइब्रिड|automatic|ऑटोमैटिक|city|शहर|highway|हाईवे|km", re.I)
 
 
+def _only_name(user_text: str, model: str) -> bool:
+    """True when the turn is just the car name, with at most yes/ok words around it."""
+    pattern = r"\W*".join(re.escape(ch) for ch in re.sub(r"[^A-Za-z0-9]", "", model))
+    rest = re.sub(pattern, " ", user_text or "", flags=re.I)
+    if model == "Grand Vitara":
+        rest = re.sub(r"vitara", " ", rest, flags=re.I)
+    return all(FILLER_WORD.match(w) for w in re.findall(r"[\w\u0900-\u097F]+", rest))
+
+
 def _model_tool(state, user_text: str) -> str | None:
     """Two named models and a comparison -> compare_models. One named model and a request for its
     details -> get_model_details (which returns the short spoken brief). Else None (search_faq)."""
@@ -106,6 +115,12 @@ def _model_tool(state, user_text: str) -> str | None:
     if not models and getattr(state, "last_model", "") and len(user_text.split()) <= 12 and (VARIANT_Q.search(user_text) or OVERVIEW_Q.search(user_text)
                                                              or re.search(r"engine|interior|safety|colou?r|इंजन|रंग", user_text, re.I)):
         models = [state.last_model]  # "tell me its variants" right after talking about a model
+    if len(models) == 1 and _only_name(user_text, models[0]):
+        # A bare car name ("Brezza") outside a test drive or service booking: the verified brief, never the
+        # model's own words (eval 8 Dec: a bare "Brezza" got "no verified info" after an unchecked sentence).
+        recent = " ".join(getattr(state, "said", [])[-4:-1])
+        if not (TEST_DRIVE_WORDS.search(recent) or SERVICE_WORDS.search(recent)):
+            return "get_model_details"
     if len(models) == 1 and VARIANT_Q.search(user_text):
         two = COMPARE_Q.search(user_text) or (re.search(r"base|lowest|low.?end|बेस", user_text, re.I)
                                                and re.search(r"top|highest|high.?end|टॉप", user_text, re.I))
@@ -223,8 +238,12 @@ BACKCHANNEL = re.compile(
     r"^\W*(?:yes|yeah|yep|ok(?:ay)?|right|sure|hmm+|haan?|ha|ji|जी|हाँ|हां|हा|ओके|ठीक|achha|अच्छा|हो)\W*$", re.I)
 
 
+# Speech-to-text fills silence or room noise with a lone "However," (8 Dec call: five times in one call).
+STT_FILLER = re.compile(r"^\W*(?:i\W+)?however\W*$", re.I)
+
+
 def is_noise(user_text: str) -> bool:
-    return bool(NOISE_ONLY.match(user_text or "")) or not _words(user_text or "") and not re.search(r"\d", user_text or "")
+    return bool(NOISE_ONLY.match(user_text or "")) or bool(STT_FILLER.match(user_text or "")) or not _words(user_text or "") and not re.search(r"\d", user_text or "")
 
 
 def is_stray_backchannel(user_text: str, agent_speaking: bool, since_stop: float, last_agent_text: str) -> bool:
@@ -234,6 +253,86 @@ def is_stray_backchannel(user_text: str, agent_speaking: bool, since_stop: float
         return False
     asked = (last_agent_text or "").rstrip().endswith(("?", "।?")) or "?" in (last_agent_text or "")[-120:]
     return (agent_speaking or since_stop < 1.5) and not asked
+
+
+FILLER_WORD = re.compile(r"^(?:yes|yeah|yep|ok(?:ay)?|right|sure|hmm+|haan?|ha|ji|i|so|and|जी|हाँ|हां|हा|ओके|ठीक|achha|अच्छा|हो)$", re.I)
+CAR_QUESTION = re.compile(r"model|\bcars?\b|vehicle|which one|गाड़ी|गाडी|कार|मॉडल|मोडल", re.I)
+
+
+# Words that make a short turn a clear request about the car ("Brezza test drive", "Swift ki kimat").
+CLEAR_CAR_INTENT = re.compile(
+    r"book|test|drive|price|cost|kimat|keemat|कीमत|किंमत|daam|दाम|about|detail|feature|compare|\bvs\b|versus|want|need|"
+    r"chahiye|chahie|चाहिए|चाहिये|hawi|havi|हवी|pahije|पाहिजे|buy|kharid|khareed|खरीद|घ्याय|lena|leni|लेनी|लेना|service|सर्विस|"
+    r"mileage|माइलेज|sunroof|variant|colou?r|tell|bata|बता|sang|सांग|interested|like|prefer|pasand|पसंद|instead|switch|change|"
+    r"badal|बदल|not|nahi|नहीं|नको|mileage|engine|safety|boot|cng|automatic|electric|hybrid|diesel|petrol|"
+    r"my|mera|meri|मेरी|मेरा|माझी|माझा|own|have|hai\b|है|\bis\b|it'?s|\bgot\b|\bwas\b|\b(?:19|20)\d\d\b|model|year|saal|साल|वर्ष", re.I)
+
+
+def phantom_model(user_text: str, named_models, last_agent_text: str, earlier_text: str) -> tuple[str, str] | None:
+    """A car name that speech-to-text may have invented. The model names are boosted as key terms, so a short
+    "yeah", a noise or unclear words can come back as a car name (live call 8 Dec 2026, 12:17 PM IST: "Brezza.
+    Yeah." for "yeah"; her report the same day: unclear words turn into car names).
+
+    Rule: a car name that was not clearly said and was not already in the call is confirmed before it is used.
+    Applies to a short turn (at most 5 words) with one model name that was not mentioned earlier in the call, when
+    Riya's last question was not about the car and the other words make no clear request about it.
+    Returns ("strip", rest) when only yes/ok words remain (answer that), ("confirm", note) when Riya must ask
+    "did you mean ...?" before using the name, else None (the name is used as said)."""
+    text = (user_text or "").strip()
+    models = named_models(text) if text else []
+    if len(models) != 1 or len(text.split()) > 5:
+        return None
+    model = models[0]
+    if CAR_QUESTION.search((last_agent_text or "")[-160:]):
+        return None
+    flat = lambda t: re.sub(r"[^a-z0-9]", "", (t or "").lower())  # noqa: E731
+    if model == "e VITARA" and "evitara" in flat(earlier_text) or flat(model) in flat(earlier_text) or \
+            model == "Grand Vitara" and "vitara" in flat(earlier_text):
+        return None
+    pattern = r"\W*".join(re.escape(ch) for ch in re.sub(r"[^A-Za-z0-9]", "", model))
+    rest = re.sub(pattern, " ", text, flags=re.I)
+    if model == "Grand Vitara":
+        rest = re.sub(r"vitara", " ", rest, flags=re.I)
+    if CLEAR_CAR_INTENT.search(rest):
+        return None  # "Brezza test drive", "Swift ki kimat": a clear request, used as said
+    rest_words = [w for w in re.findall(r"[\w\u0900-\u097F]+", rest)]
+    yes_words = [w for w in rest_words if FILLER_WORD.match(w) and w.lower() not in ("i", "so", "and")]
+    if rest_words and len(yes_words) == len([w for w in rest_words if w.lower() not in ("i", "so", "and")]) and yes_words:
+        return "strip", " ".join(yes_words).strip()
+    return "confirm", (f"{text} [speech recognition is unsure: the caller may not have said {model}. It was not "
+                       f"mentioned before and was not asked about. Do not use or switch to {model} yet; briefly ask "
+                       f"whether they meant the {model}, then continue with your last question.]")
+
+
+YES_ONLY_WORD = re.compile(r"^(?:yes|yeah|yep|ya|ok(?:ay)?|right|sure|please|fine|haan?|ha|ji|hm+|जी|हाँ|हां|हा|हो|ओके|ठीक|है|achha|अच्छा|thik|theek|hai|chalega|चलेगा|bilkul|बिल्कुल|हो|होय|चालेल)$", re.I)
+EITHER_OR = re.compile(r"\bor\b|\bya\b|(?<![\u0900-\u097F])(?:या|किंवा)(?![\u0900-\u097F])", re.I)
+YES_NO_OR = re.compile(r"\bor (?:would|do|should|shall|is|if|not|no|anything|something|another|a different|change)\b|"
+                       r"या (?:नहीं|कुछ और|कोई और|दूसरा|बदल)|किंवा (?:नाही|दुसर)", re.I)
+OPEN_Q = re.compile(r"\b(?:which|what|when|where|kaun|kaunsa|kis|kab|kahan|kya time)\b|कौन|किस|कब|कहाँ|कहां|कोणत|कधी|कुठे|"
+                    r"\b(?:date|time|day|city|centre|center|name|number|model)\b|तारीख|दिन|समय|टाइम|शहर|नाम|नाव|नंबर|वेळ|मॉडल", re.I)
+
+
+def bare_yes_to_choice(user_text: str, last_agent_text: str, pending: bool = False) -> bool:
+    """A plain yes/ok to a question that needs a choice or a detail (either/or, date, time, city, name).
+    It picks nothing: Riya must ask which one (her live test 8 Dec: "yes" to "which date?" booked the first
+    date; "yes" to "test drive or showroom visit?" chose the test drive). A yes to a single yes/no offer,
+    or to a booking read-back, still counts."""
+    words = re.findall(r"[\w\u0900-\u097F]+", user_text or "")
+    if pending or not words or len(words) > 4 or not all(YES_ONLY_WORD.match(w) for w in words):
+        return False
+    text = (last_agent_text or "").strip()
+    if "?" not in text:
+        return False
+    head = text[:text.rindex("?")]
+    q = re.split(r"[.!?।]\s+", head)[-1]
+    if YES_NO_OR.search(q):
+        return False  # "Is 10 AM okay, or would you like another time?" - yes means 10 AM
+    return bool(EITHER_OR.search(q) or OPEN_Q.search(q))
+
+
+CHOICE_NOTE = ("The caller only said yes/ok. Riya's last question needed a choice or a detail, so this yes chooses "
+               "nothing: do not pick an option, date, time, city or any detail for them and do not call a tool. "
+               "Briefly ask which one they want, repeating the options if there were any.")
 
 
 def is_echo(user_text: str, recent_agent_text: str) -> bool:

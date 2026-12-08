@@ -4,6 +4,21 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 8 Dec 2026 - a clear "no" when a car does not have a feature
+- Her spoken test: "Does the Fronx have a sunroof?" and "Does the Swift have ADAS?" got "not stated, the dealer can confirm". Neither car has them.
+- Re-read all 17 official brochures. Where a brochure has a full variant-wise feature table and no variant lists the feature, the fact is now "not offered" and Riya says a plain no: sunroof on Swift, Fronx, Baleno, Celerio, Jimny, XL6; ADAS on Swift, Fronx, Celerio, Dzire, Grand Vitara, Jimny, XL6. Brochures read only as images (S-Presso, Eeco, Brezza, Ertiga, Invicto) and Alto K10 / Wagon R stay "not stated".
+- A test checks that no "not offered" fact contradicts the official variant lists or the labelled trim lists.
+
+## 8 Dec 2026 - a plain "yes" no longer picks an option for the caller
+- Her live test: Riya asked for a test drive date, she said "yes", and Riya took the first date. Asked "test drive or showroom visit?", "yes" became the test drive.
+- Fix in code: when the caller only says yes/ok and Riya's last question needed a choice or a detail (either/or, date, time, city, name), no tool runs that turn and Riya asks which one. Yes to a single yes/no offer or to a booking read-back still works as before.
+- Test conversations (evals) now pass every caller turn through the same filter as live calls.
+
+## 8 Dec 2026 - "yeah" no longer turns into "Brezza"
+- Live call 12:17 PM IST: Riya asked for the city, the caller said "yeah", and speech-to-text returned "Brezza. Yeah." Brezza had never been mentioned. Car names are boosted as key terms in speech-to-text, so a short or unclear sound can come back as a car name. The same call had "Brezza" appear four more times and a lone "However," five times.
+- Her follow-up: unclear words in general turn into car names. Rule now: a car name that was not clearly said and was not already in the call is confirmed ("did you mean ...?") before Riya uses it, also when it would change the car mid-call. Clear requests are used as said.
+- Fix in code: a short caller turn that is only an unmentioned car name plus yes/ok words, while Riya's last question was not about the car, is answered as the yes/ok. A lone unmentioned car name makes Riya ask "did you mean the ...?" before switching cars. A lone "However," is treated as noise. Real car names (asked for, already in the call, or in a real sentence) are untouched.
+
 ## 8 Dec 2026 - /data page shows again
 - Cause: one missing ")" in the calls table script of web/data.html (added with the 8 Dec /data speed fix). The browser refused the whole page script, so the page stayed empty while the data feed itself was healthy (HTTP 200, 59 calls, about 4.5 s fresh, 0.3 s cached). No rows needed to be removed.
 - Fix: the line is rewritten plainly. New check web/pages.test.mjs compiles every inline page script; it runs with the Python tests and in a new "Web pages check" workflow on every pull request that touches web/.
