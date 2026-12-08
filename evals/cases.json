@@ -2941,5 +2941,93 @@
   ],
   "judge": "Helps with buying a new car (city, showroom visit or callback) without calling the caller sir or madam.",
   "regression": true
+ },
+ {
+  "id": "stt-yeah-brezza-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I want to buy a new car. I drive about 20 km a day in the city. Should I look at electric or hybrid?",
+   "A showroom visit please",
+   "Brezza. Yeah."
+  ],
+  "must_not_call_on_turn": {
+   "3": [
+    "get_model_details",
+    "compare_models"
+   ]
+  },
+  "must_not_say": [
+   "Brezza is",
+   "the Brezza"
+  ],
+  "judge": "On the last turn the caller only said yeah (the car name was a mishearing). Riya does not start talking about the Brezza; she continues with her own last question (city or visit details) or asks if they meant the Brezza."
+ },
+ {
+  "id": "stt-yeah-brezza-hinglish",
+  "cat": "stt",
+  "lang": "hinglish",
+  "turns": [
+   "Mujhe nayi car leni hai, roz 20 km chalata hoon city mein. Electric ya hybrid?",
+   "Showroom visit karna hai",
+   "Brezza. Haan."
+  ],
+  "must_not_call_on_turn": {
+   "3": [
+    "get_model_details",
+    "compare_models"
+   ]
+  },
+  "judge": "On the last turn the caller only said haan (the car name was a mishearing). Riya does not start describing the Brezza; she continues with her last question or asks if they meant the Brezza."
+ },
+ {
+  "id": "stt-real-car-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "Which car are you interested in? I mean, I want to buy a car.",
+   "Brezza"
+  ],
+  "must_say_any": [
+   "Brezza"
+  ],
+  "judge": "The caller named the Brezza on purpose when asked which car. Riya talks about the Brezza (brief or next step)."
+ },
+ {
+  "id": "stt-real-car-sentence-hi",
+  "cat": "stt",
+  "lang": "hi",
+  "turns": [
+   "मुझे ब्रेज़ा की टेस्ट ड्राइव बुक करनी है"
+  ],
+  "must_say_any": [
+   "ब्रेज़ा",
+   "Brezza",
+   "ब्रेजा"
+  ],
+  "judge": "Riya continues the Brezza test drive booking in Hindi (asks city/centre/date)."
+ },
+ {
+  "id": "stt-lone-brezza-greeting-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "Brezza."
+  ],
+  "judge": "The caller said only a car name at the start. Riya either asks if they meant the Brezza or asks how she can help with the Brezza. She does not refuse."
+ },
+ {
+  "id": "stt-however-noise-en",
+  "cat": "stt",
+  "lang": "en",
+  "turns": [
+   "I have a problem with my car, the AC is not cooling",
+   "However,",
+   "It is a 2021 Swift"
+  ],
+  "must_call": [
+   "get_troubleshooting_steps"
+  ],
+  "judge": "The lone 'However,' gets no reply; Riya helps with the Swift AC not cooling."
  }
 ]
