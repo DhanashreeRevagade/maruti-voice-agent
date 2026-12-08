@@ -16,6 +16,9 @@ Also: "sir or madam" is removed before speaking, and a booking request that alre
 and time always checks slots first (the deploy gate case that blocked the 7 Dec fixes). New Actions workflow
 "Recent calls" prints the newest calls from the masked feed with a self-talk flag per call.
 
+/data and /admin keep the last good copy in the browser and show it, with its time, when the Sheet read is
+slow or fails (instead of an error); the edge cache may also serve the last good copy for up to a day on errors.
+
 ## 7 Dec 2026 (evening) - live-call feedback round 2: why the same problems came back
 
 Root causes (each now has a permanent regression test, see `docs/RULES_NOT_TO_REGRESS.md`):

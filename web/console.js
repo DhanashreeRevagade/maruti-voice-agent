@@ -21,17 +21,34 @@ function when(t) {
 }
 const istDay = (t) => { const d = toDate(t); return d ? new Date(d.getTime() + 19800000).toISOString().slice(0, 10) : 'unknown'; };
 let _cache = null;
+// The last good copy is kept in this browser, so a slow or failed Sheet read shows that copy (with its time)
+// instead of an error, also after a page reload or a restart of the browser.
+const SAVED_KEY = 'riya-data-v1';
+function savedCopy() {
+  try { const s = JSON.parse(localStorage.getItem(SAVED_KEY) || 'null'); return s && s.data && s.data.ok ? s : null; } catch (e) { return null; }
+}
+function withSaved(failed) {
+  const s = savedCopy();
+  if (!s || (failed && failed.error === 'setup')) return failed;
+  return { ...s.data, stale: true, saved_at: s.saved_at,
+    stale_reason: 'Live data is slow right now, so this is the last copy, from ' + when(s.saved_at) + '. It refreshes by itself every minute.' };
+}
 async function loadData(fresh) {
   if (_cache && !fresh) return _cache;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 35000);  // never hang: after 35 s say so and offer a retry
+  const timer = setTimeout(() => ctl.abort(), 20000);  // never hang: after 20 s fall back to the last copy
+  let d;
   try {
     const r = await fetch('/api/data', { cache: 'no-store', signal: ctl.signal });
-    _cache = await r.json();
+    d = await r.json();
   } catch (e) {
-    _cache = { ok: false, error: 'network', message: e && e.name === 'AbortError'
+    d = { ok: false, error: 'network', message: e && e.name === 'AbortError'
       ? 'The data took too long to load. Please press Refresh in a minute.' : 'Could not load the data: ' + e.message };
   } finally { clearTimeout(timer); }
+  if (d && d.ok && !d.stale) {
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify({ saved_at: d.fetched_at || new Date().toISOString(), data: d })); } catch (e) { /* storage full or blocked */ }
+  }
+  _cache = d && d.ok ? d : withSaved(d);
   return _cache;
 }
 function banner(d) {

@@ -46,3 +46,20 @@ def test_full_booking_details_force_the_slot_check(tmp_path):
     st.user_turns += 1
     guards.note_user_text(st, t)
     assert guards.forced_tool(st, t) == "check_service_slots"
+
+
+def test_real_turns_from_the_8_dec_calls():
+    """Turns copied from the 7:08 AM and 8:42 AM IST calls of 8 Dec. Each (text, Riya speaking?, seconds since she
+    stopped, her last words) is what the echo guard saw; the expected result is whether Riya should answer."""
+    q = "Which city would you like to visit, and would you prefer a showroom visit or a sales callback?"
+    seen = [
+        ("Brezza.", False, 2.1, "आज मैं आपकी क्या मदद कर सकती हूँ?", True),
+        ("Yes.", True, 0.0, BREZZA, False),          # heard 0.3 s into her Brezza reply, cut her off
+        ("Ah.", False, 0.8, q, False),
+        ("Un.", False, 1.2, "Sure, take your time. Would you like to visit a showroom?", False),
+        ("I want to buy a new car", False, 40.0, q, True),  # a tap on the "Buy a new car" button: a real turn
+    ]
+    for text, speaking, since, last, answer in seen:
+        dropped = guards.is_noise(text) or guards.is_stray_backchannel(text, speaking, since, last) or (
+            (speaking or since < 4.0) and guards.is_echo(text, last))
+        assert dropped != answer, text
