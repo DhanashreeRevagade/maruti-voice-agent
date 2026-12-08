@@ -316,10 +316,14 @@ class MarutiAgent(Agent):
         if last_user:
             from .guards import forced_tool
 
-            name = forced_tool(self.session.userdata, last_user.text_content or "")
+            name = None
+            if "[speech recognition is unsure:" in (last_user.text_content or ""):
+                model_settings.tool_choice = "none"  # an unclear car name: Riya only asks "did you mean ...?"
+            else:
+                name = forced_tool(self.session.userdata, last_user.text_content or "")
             if name:
                 model_settings.tool_choice = {"type": "function", "function": {"name": name}}
-            else:
+            if not name and model_settings.tool_choice != "none":
                 # A bare yes to "which date?" or "test drive or showroom visit?" chooses nothing: no tool, ask.
                 from .guards import CHOICE_NOTE, bare_yes_to_choice
 
