@@ -1,0 +1,51 @@
+# Measurement only (no product change): how long the hosted agent takes to join a new room after
+# different idle gaps, with rooms that stay open long enough (120 s) to see a full cold start.
+name: Wake probe
+on:
+  push:
+    branches: [probe/wake-time]
+    paths: ['.github/workflows/wake-probe.yml']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q livekit-api
+      - name: Probe
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          GAPS: '0,300,600,900,1200,1800,2700'
+        run: |
+          python - <<'PY'
+          import asyncio, os, random, string, time
+          from livekit import api
+          async def probe(lk, label):
+              name = "warm-probe-" + "".join(random.choices(string.ascii_lowercase, k=6))
+              t0 = time.time()
+              await lk.room.create_room(api.CreateRoomRequest(name=name, empty_timeout=150, departure_timeout=5))
+              while time.time() - t0 < 140:
+                  try:
+                      ps = await lk.room.list_participants(api.ListParticipantsRequest(room=name))
+                  except Exception as e:
+                      print(f"{label}: room gone after {time.time() - t0:.1f} s ({e})", flush=True); return
+                  if ps.participants:
+                      print(f"{label}: agent joined after {time.time() - t0:.1f} s", flush=True)
+                      await asyncio.sleep(2)
+                      try: await lk.room.delete_room(api.DeleteRoomRequest(room=name))
+                      except Exception: pass
+                      return
+                  await asyncio.sleep(0.25)
+              print(f"{label}: agent did not join within 140 s", flush=True)
+          async def main():
+              lk = api.LiveKitAPI(os.environ["LIVEKIT_URL"].replace("wss://", "https://"),
+                                  os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+              for gap in [int(g) for g in os.environ["GAPS"].split(",")]:
+                  await asyncio.sleep(gap)
+                  await probe(lk, f"after {gap // 60} min idle")
+              await lk.aclose()
+          asyncio.run(main())
+          PY
