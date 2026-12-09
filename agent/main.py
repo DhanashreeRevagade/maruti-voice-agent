@@ -477,14 +477,57 @@ def create_agent() -> Agent:
 
 
 def is_warm_room(name: str) -> bool:
-    """Rooms the web page creates just to wake this server up (see web/api/token.js)."""
+    """Rooms created just to wake this server up (web/api/token.js, keep-awake workflow)."""
     return str(name or "").startswith("warm-")
+
+
+def is_probe_room(name: str) -> bool:
+    """Rooms the startup-latency workflow creates to measure how fast Riya joins."""
+    return str(name or "").startswith("probe-")
+
+
+async def mark_awake(ctx: JobContext, t_job: float) -> None:
+    """Tell the pinger, without joining the room, that this worker picked up the wake-up job."""
+    name = getattr(getattr(ctx.job, "room", None), "name", "") or ctx.room.name
+    log.info("warm-up job: worker is awake (%s)", name)
+    try:
+        from livekit import api
+
+        await asyncio.wait_for(ctx.api.room.update_room_metadata(
+            api.UpdateRoomMetadataRequest(room=name, metadata=json.dumps({"awake_at": t_job}))), 5)
+    except Exception:  # noqa: BLE001
+        log.debug("could not mark warm room", exc_info=True)
 
 
 def prewarm(proc: JobProcess) -> None:
     proc.userdata["vad"] = silero.VAD.load()
     k = CONFIG["knowledge"]
     proc.userdata["kb"] = get_knowledge_base(k["backend"], k["file"])
+    warm_call_setup(proc.userdata["vad"])
+    from . import greeting_audio
+    proc.userdata["greeting_frames"] = greeting_audio.load_frames(
+        GREETING, greeting_audio.current_voice(CONFIG["models"]["options"]))
+
+
+def warm_call_setup(vad) -> None:
+    """Do the slow one-time work of a call before any call arrives.
+
+    Measured 9 Dec: the first build of the ear/brain/voice in a fresh process spent ~2 s loading
+    the provider libraries, and every call ran in a fresh process, so every caller waited ~2 s
+    more for the greeting. Building them once here (and throwing the copies away) moves that
+    to the moment the server starts, while it waits for a call.
+    """
+    m = CONFIG["models"]
+    try:
+        build_stt(m["stt"], m["options"], vad)
+        build_llm(m["llm"], m["options"])
+        build_tts(m["tts"], m["options"])
+        create_agent()
+        from livekit.plugins import noise_cancellation
+
+        noise_cancellation.BVC()
+    except Exception:  # noqa: BLE001  (a failure here only means the first call is slower)
+        log.warning("call set-up warm-up failed", exc_info=True)
 
 
 server = AgentServer(setup_fnc=prewarm)
@@ -495,12 +538,18 @@ async def entrypoint(ctx: JobContext) -> None:
     t_job = time.time()
     # ctx.room.name is empty until the room is joined; the job itself carries the room name.
     if is_warm_room(getattr(getattr(ctx.job, "room", None), "name", "") or ctx.room.name):
-        # Wake-up ping from the web page (sent when someone opens it): booting this worker is
-        # the slow part of a first call on a sleeping deployment, so do only that and leave.
-        await ctx.connect()
-        log.info("warm-up job: worker is awake")
-        await asyncio.sleep(1)
+        # Wake-up ping (web page on open, and the Keep Riya awake schedule): booting this worker
+        # is the slow part of a first call on a sleeping deployment, so do only that. The worker
+        # never joins the room, so a ping uses none of the free plan's agent minutes; it marks
+        # the room instead, which is how the pinger measures how fast Riya woke up.
+        await mark_awake(ctx, t_job)
         ctx.shutdown(reason="warm-up")
+        return
+    if is_probe_room(getattr(getattr(ctx.job, "room", None), "name", "") or ctx.room.name):
+        # Measurement rooms (startup-latency workflow): join for a moment so the probe sees it.
+        await ctx.connect()
+        await asyncio.sleep(1)
+        ctx.shutdown(reason="probe")
         return
     await ctx.connect()
     started = time.time()
@@ -808,11 +857,17 @@ async def entrypoint(ctx: JobContext) -> None:
     asyncio.create_task(call_timer())
     asyncio.create_task(end_safety_net())
     # One short greeting that cannot be interrupted (so echo cannot cut it off and restart it).
+    # The greeting is a ready-made recording when one matches the current text and voice
+    # (agent/greeting_audio.py), which saves ~1.3 s of live voicing on every call.
+    from . import greeting_audio
+
+    frames = ctx.proc.userdata.get("greeting_frames")
+    boot["greeting_recorded"] = bool(frames)
     try:
-        await session.say(
-            GREETING,
-            allow_interruptions=False,
-        )
+        if frames:
+            await session.say(GREETING, audio=greeting_audio.play(frames), allow_interruptions=False)
+        else:
+            await session.say(GREETING, allow_interruptions=False)
     finally:
         greeting_done.set()
 

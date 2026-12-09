@@ -28,7 +28,7 @@ jobs:
           import asyncio, os, random, string, time
           from livekit import api
           async def probe(lk, label):
-              name = "warm-probe-" + "".join(random.choices(string.ascii_lowercase, k=6))
+              name = "probe-" + "".join(random.choices(string.ascii_lowercase, k=6))
               t0 = time.time()
               await lk.room.create_room(api.CreateRoomRequest(name=name, empty_timeout=20, departure_timeout=5))
               created = time.time() - t0
