@@ -39,9 +39,12 @@ export default async function handler(req, res) {
 }
 
 // Wake-up ping, sent when someone opens the page. On LiveKit's free plan the agent sleeps when no
-// call is running, and waking it takes 10-20 seconds. Creating a tiny "warm-" room makes LiveKit
-// start the agent while the visitor is still reading, so Start call is quick. The agent leaves
-// that room within a second. At most one ping every 30 s per server, 3 per visitor per 10 min.
+// call is running, and waking it took 30+ seconds on 9 Dec 2026. Creating a tiny "warm-" room
+// makes LiveKit start the agent while the visitor is still reading, so Start call is quick. The
+// agent never joins that room (no free agent minutes used). The room must outlive a full cold
+// start: with the old 20 s it closed before the agent arrived. At most one ping every 30 s per
+// server, 3 per visitor per 10 min. The "Keep Riya awake" workflow sends the same kind of room.
+const WARM_ROOM_SECONDS = 120;
 let lastWarm = 0;
 const warmHits = new Map();
 async function warm(res, ip) {
@@ -53,7 +56,7 @@ async function warm(res, ip) {
   const { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL } = process.env;
   try {
     const svc = new RoomServiceClient(LIVEKIT_URL.replace(/^ws/, 'http'), LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
-    await svc.createRoom({ name: 'warm-' + Math.random().toString(36).slice(2, 10), emptyTimeout: 20, departureTimeout: 5 });
+    await svc.createRoom({ name: 'warm-' + Math.random().toString(36).slice(2, 10), emptyTimeout: WARM_ROOM_SECONDS, departureTimeout: 5 });
     return res.status(200).json({ warm: 'sent' });
   } catch (e) {
     return res.status(200).json({ warm: 'failed' });

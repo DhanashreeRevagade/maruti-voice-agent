@@ -1,0 +1,60 @@
+# Keeps Riya's server from falling asleep on LiveKit's free plan, so a caller is not kept waiting
+# 30+ seconds after a quiet spell (9 Dec 2026). Every 5 minutes it opens a tiny "warm-" room; the
+# agent picks up the job and marks the room, but never joins it, so no free agent minutes are used.
+# It also prints how long Riya took to answer: about 1 s means she was awake, 20 s or more means
+# she had fallen asleep (GitHub sometimes starts scheduled runs late).
+# Free: public repositories do not pay for Actions minutes. Needs only the LiveKit secrets.
+name: Keep Riya awake
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q livekit-api
+      - name: Wake-up ping
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        run: |
+          python - <<'PY'
+          import asyncio, json, os, random, string, time
+          from livekit import api
+          async def main():
+              lk = api.LiveKitAPI(os.environ["LIVEKIT_URL"].replace("wss://", "https://"),
+                                  os.environ["LIVEKIT_API_KEY"], os.environ["LIVEKIT_API_SECRET"])
+              name = "warm-ka-" + "".join(random.choices(string.ascii_lowercase, k=6))
+              t0 = time.time()
+              await lk.room.create_room(api.CreateRoomRequest(name=name, empty_timeout=120, departure_timeout=5))
+              msg = "Riya did not answer within 100 s"
+              while time.time() - t0 < 100:
+                  rooms = await lk.room.list_rooms(api.ListRoomsRequest(names=[name]))
+                  if rooms.rooms and rooms.rooms[0].metadata:
+                      msg = f"Riya answered after {time.time() - t0:.1f} s"
+                      break
+                  if not rooms.rooms:
+                      msg = f"room closed after {time.time() - t0:.1f} s without an answer"
+                      break
+                  await asyncio.sleep(0.25)
+              print(msg, flush=True)
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                  f.write(msg + "\n")
+              try:
+                  await lk.room.delete_room(api.DeleteRoomRequest(room=name))
+              except Exception:
+                  pass
+              await lk.aclose()
+          asyncio.run(main())
+          PY
