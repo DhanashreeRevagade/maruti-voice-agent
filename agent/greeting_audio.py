@@ -66,7 +66,9 @@ async def _make() -> None:
     from .language import TTS_CODE
     from .main import CONFIG, GREETING
     from .providers.registry import build_tts
+    from livekit.agents.utils import http_context
 
+    http_context._new_session_ctx()  # plugins expect the worker's shared web session
     opts = CONFIG["models"]["options"]
     voice = current_voice(opts)
     tts, _ = build_tts(["sarvam"], opts)
@@ -86,6 +88,7 @@ async def _make() -> None:
                                 "seconds": round(len(pcm) / 2 / ch / rate, 2)}, ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8")
     await tts.aclose()
+    await http_context._close_http_ctx()
     print(f"saved {WAV.name}: {len(pcm) / 2 / ch / rate:.2f} s at {rate} Hz, voice {voice}")
 
 
