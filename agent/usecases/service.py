@@ -97,7 +97,7 @@ async def prepare_service_booking(
         if need:
             return need
     d = slots.norm_date(date) or errs.append("date must be today (if a slot is left) or one of the next 7 days")
-    t = slots.norm_time(time) or errs.append("time must be every 30 minutes, 9:30 AM to 5:30 PM")
+    t = slots.norm_time(time) or errs.append("time must be every 30 minutes, 9:30 AM to 6:30 PM")
     p = slots.norm_phone(mobile_number) or errs.append("mobile number must be 10 digits starting 6-9")
     if not customer_name.strip() or not car_model.strip():
         errs.append("name and car model are needed")

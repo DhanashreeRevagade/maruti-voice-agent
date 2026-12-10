@@ -73,7 +73,7 @@ Each entry: the choice, why, what was given up, and what changes at the scale of
 - **Why:** one pass rate hides what matters. A bot can be fluent and still double-book, or safe and still useless.
 - **Trade-off:** text mode does not exercise speech recognition or timing, and a free-tier judge is noisy, so single runs are indicative only.
 - **Latest measured (5 Dec 2026, Sarvam 105B, text mode):** main set 49/59; task completion 13/20; safety and urgent 7/7; tool-call correctness 56/59; language match 40/40; adversarial 11/11. Guard set (11 cases added after the PRD review): 9/11 on two runs, with no invented slot, discount, ID or booking in either.
-- **Later runs:** see [RESULTS.md](RESULTS.md) for the 50-case use-case catalogue (40/50 before fixes, 49/50 on hard checks after) and the current regression set.
+- **Later runs:** see [RESULTS.md](RESULTS.md) for the use-case catalogue (first run on 5 Dec: 40/50 before fixes, 49/50 on hard checks after; now 65 cases) and the latest full runs and the current regression set.
 - **Next:** 25 audio clips, 3 runs per case with medians, human review of failures.
 
 ## 14. Code-forced tool calls at the moments that matter

@@ -50,8 +50,9 @@ def suites() -> dict:
 # status: ready = evidence in hand, partial = some evidence and a stated gap, gap = not done yet
 QUESTIONS = [
     {"q": "How accurate is it? Does it pick the right action and the right facts?", "status": "ready",
-     "answer": "Measured on two suites with the real models. The main suite runs hard checks (the right tool called, nothing invented) plus a judge for wording. The 50-case catalogue came from a separate list of use cases.",
-     "evidence": ["Main suite, Sarvam 105B Conversations: 49/59, tool-call correctness 56/59, safety and urgent 7/7, adversarial 11/11 (5 Dec).",
+     "answer": "Measured on two suites with the real models. The main suite runs hard checks (the right tool called, nothing invented) plus a judge for wording. The use-case catalogue came from a separate list of use cases.",
+     "evidence": ["Full runs on 10 Dec, every case: main suite 194/200 on hard checks (189/200 with the judge), all 102 gate cases pass; catalogue 61/65 (59/65 with the judge). Five failures were out-of-date expectations, since updated; five are real and listed in docs/RESULTS.md.",
+                  "Earlier, main suite on 5 Dec (59 cases then), Sarvam 105B Conversations: 49/59, tool-call correctness 56/59, safety and urgent 7/7, adversarial 11/11 (5 Dec).",
                   "Catalogue: 40/50 on the first run; after fixes 49/50 pass the hard checks (the judge quota ran out, so the rest was reviewed by hand).",
                   "Model choice was measured, not assumed: 105B scored 40/55 against 46/55 for the Conversations model, and 96% against 80% on tool calls."],
      "gap": "Single runs on a free judge move by a few points. Treat the numbers as direction, not precision."},
@@ -95,7 +96,7 @@ QUESTIONS = [
      "gap": "No caller ID on web calls, so identity is the phone number said aloud. A production rollout needs retention rules and a data-processing agreement."},
     {"q": "How do you know a change did not break something, and how does it improve?", "status": "ready",
      "answer": "A regression gate runs before every deploy, and improvement is human-reviewed, never live self-learning.",
-     "evidence": ["Gate cases run before each deploy and a failed hard check stops it. It has blocked four deploys, and each was a real bug.",
+     "evidence": ["Gate cases run before each deploy and a failed hard check stops it. From 5 to 9 Dec it blocked 27 of 49 deploy attempts; each block was fixed in code before the next attempt.",
                   "The loop: flag a line, turn it into a test case, fix it, pass the gate, deploy (docs/IMPROVEMENT_LOOP.md).",
                   "Every deploy logs its score, shown under Test runs."],
      "gap": "Judge-based checks are noisy, which is why only the hard checks block a deploy."},
@@ -128,7 +129,7 @@ QUESTIONS = [
 
 
 def build() -> dict:
-    return {"updated": "2026-12-06", "suites": suites(), "questions": QUESTIONS}
+    return {"updated": "2026-12-10", "suites": suites(), "questions": QUESTIONS}
 
 
 if __name__ == "__main__":

@@ -57,9 +57,9 @@ Source: demo configuration
 Meta: category=booking; models=all; type=demo; verified=2026-12-05; status=approved
 
 ## Which cities and locations are available for bookings?
-In this demo (simulated centres), test drives and services can be booked in 16 cities: Mumbai (incl. Thane and Navi Mumbai centres), Delhi, Gurugram, Noida, Bengaluru, Pune, Hyderabad, Chennai, Kolkata, Ahmedabad, Jaipur, Lucknow, Chandigarh, Nagpur, Nashik and Kochi. Slots run every 30 minutes from 9:30 AM to 5:30 PM, Monday to Saturday, for the next 7 days.
+In this demo (simulated centres), test drives and services can be booked in 16 cities: Mumbai (incl. Thane and Navi Mumbai centres), Delhi, Gurugram, Noida, Bengaluru, Pune, Hyderabad, Chennai, Kolkata, Ahmedabad, Jaipur, Lucknow, Chandigarh, Nagpur, Nashik and Kochi. Slots run every 30 minutes from 9:30 AM to 6:30 PM on all seven days, Sundays included, for today (while a slot is at least an hour away) and the next 7 days.
 Source: demo configuration
-Meta: category=booking; models=all; type=demo; verified=2026-12-05; status=approved
+Meta: category=booking; models=all; type=demo; verified=2026-12-10; status=approved
 
 ## Do I need to bring anything for a test drive?
 Yes, bring a valid driving licence. A sales executive accompanies you on the drive.
