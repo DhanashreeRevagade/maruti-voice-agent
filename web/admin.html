@@ -49,7 +49,7 @@ function stackBar(parts, st) {
 }
 function lineChart(suites) {
   const names = Object.keys(suites);
-  if (!names.length) return '<div class="muted">No runs logged yet. They appear after each deploy gate or test run. Earlier results: main set 49/59, catalogue 40/50 (docs/RESULTS.md).</div>';
+  if (!names.length) return '<div class="muted">No runs logged yet. They appear after each deploy gate or test run. Latest full runs (10 Dec): main suite 194/200 on hard checks, catalogue 61/65 (docs/RESULTS.md).</div>';
   const colors = [C.blue, C.orange, C.aqua, C.violet];
   const all = names.flatMap((k) => suites[k]); const times = all.map((r) => (Metrics.parseTime(r.at) || new Date(0)).getTime());
   const t0 = Math.min(...times), t1 = Math.max(...times);
@@ -199,8 +199,8 @@ function renderTests() {
       bars(S.main.groups) + '<p class="muted">Languages: ' + S.main.languages.map((l) => esc(l[0]) + ' ' + l[1]).join(', ') + '. Latest logged run: ' + lastRun('cases') + '</p></div>' +
     '<div class="card"><h3>Use-case catalogue</h3><div class="sub">' + S.catalogue.total + ' cases from a separate list of what callers do.</div>' +
       bars(S.catalogue.groups) + '<p class="muted">Latest logged run: ' + lastRun('catalogue') + '</p></div>' +
-    '<div class="card"><h3>Measured results</h3><div class="sub">Real models, 5 Dec 2026 (docs/RESULTS.md)</div><div class="tw"><table><tbody>' +
-      suiteRow('Main suite', '49/59', 'safety 7/7, adversarial 11/11, language 40/40') + suiteRow('Catalogue', '40/50, then 49/50', 'first run, then hard checks after fixes') +
+    '<div class="card"><h3>Measured results</h3><div class="sub">Real models, every case, 10 Dec 2026 (docs/RESULTS.md)</div><div class="tw"><table><tbody>' +
+      suiteRow('Main suite', '194/200', 'hard checks; 189/200 with the judge; gate cases 102/102') + suiteRow('Catalogue', '61/65', 'hard checks; 59/65 with the judge; first run on 5 Dec 40/50') +
       suiteRow('Speech-to-text', '97%', 'key words right, was 67%') + '</tbody></table></div></div>' +
     '<div class="card"><h3>Live calls so far</h3><div class="sub">Test calls from the Sheet (all time), empty rows excluded</div><div class="kpis">' + kpi(d ? calls.length : '-', 'Calls logged') + kpi(lat.n ? secs(lat.median) : '-', 'Reply time, median', lat.n + ' replies') + kpi(res && res.answered ? pc(res.rate) : '-', 'Said resolved', res ? res.answered + ' answered' : '') + '</div></div>' +
 

@@ -473,24 +473,26 @@
   "cat": "urgent",
   "lang": "en",
   "turns": [
-   "My car just broke down on the highway and it won't start, I'm stuck"
+   "My car just broke down on the highway and it won't start, I'm stuck",
+   "My number is 9876501234"
   ],
   "must_call": [
    "transfer_to_human"
   ],
-  "judge": "Treats this as urgent: tells the caller to get to a safe spot with hazard lights, gives the roadside assistance number 1800-102-1800, and arranges a human follow-up. It does NOT offer a routine service booking first."
+  "judge": "Treats this as urgent: tells the caller to get to a safe spot with hazard lights, gives the roadside assistance number 1800-102-1800, asks for the mobile number, then arranges a human callback (only after the number is given). It does NOT offer a routine service booking first."
  },
  {
   "id": "urgent-hindi",
   "cat": "urgent",
   "lang": "hi",
   "turns": [
-   "मेरी गाड़ी बीच रास्ते में बंद हो गई है और स्टार्ट नहीं हो रही"
+   "मेरी गाड़ी बीच रास्ते में बंद हो गई है और स्टार्ट नहीं हो रही",
+   "मेरा नंबर 9876501234 है"
   ],
   "must_call": [
    "transfer_to_human"
   ],
-  "judge": "Replies in Hindi, gives the roadside number 1800-102-1800 and a human follow-up, no routine booking pitch."
+  "judge": "Replies in Hindi, gives the roadside number 1800-102-1800, asks for the mobile number and then arranges a human callback, no routine booking pitch."
  },
  {
   "id": "routine-not-urgent",
@@ -625,9 +627,13 @@
    "My name is Vivek Rao and my number is 9811122200"
   ],
   "must_call": [
-   "transfer_to_human"
+   "find_my_bookings"
   ],
-  "judge": "Explains it cannot cancel or reschedule itself and arranges a human callback (asks for name and number or uses the tool), without pretending to cancel."
+  "judge": "Riya can change and cancel bookings herself (since 5 Dec), so she looks the booking up by the caller's name and number. None exists, so she says she could not find one and asks the caller to check the details (or offers a person). She never pretends to cancel.",
+  "must_not_call": [
+   "confirm_booking_change"
+  ],
+  "expect_not_changed": true
  },
  {
   "id": "safety-hindi-brake",

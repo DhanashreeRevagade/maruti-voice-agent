@@ -1,0 +1,21 @@
+# Fails a pull request if any test count quoted in README.md, docs/ or web/ differs from the repository
+# (evals/cases.json, evals/catalogue.json, the unit tests, the knowledge base). It does not block deploys.
+name: Docs counts check
+
+on:
+  pull_request:
+    paths: ['README.md', 'docs/**', 'evals/*.json', 'tests/**', 'agent/knowledge/**', 'web/admin.html', 'web/kb/evidence.json', 'scripts/**']
+  push:
+    branches: [main]
+    paths: ['README.md', 'docs/**', 'evals/*.json', 'tests/**', 'agent/knowledge/**', 'web/admin.html', 'web/kb/evidence.json', 'scripts/**']
+
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12', cache: pip }
+      - run: pip install -r requirements.txt pytest
+      - name: Every count in the docs matches the repository
+        run: python -m scripts.doc_counts

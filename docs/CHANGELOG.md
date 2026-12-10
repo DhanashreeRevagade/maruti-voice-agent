@@ -4,6 +4,12 @@ Every change to Riya, newest first, with the reason. Mistakes found in calls are
 call audit (linked from the README) and each one becomes a regression test in `evals/cases.json`
 (`"regression": true`). No deploy goes live unless those tests pass (see `IMPROVEMENT_LOOP.md`).
 
+## 10 Dec 2026 - docs match the code: real test counts, full runs, slot hours
+- The README and docs still quoted 169 main cases, 87 gate cases, a 50-case catalogue and 116 to 133 unit tests from 7 Dec. The repository has 200 main cases, 102 gate cases, 65 catalogue cases (the original 50 plus 15 live-feedback cases) and 198 unit tests. All docs now say so.
+- New `scripts/doc_counts.py` reads those counts from the files and fails the new "Docs counts check" workflow on any pull request whose docs disagree, so they cannot drift again. `web/kb/evidence.json` is regenerated and checked the same way.
+- Full runs of every case on 10 Dec: main 194/200 on hard checks (189/200 with the judge), all 102 gate cases pass; catalogue 61/65 (59/65). Five failures were out-of-date expectations (instant hand-off before the number; hand-off for a cancellation Riya now does herself), updated and re-run green. Five are real and listed as open in RESULTS.md.
+- The knowledge base told callers slots run "9:30 AM to 5:30 PM, Monday to Saturday", and four validation messages said "to 5:30 PM". The schedule has been 9:30 AM to 6:30 PM on all seven days since 7 Dec. Fixed, with `tests/test_slot_hours_text.py` so the wording follows `slots.py`.
+
 ## 8 Dec 2026 - a clear "no" when a car does not have a feature
 - Her spoken test: "Does the Fronx have a sunroof?" and "Does the Swift have ADAS?" got "not stated, the dealer can confirm". Neither car has them.
 - Re-read all 17 official brochures. Where a brochure has a full variant-wise feature table and no variant lists the feature, the fact is now "not offered" and Riya says a plain no: sunroof on Swift, Fronx, Baleno, Celerio, Jimny, XL6; ADAS on Swift, Fronx, Celerio, Dzire, Grand Vitara, Jimny, XL6. Brochures read only as images (S-Presso, Eeco, Brezza, Ertiga, Invicto) and Alto K10 / Wagon R stay "not stated".

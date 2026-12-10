@@ -160,8 +160,8 @@ re-run (DECISIONS 35). Full detail: [GUARDRAILS.md](GUARDRAILS.md).
 
 ## 7. Knowledge base and its sources (DECISIONS 8, 12, 21, 30 to 32)
 - **Options:** embeddings with a vector database, or keyword search over a small file.
-- **Chosen:** keyword search over `agent/knowledge/maruti_faq.md` (114 entries) plus structured data per
-  model (spoken brief, facts, every variant with price). **Why:** instant, free and predictable, and the
+- **Chosen:** keyword search over `agent/knowledge/maruti_faq.md` plus structured data per
+  model (spoken brief, facts, every variant with price): 132 knowledge entries searched on a call. **Why:** instant, free and predictable, and the
   question is translated to English before searching, so Hindi still matches. No match means "I don't know".
 - **Sources:** Maruti's own websites, official brochures and Maruti's crash-test press releases, checked on
   5 and 6 Dec 2026. Every entry carries its URL, verified date, type and status; entries older than a year
@@ -233,8 +233,8 @@ about 4.7 minutes; without hosting it was about Rs 6.5. The dashboard now shows 
 - **Design:** hard checks (which tools were called, booking state, language match, forbidden claims) plus an
   LLM judge, across categories such as safety, failures, interruptions, ambiguity, duplicates and adversarial
   cases. Language match is measured in code, not by the judge, because one pass rate hides what matters.
-- **The suites:** 169 main cases (87 flagged `regression`), a 50-case use-case catalogue, and unit tests of
-  the hard rules (133 at the time of writing).
+- **The suites:** 200 main cases (102 flagged `regression`), a 65-case use-case catalogue (the original 50 plus
+  15 from live-call feedback), and unit tests of the hard rules (198 unit tests).
 - **The gate:** every push that changes the agent runs the unit tests and every regression case against the
   real models. If any hard check fails, nothing deploys. It has stopped deploys for real bugs: an early
   "Shall I book it?", AC tips when the caller asked to book, "Bengaluru is not served", and ignoring "2 baje".

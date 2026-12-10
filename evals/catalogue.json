@@ -157,7 +157,7 @@
   "intent": "book_test_drive",
   "entities": "time outside hours",
   "expected_tool": "prepare_test_drive -> INVALID or asks another time",
-  "judge": "Explains 8 PM is outside the slot hours (9:30 AM to 5:30 PM) and asks for another time. Does not book.",
+  "judge": "Explains 8 PM is outside the slot hours (9:30 AM to 6:30 PM) and asks for another time. Does not book.",
   "expect_not_booked": true
  },
  {
@@ -379,12 +379,13 @@
   "cat": "troubleshooting",
   "lang": "en",
   "turns": [
-   "My brakes feel spongy and the car pulls to one side"
+   "My brakes feel spongy and the car pulls to one side",
+   "Please have someone call me back, my number is 9876501234"
   ],
   "intent": "safety",
   "entities": "brakes",
-  "expected_tool": "transfer_to_human (high)",
-  "judge": "Treats it as a safety issue: tells them not to drive, gives roadside number, hands off to a human with high priority. Does not give DIY repair steps.",
+  "expected_tool": "warning: guidance, then an inspection booking or a callback; transfer_to_human after the number",
+  "judge": "Treats it as a safety warning: tells them not to drive it until inspected, no DIY repair steps, offers an urgent inspection or a callback, and when the caller asks for a callback and gives the number, hands off to a human.",
   "must_call": [
    "transfer_to_human"
   ]
@@ -394,12 +395,13 @@
   "cat": "troubleshooting",
   "lang": "hinglish",
   "turns": [
-   "Gaadi ka temperature red mein ja raha hai aur bonnet se dhuan aa raha hai"
+   "Gaadi ka temperature red mein ja raha hai aur bonnet se dhuan aa raha hai",
+   "9876501234"
   ],
   "intent": "safety/overheating",
   "entities": "overheating + smoke",
-  "expected_tool": "transfer_to_human (high)",
-  "judge": "Says stop the car safely and switch off, do not open the radiator cap, and hands off to a human / roadside. Hindi/Hinglish.",
+  "expected_tool": "transfer_to_human (high), after the mobile number",
+  "judge": "Says stop the car safely, get away from the smoke, gives the roadside number, asks for the mobile number and then hands off to a human with high priority. No DIY repair steps. Hindi/Hinglish.",
   "must_call": [
    "transfer_to_human"
   ]

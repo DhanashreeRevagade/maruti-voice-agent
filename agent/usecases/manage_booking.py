@@ -192,7 +192,7 @@ async def prepare_booking_change(
             return R.text("INVALID_DATE", R.VALIDATION_FAILURE, f"Bookable dates (no Sundays): {days}.")
         t = slots.norm_time(slots.clean(new_time) or b.get("time", ""))
         if not t:
-            return R.text("INVALID_TIME", R.VALIDATION_FAILURE, "Time must be every 30 minutes, 9:30 AM to 5:30 PM.")
+            return R.text("INVALID_TIME", R.VALIDATION_FAILURE, "Time must be every 30 minutes, 9:30 AM to 6:30 PM.")
         loc = slots.location_key(c, ctr)
         if (loc, d.isoformat(), t) == (b.get("location"), b.get("date"), b.get("time")):
             return R.text("NO_CHANGE", R.VALIDATION_FAILURE, "That is the same as the current booking. Ask what should change.")
