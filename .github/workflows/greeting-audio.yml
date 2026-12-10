@@ -5,9 +5,6 @@
 name: Greeting audio
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-qlbvx3]
-    paths: ['.github/workflows/greeting-audio.yml']
 permissions:
   contents: write
 jobs:

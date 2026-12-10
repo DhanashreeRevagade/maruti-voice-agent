@@ -25,7 +25,7 @@ def test_wake_room_outlives_a_cold_start():
 
 def test_keep_awake_schedule_runs_every_5_minutes_and_never_joins():
     wf = (ROOT / ".github/workflows/keep-awake.yml").read_text()
-    assert "cron: '*/5 * * * *'" in wf
+    assert "cron: '2-59/5 * * * *'" in wf
     assert '"warm-' in wf, "keep-awake rooms must be warm- rooms, which the agent never joins"
 
 

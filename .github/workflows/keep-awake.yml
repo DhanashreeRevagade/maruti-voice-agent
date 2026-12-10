@@ -8,7 +8,9 @@ name: Keep Riya awake
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Minutes 2, 7, 12 ... rather than 0, 5, 10: GitHub delays or drops scheduled runs most at
+    # the top of the hour. (9 Dec: the first '*/5' schedule fired no runs at all in 2.5 hours.)
+    - cron: '2-59/5 * * * *'
   workflow_dispatch:
 
 concurrency:
